@@ -1,16 +1,16 @@
-# edgetunnel frontend worker
+# edgetunnel-frontend-worker
 
-This repository is a maintained customized copy of edgetunnel for
-`hanyunsushi/edgetunnel-frontend-worker`.
+这是 `hanyunsushi/edgetunnel-frontend-worker` 的本地维护版，用于维护
+edgetunnel 的 Cloudflare Worker/Pages 前端定制。
 
-The original runtime behavior is preserved. The local customization is a
-front-end injection layer in `_worker.js` that restyles the fetched `/login` and
-`/admin` pages with the Creeper & Co / Atelier Zero visual system. For local
-workflow, deployment notes, and required maintenance rules, read the canonical
-Obsidian maintenance document before making changes:
+原始运行逻辑保持不变；本仓库的主要定制是 `_worker.js` 中的前端注入层，用
+Creeper & Co / Atelier Zero 视觉系统重写远程 `/login` 和 `/admin` 页面。
+
+修改前请先阅读权威 Obsidian 维护文档：
 `/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/edgetunnel-frontend-worker.md`.
 
-`MAINTENANCE.md` in this repository is a symlink to that same document.
+项目内的 `MAINTENANCE.md` 是指向该文档的软链接。文档类修改不需要每次重新打包；
+只有用户明确要求、需要交付上传包，或准备实际部署 Cloudflare 时才重新打包 zip。
 
 ---
 
