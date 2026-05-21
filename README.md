@@ -1,3 +1,16 @@
+# edgetunnel frontend worker
+
+This repository is a maintained customized copy of edgetunnel for
+`hanyunsushi/edgetunnel-frontend-worker`.
+
+The original runtime behavior is preserved. The local customization is a
+front-end injection layer in `_worker.js` that restyles the fetched `/login` and
+`/admin` pages with the Creeper & Co / Atelier Zero visual system. For local
+workflow, deployment notes, and required maintenance rules, read
+[`MAINTENANCE.md`](./MAINTENANCE.md) before making changes.
+
+---
+
 # 🚀 edgetunnel 2.1
 ![后台页面](./img.png)
 
