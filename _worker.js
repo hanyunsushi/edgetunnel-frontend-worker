@@ -5780,7 +5780,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 .et-zero-shell {
 	position: fixed;
 	inset: 0;
-	z-index: 1;
+	z-index: 40;
 	pointer-events: none;
 	isolation: isolate;
 }
@@ -5805,7 +5805,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	letter-spacing: .08em;
 	text-transform: uppercase;
 	pointer-events: none;
-	z-index: 5;
+	z-index: 45;
 }
 .et-zero-topbar span:nth-child(2) {
 	color: var(--et-ink);
@@ -5820,7 +5820,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	display: inline-flex;
 	align-items: center;
 	gap: 12px;
-	z-index: 4;
+	z-index: 44;
 	pointer-events: none;
 }
 .et-zero-mark {
@@ -5837,8 +5837,116 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 .et-zero-name {
 	color: var(--et-ink);
 	font-family: "Iowan Old Style", "Charter", Georgia, serif;
-	font-size: clamp(22px, 2vw, 30px);
-	letter-spacing: -.035em;
+	font-size: clamp(21px, 1.8vw, 28px);
+	letter-spacing: 0;
+	white-space: nowrap;
+}
+.et-zero-rail-toggle {
+	position: fixed;
+	left: clamp(18px, 3vw, 48px);
+	bottom: 26px;
+	z-index: 47;
+	width: 42px;
+	height: 42px;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--et-ink);
+	border-radius: 50%;
+	background: var(--et-ikb);
+	color: var(--et-white);
+	font-family: var(--et-mono, "SFMono-Regular", "IBM Plex Mono", ui-monospace, Menlo, monospace);
+	font-size: 18px;
+	line-height: 1;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.et-zero-rail {
+	position: fixed;
+	left: clamp(18px, 3vw, 48px);
+	top: 132px;
+	bottom: 28px;
+	z-index: 46;
+	width: min(236px, 22vw);
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 18px 16px;
+	border: 1px solid var(--et-line-strong);
+	border-left: 6px solid var(--et-ikb);
+	background: color-mix(in srgb, var(--et-paper) 90%, transparent);
+	backdrop-filter: blur(18px);
+	-webkit-backdrop-filter: blur(18px);
+	box-shadow: 10px 10px 0 rgba(23, 21, 18, .055);
+	pointer-events: auto;
+}
+.et-zero-rail-kicker,
+.et-zero-rail-footer {
+	color: var(--et-muted);
+	font-family: var(--et-mono, "SFMono-Regular", "IBM Plex Mono", ui-monospace, Menlo, monospace);
+	font-size: 10px;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+}
+.et-zero-rail-title {
+	color: var(--et-ink);
+	font-family: "Arial Narrow", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+	font-size: clamp(24px, 2.3vw, 36px);
+	font-weight: 600;
+	line-height: .92;
+	letter-spacing: 0;
+}
+.et-zero-rail-title::after {
+	content: ".";
+	color: var(--et-ikb);
+	font-family: "Iowan Old Style", "Charter", Georgia, serif;
+	font-style: italic;
+	margin-left: .02em;
+}
+.et-zero-rail-list {
+	display: grid;
+	gap: 8px;
+	overflow: auto;
+	padding-right: 2px;
+	scrollbar-width: thin;
+}
+.et-zero-rail-link {
+	display: grid;
+	grid-template-columns: 32px 1fr;
+	align-items: center;
+	gap: 10px;
+	min-height: 34px;
+	padding: 8px 10px;
+	border: 1px solid var(--et-line);
+	border-radius: var(--et-radius);
+	background: transparent;
+	color: var(--et-muted) !important;
+	font-family: var(--et-mono, "SFMono-Regular", "IBM Plex Mono", ui-monospace, Menlo, monospace);
+	font-size: 10px;
+	letter-spacing: .07em;
+	text-decoration: none !important;
+	text-transform: uppercase;
+	transition: background .2s var(--et-ease), border-color .2s var(--et-ease), color .2s var(--et-ease), transform .2s var(--et-ease);
+}
+.et-zero-rail-link:hover,
+.et-zero-rail-link.is-active {
+	background: var(--et-ikb) !important;
+	border-color: var(--et-ikb) !important;
+	color: var(--et-white) !important;
+	transform: translateX(2px);
+}
+.et-zero-rail-index {
+	color: currentColor;
+	opacity: .72;
+	font-family: "Iowan Old Style", "Charter", Georgia, serif;
+	font-size: 18px;
+	font-style: italic;
+	letter-spacing: 0;
+}
+.et-zero-rail-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 .et-zero-side-index {
@@ -5864,7 +5972,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	font-size: 20px;
 	font-style: italic;
 	font-weight: 400;
-	letter-spacing: -.04em;
+	letter-spacing: 0;
 }
 #background-iframe {
 	opacity: .035 !important;
@@ -5878,8 +5986,11 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 }
 .page-wrapper {
 	background: transparent !important;
-	padding: clamp(118px, 13vw, 172px) clamp(18px, 3vw, 48px) clamp(34px, 5vw, 72px) !important;
+	padding: clamp(118px, 13vw, 172px) clamp(18px, 3vw, 48px) clamp(34px, 5vw, 72px) max(clamp(18px, 3vw, 48px), 304px) !important;
 	scrollbar-gutter: stable both-edges;
+}
+body[data-et-page="login"] .page-wrapper {
+	padding-left: clamp(18px, 3vw, 48px) !important;
 }
 .card-container,
 .modal,
@@ -5986,7 +6097,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	font-size: clamp(32px, 4vw, 52px) !important;
 	font-weight: 600 !important;
 	line-height: .9 !important;
-	letter-spacing: -.06em !important;
+	letter-spacing: 0 !important;
 }
 .header-title h1::after {
 	content: "." !important;
@@ -6059,7 +6170,7 @@ h6 {
 	font-size: ${页面类型 === 'login' ? 'clamp(34px, 5vw, 52px)' : 'clamp(38px, 5vw, 68px)'} !important;
 	font-weight: 600 !important;
 	line-height: .9 !important;
-	letter-spacing: -.06em !important;
+	letter-spacing: 0 !important;
 	margin: 0 !important;
 	text-transform: none !important;
 	text-wrap: balance !important;
@@ -6374,6 +6485,24 @@ html.dark-mode .et-zero-topbar {
 	border-bottom-color: var(--et-line-strong) !important;
 	color: var(--et-muted) !important;
 }
+html.dark-mode .et-zero-rail {
+	background: color-mix(in srgb, var(--et-paper) 86%, transparent) !important;
+	border-color: var(--et-line-strong) !important;
+	border-left-color: var(--et-ikb) !important;
+	box-shadow: 10px 10px 0 rgba(0, 47, 167, .14) !important;
+}
+html.dark-mode .et-zero-rail-toggle {
+	border-color: color-mix(in srgb, var(--et-white) 18%, var(--et-ikb)) !important;
+	background: var(--et-ikb) !important;
+	color: var(--et-white) !important;
+}
+html.dark-mode .et-zero-rail-title {
+	color: var(--et-ink) !important;
+}
+html.dark-mode .et-zero-rail-link {
+	border-color: var(--et-line-strong) !important;
+	color: var(--et-muted) !important;
+}
 html.dark-mode .et-zero-topbar span:nth-child(2),
 html.dark-mode .et-zero-name,
 html.dark-mode .page-header,
@@ -6671,8 +6800,30 @@ html.dark-mode ::selection {
 	.et-zero-brand {
 		display: none !important;
 	}
+	.et-zero-rail-toggle {
+		display: flex;
+	}
+	.et-zero-rail {
+		top: auto;
+		left: 16px;
+		right: 16px;
+		bottom: 78px;
+		width: auto;
+		max-height: min(56dvh, 420px);
+		display: none;
+		padding: 16px;
+	}
+	body.et-zero-rail-open .et-zero-rail {
+		display: flex;
+	}
+	.et-zero-rail-title {
+		font-size: 26px;
+	}
+	.et-zero-rail-list {
+		max-height: 280px;
+	}
 	.page-wrapper {
-		padding-top: 76px !important;
+		padding: 76px 18px 82px !important;
 	}
 	.card-container {
 		padding: 32px 22px 28px !important;
@@ -6736,6 +6887,25 @@ const 前端注入JS = `
 	}
 	syncLogoLink('link[rel~="icon"]', 'icon');
 	syncLogoLink('link[rel="apple-touch-icon"]', 'apple-touch-icon');
+	var brandText = 'Creeper & Ladders';
+	function normalizeBrandNode(node) {
+		var text = node.nodeValue || '';
+		if (!/edgetunnel|Edge Tunnel|加载中/i.test(text)) return;
+		if (/加载中/.test(text)) node.nodeValue = brandText;
+		else node.nodeValue = text.replace(/edgetunnel|Edge Tunnel/gi, brandText);
+	}
+	function syncBrandText(root) {
+		document.title = brandText;
+		var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, {
+			acceptNode: function (node) {
+				var parent = node.parentElement;
+				if (!parent || /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE)$/i.test(parent.tagName)) return NodeFilter.FILTER_REJECT;
+				return /edgetunnel|Edge Tunnel|加载中/i.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+			}
+		});
+		var node;
+		while ((node = walker.nextNode())) normalizeBrandNode(node);
+	}
 	try {
 		var savedTheme = window.localStorage && localStorage.getItem('theme');
 		var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -6745,9 +6915,73 @@ const 前端注入JS = `
 		var shell = document.createElement('div');
 		shell.id = 'edgetunnel-zero-shell';
 		shell.className = 'et-zero-shell';
-		shell.innerHTML = '<div class="et-zero-topbar"><span>Vol. I - Control Surface</span><span>edgetunnel</span><span>Atelier Zero Interface</span></div><div class="et-zero-brand"><span class="et-zero-mark" aria-hidden="true"></span><span class="et-zero-name">Edge Tunnel</span></div><div class="et-zero-side-index"><b>${页面类型 === 'login' ? 'I.' : 'II.'}</b><span>${页面类型 === 'login' ? 'Access' : 'Admin'}</span><span>Paper / Ink / IKB</span></div>';
+		shell.innerHTML = '<div class="et-zero-topbar"><span>Vol. I - Control Surface</span><span>Creeper &amp; Ladders</span><span>Atelier Zero Interface</span></div><div class="et-zero-brand"><span class="et-zero-mark" aria-hidden="true"></span><span class="et-zero-name">Creeper &amp; Ladders</span></div><button class="et-zero-rail-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="et-zero-rail" aria-label="Page navigation"><div class="et-zero-rail-kicker">Navigation</div><div class="et-zero-rail-title">Creeper &amp; Ladders</div><div class="et-zero-rail-list"></div><div class="et-zero-rail-footer">${页面类型 === 'login' ? 'Access Surface' : 'Admin Surface'}</div></nav><div class="et-zero-side-index"><b>${页面类型 === 'login' ? 'I.' : 'II.'}</b><span>${页面类型 === 'login' ? 'Access' : 'Admin'}</span><span>Creeper / Ladders</span></div>';
 		document.body.prepend(shell);
 	}
+	syncBrandText(document.body);
+	if ('MutationObserver' in window) {
+		var brandObserver = new MutationObserver(function (mutations) {
+			mutations.forEach(function (mutation) {
+				if (mutation.type === 'childList') mutation.addedNodes.forEach(function (node) {
+					if (node.nodeType === Node.ELEMENT_NODE) syncBrandText(node);
+					else if (node.nodeType === Node.TEXT_NODE) normalizeBrandNode(node);
+				});
+				if (mutation.type === 'characterData') normalizeBrandNode(mutation.target);
+			});
+			document.title = brandText;
+		});
+		brandObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+	}
+	function navLabelFromSection(section, fallback) {
+		var source = section.querySelector('.module-title, .section-title, .page-title, h1, h2, h3') || section;
+		var text = (source.textContent || '').replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧👋🐣ℹ️]/g, '').replace(/\s+/g, ' ').trim();
+		if (!text || text.length > 34) text = fallback;
+		return text;
+	}
+	function buildZeroRail() {
+		var list = document.querySelector('.et-zero-rail-list');
+		var toggle = document.querySelector('.et-zero-rail-toggle');
+		if (!list || list.dataset.ready === 'true') return;
+		var sections = Array.prototype.slice.call(document.querySelectorAll('.header, .module, .settings-section, .form-section')).filter(function (section) {
+			return section.offsetParent !== null || section.getClientRects().length;
+		}).slice(0, ${页面类型 === 'login' ? '1' : '9'});
+		if (!sections.length) sections = [document.querySelector('.card-container')].filter(Boolean);
+		sections.forEach(function (section, index) {
+			if (!section.id) section.id = 'et-zero-section-' + (index + 1);
+			var link = document.createElement('a');
+			link.className = 'et-zero-rail-link' + (index === 0 ? ' is-active' : '');
+			link.href = '#' + section.id;
+			link.innerHTML = '<span class="et-zero-rail-index">' + String(index + 1).padStart(2, '0') + '</span><span class="et-zero-rail-label"></span>';
+			link.querySelector('.et-zero-rail-label').textContent = index === 0 ? brandText : navLabelFromSection(section, 'Section ' + (index + 1));
+			link.addEventListener('click', function (event) {
+				event.preventDefault();
+				document.body.classList.remove('et-zero-rail-open');
+				if (toggle) toggle.setAttribute('aria-expanded', 'false');
+				section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+				list.querySelectorAll('.et-zero-rail-link').forEach(function (item) { item.classList.toggle('is-active', item === link); });
+			});
+			list.appendChild(link);
+		});
+		if (toggle) {
+			toggle.addEventListener('click', function () {
+				var open = !document.body.classList.contains('et-zero-rail-open');
+				document.body.classList.toggle('et-zero-rail-open', open);
+				toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			});
+		}
+		if ('IntersectionObserver' in window) {
+			var links = Array.prototype.slice.call(list.querySelectorAll('.et-zero-rail-link'));
+			var observer = new IntersectionObserver(function (entries) {
+				entries.forEach(function (entry) {
+					if (!entry.isIntersecting) return;
+					links.forEach(function (link) { link.classList.toggle('is-active', link.getAttribute('href') === '#' + entry.target.id); });
+				});
+			}, { root: document.querySelector('.page-wrapper') || null, rootMargin: '-24% 0px -64% 0px', threshold: 0.01 });
+			sections.forEach(function (section) { observer.observe(section); });
+		}
+		list.dataset.ready = 'true';
+	}
+	buildZeroRail();
 	document.querySelectorAll('button, .btn, h1, h2, h3, .page-title, .footer-hint, .modal').forEach(function (el) {
 		el.childNodes.forEach(function (node) {
 			if (node.nodeType === Node.TEXT_NODE) node.nodeValue = node.nodeValue.replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧]/g, '').replace(/\\s{2,}/g, ' ');
