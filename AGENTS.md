@@ -6,9 +6,18 @@ This repository is maintained at:
 /Users/hinaw/edgetunnel-frontend-worker
 ```
 
+The canonical maintenance document is:
+
+```text
+/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/edgetunnel-frontend-worker.md
+```
+
+`MAINTENANCE.md` in this repository is a symlink to that canonical Obsidian
+document.
+
 Before every code or deployment change in this project:
 
-1. Read `MAINTENANCE.md` completely.
+1. Read the canonical Obsidian maintenance document completely.
 2. Run or inspect `git status -sb`.
 3. Determine whether the request is front-end-only or runtime-affecting.
 4. For front-end-only requests, keep edits scoped to the `_worker.js`
@@ -17,8 +26,9 @@ Before every code or deployment change in this project:
 
 After every code or deployment change:
 
-1. Update `MAINTENANCE.md` if project behavior, deployment steps, repository
-   location, visual-system rules, or maintenance workflow changed.
+1. Update the canonical Obsidian maintenance document if project behavior,
+   deployment steps, repository location, visual-system rules, or maintenance
+   workflow changed.
 2. Run `node --check _worker.js` when `_worker.js` changes.
 3. Rebuild `/Users/hinaw/Downloads/edgetunnel-frontend-worker.zip` when the
    Worker package changes.
