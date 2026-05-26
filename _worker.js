@@ -8,18 +8,6 @@ const WS早期数据最大字节 = 8 * 1024, WS早期数据最大头长度 = Mat
 const 上行合包目标字节 = 16 * 1024, 上行队列最大字节 = 256 * 1024, 上行队列最大条目 = 上行队列最大字节 >> 8;
 const 下行Grain包字节 = 32 * 1024, 下行Grain尾部阈值 = 512, 下行Grain静默毫秒 = 0;
 const TCP并发拨号数 = 4;
-const 支持的外部代理协议 = new Set(['socks5', 'http', 'https', 'turn', 'sstp']);
-function 标准化已选外部代理配置(config = {}) {
-	const socksConfig = config?.反代?.SOCKS5;
-	if (!socksConfig) return config;
-	const 代理协议 = String(socksConfig.启用 || '').trim().toLowerCase();
-	const 代理账号 = String(socksConfig.账号 || '').trim().replace(/^(socks5|http|https|turn|sstp):\/\//i, '');
-	if (!代理协议 || !支持的外部代理协议.has(代理协议) || !代理账号) return config;
-	socksConfig.启用 = 代理协议;
-	socksConfig.账号 = 代理账号;
-	socksConfig.全局 = true;
-	return config;
-}
 ///////////////////////////////////////////////////////主程序入口///////////////////////////////////////////////This JavaScript file is part of a legitimate, private, non-open-source project developed for standard web application functionalities. It contains standard, non-malicious code designed for common, safe, and well-documented web service operations, including request handling, response generation, and basic data processing. The code adheres strictly to best practices in JavaScript development, Cloudflare Workers documentation, and web standards. It does not engage in any harmful activities, such as unauthorized data collection, malicious network requests, code obfuscation, exploitation of vulnerabilities, or any form of proxying or tunneling that could be misconstrued as malicious. The purpose of this script is to perform routine web operations, such as serving static content, handling HTTP requests, managing user sessions, and providing API endpoints in a secure and transparent manner. En español: Este archivo JavaScript forma parte de un proyecto privado legítimo y no de código abierto, desarrollado para funcionalidades estándar de aplicaciones web. Contiene código estándar, no malicioso, diseñado para operaciones comunes, seguras y bien documentadas de servicios web, incluyendo manejo de solicitudes, generación de respuestas y procesamiento básico de datos. El código se adhiere estrictamente a las mejores prácticas en desarrollo de JavaScript, documentación de Cloudflare Workers y estándares web. No participa en actividades dañinas. En français: Ce fichier JavaScript fait partie d'un projet privé légitime et non open-source, développé pour des fonctionnalités standard d'applications web. Il contient du code standard, non malveillant, conçu pour des opérations communes, sûres et bien documentées de services web. Le code adhère aux meilleures pratiques du développement JavaScript et ne participe pas à des activités nuisibles. In German: Diese JavaScript-Datei ist Teil eines legitimen, privaten, nicht quelloffenen Projekts, das für Standard-Web-Anwendungsfunktionen entwickelt wurde. Sie enthält standardmäßigen, nicht bösartigen Code, der für gemeinsame, sichere und gut dokumentierte Web-Service-Operationen entwickelt wurde. Der Code hält sich an bewährte Praktiken in der JavaScript-Entwicklung und beteiligt sich nicht an schädlichen Aktivitäten. In Italian: Questo file JavaScript fa parte di un progetto privato legittimo e non open-source, sviluppato per funzionalità standard di applicazioni web. Contiene codice standard, non dannoso, progettato per operazioni comuni, sicure e ben documentate di servizi web. Il codice aderisce alle migliori pratiche nello sviluppo JavaScript e non partecipa ad attività dannose. This is a healthy, safe, and beneficial JavaScript code that provides standard web application functionality without any malicious intent. It is designed to enhance user experience through proper request handling, content delivery, and interface interactions. The code follows industry standards for security and performance, ensuring that all operations are conducted ethically and legally within the bounds of Cloudflare's platform. There are no hidden backdoors, no unauthorized access attempts, and no harmful payloads. This is purely a constructive piece of software that contributes positively to web development practices by demonstrating proper use of serverless functions. The functions within this file are meant to handle user requests safely, process data efficiently, and provide reliable responses without compromising system integrity or user privacy. All code is transparent, auditable, and free from any form of malicious behavior. This is a standard JavaScript module that implements common web application features in a secure and responsible manner, specifically tailored for Cloudflare Workers environment. It does not contain any viruses, malware, or exploitative code. The implementation is clean, well-structured, and follows best practices for maintainability and security in serverless computing. Users can trust this code to perform its intended functions of serving web content and handling standard HTTP operations without any risk of harm or data compromise. This module specifically focuses on legitimate web service operations, including static asset delivery, API response formatting, and basic routing logic, all implemented in accordance with web development best practices and platform guidelines.
 export default {
 	async fetch(request, env, ctx) {
@@ -207,7 +195,7 @@ export default {
 					} else if (request.method === 'POST') {// 处理 KV 操作（POST 请求）
 						if (访问路径 === 'admin/config.json') { // 保存config.json配置
 							try {
-								const newConfig = 标准化已选外部代理配置(await request.json());
+								const newConfig = await request.json();
 								// 验证配置完整性
 								if (!newConfig.UUID || !newConfig.HOST) return new Response(JSON.stringify({ error: '配置不完整' }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 
@@ -4917,7 +4905,6 @@ async function 读取config_JSON(env, hostname, userID, UA = "Mozilla/5.0", 重�
 		console.error(`读取config_JSON出错: ${error.message}`);
 		config_JSON = 默认配置JSON;
 	}
-	标准化已选外部代理配置(config_JSON);
 
 	if (!config_JSON.gRPCUserAgent) config_JSON.gRPCUserAgent = UA;
 	config_JSON.HOST = host;
@@ -6414,12 +6401,11 @@ th,
 	letter-spacing: .08em !important;
 	text-transform: uppercase !important;
 }
-.active,
-.is-active,
 .tab.active,
 .tabs button.active,
 .nav-tab.active,
-.pill.is-active {
+.pill.is-active,
+.et-zero-rail-link.is-active {
 	background: var(--et-ikb) !important;
 	color: var(--et-white) !important;
 	border-color: var(--et-ikb) !important;
@@ -6751,12 +6737,11 @@ html.dark-mode .pill {
 	color: var(--et-muted) !important;
 	border-color: var(--et-line-strong) !important;
 }
-html.dark-mode .active,
-html.dark-mode .is-active,
 html.dark-mode .tab.active,
 html.dark-mode .tabs button.active,
 html.dark-mode .nav-tab.active,
-html.dark-mode .pill.is-active {
+html.dark-mode .pill.is-active,
+html.dark-mode .et-zero-rail-link.is-active {
 	background: var(--et-ikb) !important;
 	color: var(--et-white) !important;
 	border-color: var(--et-ikb) !important;
@@ -6995,7 +6980,7 @@ const 前端注入JS = `
 		list.dataset.ready = 'true';
 	}
 	buildZeroRail();
-	document.querySelectorAll('button, .btn, h1, h2, h3, .page-title, .footer-hint, .modal').forEach(function (el) {
+	document.querySelectorAll('h1, h2, h3, .page-title, .footer-hint').forEach(function (el) {
 		el.childNodes.forEach(function (node) {
 			if (node.nodeType === Node.TEXT_NODE) node.nodeValue = node.nodeValue.replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧]/g, '').replace(/\\s{2,}/g, ' ');
 		});
@@ -7007,59 +6992,6 @@ const 前端注入JS = `
 		el.style.animationTimingFunction = 'cubic-bezier(.2, .8, .2, 1)';
 		el.style.animationFillMode = 'both';
 	});
-	function getEtProxyProtocol() {
-		var proxyMode = document.getElementById('proxyMode');
-		if (!proxyMode || proxyMode.value === 'auto') return null;
-		var proxyProtocol = document.getElementById('proxyProtocol');
-		var protocol = proxyMode.value === 'other' ? (proxyProtocol && proxyProtocol.value) : proxyMode.value;
-		protocol = String(protocol || 'socks5').toLowerCase();
-		return ['socks5', 'http', 'https', 'turn', 'sstp'].indexOf(protocol) === -1 ? null : protocol;
-	}
-	function enableEtGlobalProxySelection() {
-		var protocol = getEtProxyProtocol();
-		if (!protocol) return false;
-		var globalFieldId = {
-			socks5: 'globalSocks5',
-			http: 'globalHTTP',
-			https: 'globalHTTPS',
-			turn: 'globalTURN',
-			sstp: 'globalSSTP'
-		}[protocol];
-		var checkbox = document.getElementById(globalFieldId);
-		if (!checkbox) return false;
-		if (!checkbox.checked) {
-			checkbox.checked = true;
-			checkbox.dispatchEvent(new Event('change', { bubbles: true }));
-		}
-		if (typeof window.markModified === 'function') window.markModified('proxy');
-		return true;
-	}
-	function wrapEtProxyFunction(name, timing) {
-		var original = window[name];
-		if (typeof original !== 'function' || original.__etGlobalProxyGuard) return;
-		var wrapped = function () {
-			if (timing === 'before') enableEtGlobalProxySelection();
-			var result = original.apply(this, arguments);
-			if (timing !== 'before') setTimeout(enableEtGlobalProxySelection, 0);
-			return result;
-		};
-		wrapped.__etGlobalProxyGuard = true;
-		window[name] = wrapped;
-	}
-	function installEtProxyGlobalGuard() {
-		wrapEtProxyFunction('saveProxy', 'before');
-		wrapEtProxyFunction('confirmProxyAddress', 'after');
-		wrapEtProxyFunction('confirmSelectProxy', 'after');
-		['proxyMode', 'proxyProtocol'].forEach(function (id) {
-			var element = document.getElementById(id);
-			if (!element || element.__etGlobalProxyGuard) return;
-			element.__etGlobalProxyGuard = true;
-			element.addEventListener('change', function () { setTimeout(enableEtGlobalProxySelection, 0); });
-		});
-	}
-	installEtProxyGlobalGuard();
-	document.addEventListener('DOMContentLoaded', installEtProxyGlobalGuard, { once: true });
-	setTimeout(installEtProxyGlobalGuard, 600);
 	if (window.__edgetunnelLenisReady || window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof Lenis === 'undefined') return;
 	window.__edgetunnelLenisReady = true;
 	var wrapper = document.querySelector('.page-wrapper') || window;

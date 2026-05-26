@@ -1,0 +1,271 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash, webcrypto } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+async function loadWorkerSource() {
+	if (process.env.WORKER_SOURCE_REF) {
+		return execFileSync('git', ['show', `${process.env.WORKER_SOURCE_REF}:_worker.js`], {
+			cwd: repoRoot,
+			encoding: 'utf8'
+		});
+	}
+	if (process.env.WORKER_SOURCE) return readFile(process.env.WORKER_SOURCE, 'utf8');
+	return readFile(resolve(repoRoot, '_worker.js'), 'utf8');
+}
+
+const source = await loadWorkerSource();
+const runnableSource = source
+	.replace('export default {', 'globalThis.__workerDefault = {')
+	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面 };\n');
+
+const context = {
+	console,
+	performance,
+	TextEncoder,
+	TextDecoder,
+	URL,
+	URLSearchParams,
+	Response,
+	Headers,
+	Request,
+	FormData,
+	Blob,
+	atob,
+	btoa,
+	setTimeout,
+	clearTimeout,
+	crypto: {
+		getRandomValues: webcrypto.getRandomValues.bind(webcrypto),
+		randomUUID: webcrypto.randomUUID.bind(webcrypto),
+		subtle: {
+			digest: async (algorithm, data) => {
+				const name = typeof algorithm === 'string' ? algorithm : algorithm?.name;
+				if (String(name).toUpperCase() === 'MD5') {
+					return createHash('md5').update(Buffer.from(data)).digest();
+				}
+				return webcrypto.subtle.digest(algorithm, data);
+			}
+		}
+	},
+	fetch: async (input) => {
+		throw new Error(`unexpected network request in worker behavior test: ${input}`);
+	}
+};
+
+vm.runInNewContext(runnableSource, context, { filename: '_worker.js' });
+
+const proxyTemplates = {
+	PROXYIP: 'proxyip={{IP:PORT}}',
+	SOCKS5: {
+		全局: 'socks5://{{IP:PORT}}',
+		标准: 'socks5={{IP:PORT}}'
+	},
+	HTTP: {
+		全局: 'http://{{IP:PORT}}',
+		标准: 'http={{IP:PORT}}'
+	},
+	HTTPS: {
+		全局: 'https://{{IP:PORT}}',
+		标准: 'https={{IP:PORT}}'
+	},
+	TURN: {
+		全局: 'turn://{{IP:PORT}}',
+		标准: 'turn={{IP:PORT}}'
+	},
+	SSTP: {
+		全局: 'sstp://{{IP:PORT}}',
+		标准: 'sstp={{IP:PORT}}'
+	}
+};
+
+function makeConfig({ globalProxy = false } = {}) {
+	return {
+		TIME: '2026-05-26T00:00:00.000Z',
+		HOST: 'creeperxladders.pages.dev',
+		HOSTS: ['creeperxladders.pages.dev'],
+		UUID: '00000000-0000-4000-8000-000000000000',
+		PATH: '/',
+		协议类型: 'vless',
+		传输协议: 'ws',
+		gRPC模式: 'gun',
+		gRPCUserAgent: 'RegressionTest/1.0',
+		跳过证书验证: false,
+		启用0RTT: false,
+		TLS分片: null,
+		随机路径: false,
+		ECH: false,
+		ECHConfig: {
+			DNS: 'https://dns.alidns.com/dns-query',
+			SNI: 'cloudflare-ech.com'
+		},
+		SS: {
+			加密方式: 'aes-128-gcm',
+			TLS: true
+		},
+		Fingerprint: 'chrome',
+		优选订阅生成: {
+			local: true,
+			本地IP库: {
+				随机IP: true,
+				随机数量: 16,
+				指定端口: -1
+			},
+			SUB: null,
+			SUBNAME: 'Creeper & Ladders',
+			SUBUpdateTime: 3,
+			TOKEN: 'test-token'
+		},
+		订阅转换配置: {
+			SUBAPI: 'https://example.invalid',
+			SUBCONFIG: 'https://example.invalid/config.ini',
+			SUBEMOJI: false
+		},
+		反代: {
+			PROXYIP: 'auto',
+			SOCKS5: {
+				启用: 'socks5',
+				全局: globalProxy,
+				账号: '142.54.239.1:4145',
+				白名单: ['scholar.google.com']
+			},
+			路径模板: proxyTemplates
+		},
+		TG: {
+			启用: false,
+			BotToken: null,
+			ChatID: null
+		},
+		CF: {
+			Email: null,
+			GlobalAPIKey: null,
+			AccountID: null,
+			APIToken: null,
+			UsageAPI: null,
+			Usage: {
+				success: false,
+				pages: 0,
+				workers: 0,
+				total: 0,
+				max: 100000
+			}
+		}
+	};
+}
+
+function createKV(initialConfig = makeConfig()) {
+	const store = new Map([['config.json', JSON.stringify(initialConfig)]]);
+	return {
+		store,
+		kv: {
+			async get(key) {
+				return store.get(key) ?? null;
+			},
+			async put(key, value) {
+				store.set(key, value);
+			}
+		}
+	};
+}
+
+function withCf(request) {
+	Object.defineProperty(request, 'cf', {
+		value: {
+			asn: 0,
+			asOrganization: 'Test Network',
+			city: 'Test City',
+			colo: 'SJC',
+			country: 'US'
+		}
+	});
+	return request;
+}
+
+async function readConfigFromKV(storedConfig) {
+	const { kv } = createKV(storedConfig);
+	return context.__testAPI.读取config_JSON(
+		{ KV: kv },
+		'creeperxladders.pages.dev',
+		'00000000-0000-4000-8000-000000000000',
+		'RegressionTest/1.0'
+	);
+}
+
+const nonGlobalConfig = await readConfigFromKV(makeConfig({ globalProxy: false }));
+assert.equal(nonGlobalConfig.反代.SOCKS5.全局, false, 'non-global SOCKS5 setting must be preserved');
+assert.equal(nonGlobalConfig.完整节点路径, '/socks5=142.54.239.1:4145');
+assert.match(decodeURIComponent(nonGlobalConfig.LINK), /path=\/socks5=142\.54\.239\.1:4145/);
+
+const globalConfig = await readConfigFromKV(makeConfig({ globalProxy: true }));
+assert.equal(globalConfig.反代.SOCKS5.全局, true, 'global SOCKS5 setting must be preserved');
+assert.equal(globalConfig.完整节点路径, '/socks5://142.54.239.1:4145');
+assert.match(decodeURIComponent(globalConfig.LINK), /path=\/socks5:\/\/142\.54\.239\.1:4145/);
+
+const postedConfig = makeConfig({ globalProxy: false });
+postedConfig.反代.SOCKS5.启用 = 'http';
+postedConfig.反代.SOCKS5.账号 = '198.51.100.8:8080';
+const { store, kv } = createKV(makeConfig({ globalProxy: true }));
+const ua = 'RegressionTest/1.0';
+const loginResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/login', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/x-www-form-urlencoded',
+			'User-Agent': ua
+		},
+		body: 'password=test-admin'
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(loginResponse.status, 200);
+const authCookie = loginResponse.headers.get('Set-Cookie')?.match(/auth=([^;]+)/)?.[1];
+assert.ok(authCookie, 'login should return an auth cookie for admin config POST');
+
+const saveResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/admin/config.json', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+			'Cookie': `auth=${authCookie}`,
+			'User-Agent': ua
+		},
+		body: JSON.stringify(postedConfig)
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(saveResponse.status, 200);
+assert.deepEqual(JSON.parse(store.get('config.json')), postedConfig, 'admin config POST must store the submitted proxy config as-is');
+
+const injectedResponse = await context.__testAPI.注入前端页面(new Response(
+	'<!doctype html><html><head><title>edgetunnel</title></head><body><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',
+	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+), 'admin');
+const injectedHtml = await injectedResponse.text();
+assert.match(injectedHtml, /Creeper &amp; Ladders|Creeper & Ladders/);
+assert.match(injectedHtml, /et-zero-rail/);
+
+for (const token of [
+	'installEtProxyGlobalGuard',
+	'enableEtGlobalProxySelection',
+	'markModified',
+	'saveProxy',
+	'confirmProxyAddress',
+	'confirmSelectProxy',
+	'globalSocks5',
+	'proxyMode',
+	'proxyProtocol'
+]) {
+	assert.doesNotMatch(injectedHtml, new RegExp(token), `frontend injection must not add proxy-control hook: ${token}`);
+}
+
+assert.doesNotMatch(injectedHtml, /querySelectorAll\('button,\s*\.btn/, 'frontend injection must not mutate admin button text');
+assert.doesNotMatch(injectedHtml, /querySelectorAll\([^)]*\.modal/, 'frontend injection must not mutate modal text');
+assert.doesNotMatch(injectedHtml, /\n\.active,\n/, 'theme CSS must not target every global .active element');
+assert.doesNotMatch(injectedHtml, /html\.dark-mode \.active,\n/, 'dark theme CSS must not target every global .active element');
