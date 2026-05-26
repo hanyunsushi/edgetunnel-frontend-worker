@@ -250,10 +250,6 @@ const injectedResponse = await context.__testAPI.注入前端页面(new Response
 const injectedHtml = await injectedResponse.text();
 assert.match(injectedHtml, /Creeper &amp; Ladders|Creeper & Ladders/);
 assert.match(injectedHtml, /et-zero-rail/);
-assert.match(injectedHtml, /installEtOptimizePersistGuard/);
-assert.match(injectedHtml, /saveOptimizeResults/);
-assert.match(injectedHtml, /\/admin\/ADD\.txt/);
-assert.match(injectedHtml, /redirect:\s*'manual'/);
 
 for (const token of [
 	'installEtProxyGlobalGuard',

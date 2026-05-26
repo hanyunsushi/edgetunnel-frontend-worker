@@ -6997,61 +6997,6 @@ const 前端注入JS = `
 		list.dataset.ready = 'true';
 	}
 	buildZeroRail();
-	function installEtOptimizePersistGuard(attempt) {
-		if ('${页面类型}' !== 'admin' || window.__etOptimizePersistGuardInstalled) return;
-		var originalSaveOptimizeResults = window.saveOptimizeResults;
-		if (typeof originalSaveOptimizeResults !== 'function') {
-			if ((attempt || 0) < 20) {
-				setTimeout(function () { installEtOptimizePersistGuard((attempt || 0) + 1); }, 250);
-			}
-			return;
-		}
-		window.__etOptimizePersistGuardInstalled = true;
-		window.saveOptimizeResults = async function (mode) {
-			var result = await originalSaveOptimizeResults.apply(this, arguments);
-			if (mode !== 'override' && mode !== 'append') return result;
-			var textarea = document.getElementById('customIPs');
-			var customIPs = textarea ? textarea.value : '';
-			if (!customIPs.trim()) {
-				if (typeof window.showToast === 'function') window.showToast('自定义优选地址为空，未写入远端', 'error');
-				return result;
-			}
-			var response;
-			try {
-				response = await fetch('/admin/ADD.txt', {
-					method: 'POST',
-					redirect: 'manual',
-					headers: {
-						'Content-Type': 'text/plain;charset=UTF-8',
-						'Cache-Control': 'no-cache'
-					},
-					body: customIPs
-				});
-			} catch (error) {
-				if (typeof window.showToast === 'function') window.showToast('优选结果保存到远端失败', 'error');
-				throw error;
-			}
-			if (!response.ok) {
-				var errorText = '';
-				try { errorText = await response.text(); } catch (error) {}
-				if (typeof window.showToast === 'function') window.showToast('优选结果保存到远端失败：' + response.status, 'error');
-				throw new Error('Failed to persist optimize results to /admin/ADD.txt: ' + response.status + ' ' + errorText.slice(0, 120));
-			}
-			var ipMode = document.getElementById('ipMode');
-			if (ipMode && ipMode.value !== 'custom') {
-				ipMode.value = 'custom';
-				if (typeof window.updateIPMode === 'function') window.updateIPMode();
-			}
-			if (typeof window.saveSub !== 'function') {
-				if (typeof window.showToast === 'function') window.showToast('优选结果已写入，但订阅配置保存函数不可用', 'error');
-				throw new Error('saveSub is not available after persisting optimize results');
-			}
-			await window.saveSub();
-			if (typeof window.showToast === 'function') window.showToast('优选结果已写入远端订阅', 'success');
-			return result;
-		};
-	}
-	installEtOptimizePersistGuard();
 	document.querySelectorAll('h1, h2, h3, .page-title, .footer-hint').forEach(function (el) {
 		el.childNodes.forEach(function (node) {
 			if (node.nodeType === Node.TEXT_NODE) node.nodeValue = node.nodeValue.replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧]/g, '').replace(/\\s{2,}/g, ' ');
