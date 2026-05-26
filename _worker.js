@@ -430,7 +430,19 @@ export default {
 								}
 							}).filter(item => item !== null).join('\n');
 						} else { // 订阅转换
-							const 订阅转换URL = `${config_JSON.订阅转换配置.SUBAPI}/sub?target=${订阅类型}&url=${encodeURIComponent(url.protocol + '//' + url.host + '/sub?target=mixed&token=' + 今日订阅转换后端专属TOKEN + '&asOrg=' + 识别运营商(request) + (url.searchParams.has('sub') && url.searchParams.get('sub') != '' ? `&sub=${url.searchParams.get('sub')}` : ''))}&config=${encodeURIComponent(config_JSON.订阅转换配置.SUBCONFIG)}&emoji=${config_JSON.订阅转换配置.SUBEMOJI}&scv=${config_JSON.跳过证书验证}`;
+							const ADD文本 = config_JSON.优选订阅生成.local && !config_JSON.优选订阅生成.本地IP库.随机IP ? (await env.KV.get('ADD.txt') || '') : '';
+							const 订阅源版本 = (await SHA256十六进制(JSON.stringify({
+								TIME: config_JSON.TIME,
+								优选订阅生成: config_JSON.优选订阅生成,
+								协议类型: config_JSON.协议类型,
+								传输协议: config_JSON.传输协议,
+								PATH: config_JSON.PATH,
+								HOSTS: config_JSON.HOSTS,
+								反代: config_JSON.反代,
+								ADD文本
+							}))).slice(0, 16);
+							const 订阅转换源URL = url.protocol + '//' + url.host + '/sub?target=mixed&token=' + 今日订阅转换后端专属TOKEN + '&asOrg=' + 识别运营商(request) + '&edgetunnelConfigVersion=' + 订阅源版本 + (url.searchParams.has('sub') && url.searchParams.get('sub') != '' ? `&sub=${url.searchParams.get('sub')}` : '');
+							const 订阅转换URL = `${config_JSON.订阅转换配置.SUBAPI}/sub?target=${订阅类型}&url=${encodeURIComponent(订阅转换源URL)}&config=${encodeURIComponent(config_JSON.订阅转换配置.SUBCONFIG)}&emoji=${config_JSON.订阅转换配置.SUBEMOJI}&scv=${config_JSON.跳过证书验证}`;
 							try {
 								const response = await fetch(订阅转换URL, { headers: { 'User-Agent': 'Subconverter for ' + 订阅类型 + ' edge' + 'tunnel (https://github.com/cmliu/edge' + 'tunnel)' } });
 								if (response.ok) {
@@ -4643,6 +4655,11 @@ async function MD5MD5(文本) {
 	const 第二次十六进制 = 第二次哈希数组.map(字节 => 字节.toString(16).padStart(2, '0')).join('');
 
 	return 第二次十六进制.toLowerCase();
+}
+
+async function SHA256十六进制(文本) {
+	const 哈希 = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(文本));
+	return Array.from(new Uint8Array(哈希)).map(字节 => 字节.toString(16).padStart(2, '0')).join('').toLowerCase();
 }
 
 function 随机路径(完整节点路径 = "/") {

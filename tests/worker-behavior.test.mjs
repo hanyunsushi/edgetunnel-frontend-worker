@@ -269,3 +269,59 @@ assert.doesNotMatch(injectedHtml, /querySelectorAll\('button,\s*\.btn/, 'fronten
 assert.doesNotMatch(injectedHtml, /querySelectorAll\([^)]*\.modal/, 'frontend injection must not mutate modal text');
 assert.doesNotMatch(injectedHtml, /\n\.active,\n/, 'theme CSS must not target every global .active element');
 assert.doesNotMatch(injectedHtml, /html\.dark-mode \.active,\n/, 'dark theme CSS must not target every global .active element');
+
+const convertedConfig = makeConfig();
+convertedConfig.优选订阅生成.本地IP库.随机IP = false;
+convertedConfig.订阅转换配置.SUBAPI = 'https://subapi.example.test';
+convertedConfig.订阅转换配置.SUBCONFIG = 'https://subconfig.example.test/config.ini';
+const { kv: convertedKV } = createKV(convertedConfig);
+await convertedKV.put('ADD.txt', '104.19.54.22:443#US 官方优选 153ms\n198.41.223.42:443#US 官方优选 153ms');
+
+let capturedConvertUrl = null;
+const originalFetch = context.fetch;
+context.fetch = async (input) => {
+	const requestUrl = typeof input === 'string' ? input : input.url;
+	if (requestUrl.startsWith('https://subapi.example.test/sub?')) {
+		capturedConvertUrl = new URL(requestUrl);
+		return new Response('proxies: []\nproxy-groups: []\nrules: []\n', {
+			status: 200,
+			headers: { 'Content-Type': 'application/x-yaml; charset=utf-8' }
+		});
+	}
+	throw new Error(`unexpected network request in conversion test: ${requestUrl}`);
+};
+
+try {
+	const convertedToken = (await readConfigFromKV(convertedConfig)).优选订阅生成.TOKEN;
+	const convertedResponse = await context.__workerDefault.fetch(
+		withCf(new Request(`https://creeperxladders.pages.dev/sub?token=${convertedToken}&clash`, {
+			headers: { 'User-Agent': 'ClashMetaForAndroid/2.10' }
+		})),
+		{ ADMIN: 'test-admin', UUID: '00000000-0000-4000-8000-000000000000', PROXYIP: 'auto', KV: convertedKV },
+		{ waitUntil() {} }
+	);
+	assert.equal(convertedResponse.status, 200);
+	assert.ok(capturedConvertUrl, 'clash subscription should request the external converter');
+	const sourceUrl = new URL(capturedConvertUrl.searchParams.get('url'));
+	assert.equal(sourceUrl.pathname, '/sub');
+	assert.equal(sourceUrl.searchParams.get('target'), 'mixed');
+	assert.ok(sourceUrl.searchParams.get('token'), 'converter source URL must include its dedicated token');
+	assert.ok(sourceUrl.searchParams.get('asOrg'), 'converter source URL must keep operator context');
+	const firstVersion = sourceUrl.searchParams.get('edgetunnelConfigVersion') || '';
+	assert.match(firstVersion, /^[a-f0-9]{16}$/);
+
+	await convertedKV.put('ADD.txt', '162.159.36.100:443#US 官方优选 153ms');
+	capturedConvertUrl = null;
+	const changedResponse = await context.__workerDefault.fetch(
+		withCf(new Request(`https://creeperxladders.pages.dev/sub?token=${convertedToken}&clash`, {
+			headers: { 'User-Agent': 'ClashMetaForAndroid/2.10' }
+		})),
+		{ ADMIN: 'test-admin', UUID: '00000000-0000-4000-8000-000000000000', PROXYIP: 'auto', KV: convertedKV },
+		{ waitUntil() {} }
+	);
+	assert.equal(changedResponse.status, 200);
+	const changedSourceUrl = new URL(capturedConvertUrl.searchParams.get('url'));
+	assert.notEqual(changedSourceUrl.searchParams.get('edgetunnelConfigVersion'), firstVersion, 'converter source version must change when ADD.txt changes');
+} finally {
+	context.fetch = originalFetch;
+}
