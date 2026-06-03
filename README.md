@@ -7,7 +7,7 @@ edgetunnel 的 Cloudflare Worker/Pages 前端定制。
 Creeper & Co / Atelier Zero 视觉系统重写远程 `/login` 和 `/admin` 页面。
 
 修改前请先阅读权威 Obsidian 维护文档：
-`/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/edgetunnel-frontend-worker.md`.
+`/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/dev/edgetunnel-frontend-worker.md`.
 
 项目内的 `MAINTENANCE.md` 是指向该文档的软链接。文档类修改不需要每次重新打包；
 只有用户明确要求、需要交付上传包，或准备实际部署 Cloudflare 时才重新打包 zip。

@@ -1,1 +1,1 @@
-/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/edgetunnel-frontend-worker.md
+/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/dev/edgetunnel-frontend-worker.md

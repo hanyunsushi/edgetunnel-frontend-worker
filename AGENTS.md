@@ -9,7 +9,7 @@
 权威维护文档：
 
 ```text
-/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/edgetunnel-frontend-worker.md
+/Users/hinaw/Library/Mobile Documents/com~apple~CloudDocs/obsidian vault/knowledge vault/dev/edgetunnel-frontend-worker.md
 ```
 
 项目内的 `MAINTENANCE.md` 是指向该 Obsidian 文档的软链接。
