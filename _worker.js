@@ -6930,7 +6930,8 @@ const 前端注入JS = `
 		var shell = document.createElement('div');
 		shell.id = 'edgetunnel-zero-shell';
 		shell.className = 'et-zero-shell';
-		shell.innerHTML = '<div class="et-zero-topbar"><span>Vol. I - Control Surface</span><span>Creeper &amp; Ladders</span><span>Atelier Zero Interface</span></div><div class="et-zero-brand"><span class="et-zero-mark" aria-hidden="true"></span><span class="et-zero-name">Creeper &amp; Ladders</span></div><button class="et-zero-rail-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="et-zero-rail" aria-label="Page navigation"><div class="et-zero-rail-kicker">Navigation</div><div class="et-zero-rail-title">Creeper &amp; Ladders</div><div class="et-zero-rail-list"></div><div class="et-zero-rail-footer">${页面类型 === 'login' ? 'Access Surface' : 'Admin Surface'}</div></nav><div class="et-zero-side-index"><b>${页面类型 === 'login' ? 'I.' : 'II.'}</b><span>${页面类型 === 'login' ? 'Access' : 'Admin'}</span><span>Creeper / Ladders</span></div>';
+		shell.setAttribute('data-testid', 'et-zero-shell');
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar"><span>Vol. I - Control Surface</span><span>Creeper &amp; Ladders</span><span>Atelier Zero Interface</span></div><div class="et-zero-brand" data-testid="et-zero-brand"><span class="et-zero-mark" data-testid="et-zero-brand-mark" aria-hidden="true"></span><span class="et-zero-name" data-testid="et-zero-brand-name">Creeper &amp; Ladders</span></div><button class="et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="et-zero-rail" data-testid="et-zero-rail" aria-label="Page navigation"><div class="et-zero-rail-kicker">Navigation</div><div class="et-zero-rail-title">Creeper &amp; Ladders</div><div class="et-zero-rail-list" data-testid="et-zero-rail-list"></div><div class="et-zero-rail-footer">${页面类型 === 'login' ? 'Access Surface' : 'Admin Surface'}</div></nav><div class="et-zero-side-index" data-testid="et-zero-side-index"><b>${页面类型 === 'login' ? 'I.' : 'II.'}</b><span>${页面类型 === 'login' ? 'Access' : 'Admin'}</span><span>Creeper / Ladders</span></div>';
 		document.body.prepend(shell);
 	}
 	syncBrandText(document.body);
@@ -6965,6 +6966,7 @@ const 前端注入JS = `
 			if (!section.id) section.id = 'et-zero-section-' + (index + 1);
 			var link = document.createElement('a');
 			link.className = 'et-zero-rail-link' + (index === 0 ? ' is-active' : '');
+			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
 			link.href = '#' + section.id;
 			link.innerHTML = '<span class="et-zero-rail-index">' + String(index + 1).padStart(2, '0') + '</span><span class="et-zero-rail-label"></span>';
 			link.querySelector('.et-zero-rail-label').textContent = index === 0 ? brandText : navLabelFromSection(section, 'Section ' + (index + 1));

@@ -1,0 +1,16 @@
+{
+  "name": "edgetunnel-frontend-worker",
+  "version": "0.0.0-maintenance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check _worker.js",
+    "test": "node tests/worker-behavior.test.mjs && node tests/frontend-contract.test.mjs && node tests/frontend-index.test.mjs",
+    "index:build": "node tools/build-frontend-index.mjs",
+    "verify": "npm run check && npm test && npm run index:build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {}
+}

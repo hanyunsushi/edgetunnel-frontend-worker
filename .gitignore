@@ -11,6 +11,7 @@ pnpm-lock.yaml
 # 构建产物
 dist/
 build/
+.frontend-index/
 *.wasm
 GRAINTCP_*
 
