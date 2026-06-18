@@ -41,8 +41,26 @@ for (const token of [
 }
 
 assert.match(injection, /--et-ikb:\s*#002FA7/, 'IKB brand color must remain the theme variable');
+assert.match(injection, /--et-bg:\s*#f5f4ed/, 'Anthropic parchment background token must be present');
+assert.match(injection, /--et-surface:\s*#faf9f5/, 'Anthropic ivory surface token must be present');
+assert.match(injection, /--et-accent:\s*#c96442/, 'Anthropic terracotta action token must be present');
+assert.match(injection, /--et-focus:\s*#c96442/, 'Anthropic focus token must be present');
 assert.match(injection, /id="edgetunnel-creeper-co-theme"/, 'theme style id must remain stable');
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
 assert.match(injection, /Creeper &amp; Ladders|Creeper & Ladders/, 'brand text must remain present');
+assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
+assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
+assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must be marked as brand logo links');
+assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
+assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatable after remote page re-renders');
+assert.match(injection, /function rebuildEtRail\(\)/, 'rail must be rebuildable after section changes');
+assert.match(injection, /function scheduleEtRailRefresh\(\)/, 'rail rebuilds must be debounced through a scheduler');
+assert.match(injection, /function setupEtSmoothScroll\(\)/, 'smooth scroll setup must be isolated and reusable');
+assert.match(injection, /window\.__edgetunnelLenis\.scrollTo/, 'rail clicks must route through Lenis scrollTo when available');
+assert.match(injection, /list\.dataset\.signature/, 'rail rebuilds must compare a section signature instead of one-shot readiness');
+assert.doesNotMatch(injection, /list\.dataset\.ready\s*===\s*'true'/, 'rail must not permanently skip rebuilds after the first render');
+assert.doesNotMatch(injection, /wrapper:\s*wrapper\s*===\s*window/, 'Lenis must not bind to a stale page-wrapper container');
+assert.doesNotMatch(injection, /content:\s*wrapper\s*===\s*window/, 'Lenis must not bind content to page-wrapper.firstElementChild');
+assert.doesNotMatch(injection, /section\.scrollIntoView\(\{\s*behavior:/, 'rail anchor clicks should not bypass Lenis with direct smooth scroll');
 assert.doesNotMatch(injection, /\n\.active,\n/, 'theme CSS must not target every global .active element');
 assert.doesNotMatch(injection, /html\.dark-mode \.active,\n/, 'dark theme CSS must not target every global .active element');
