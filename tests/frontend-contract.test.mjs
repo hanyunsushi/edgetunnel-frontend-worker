@@ -56,11 +56,18 @@ assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatabl
 assert.match(injection, /function rebuildEtRail\(\)/, 'rail must be rebuildable after section changes');
 assert.match(injection, /function scheduleEtRailRefresh\(\)/, 'rail rebuilds must be debounced through a scheduler');
 assert.match(injection, /function setupEtSmoothScroll\(\)/, 'smooth scroll setup must be isolated and reusable');
+assert.match(injection, /function installEtLenisFallback\(\)/, 'smooth scroll must expose a native adapter when Lenis is unavailable');
+assert.match(injection, /function loadEtLenisModule\(\)/, 'Lenis must be loaded through the ESM module build, not only a classic script tag');
+assert.match(injection, /function observeEtShellLife\(\)/, 'shell must be watched and restored if the remote app replaces page chrome');
 assert.match(injection, /window\.__edgetunnelLenis\.scrollTo/, 'rail clicks must route through Lenis scrollTo when available');
+assert.match(injection, /import\('https:\/\/cdn\.jsdelivr\.net\/npm\/lenis@1\.3\.13\/dist\/lenis\.mjs'\)/, 'Lenis must use the module file that exports a constructor');
+assert.match(injection, /shellLifeObserver\.observe\(document\.documentElement/, 'shell observer must survive body-level rerenders');
+assert.match(injection, /window\.setInterval\(function \(\) \{\n\s+if \(!document\.querySelector\('\.et-zero-shell'\)\) refreshEtShellLife\(\);/, 'shell watchdog must restore a missing sidebar without user action');
 assert.match(injection, /list\.dataset\.signature/, 'rail rebuilds must compare a section signature instead of one-shot readiness');
 assert.doesNotMatch(injection, /list\.dataset\.ready\s*===\s*'true'/, 'rail must not permanently skip rebuilds after the first render');
 assert.doesNotMatch(injection, /wrapper:\s*wrapper\s*===\s*window/, 'Lenis must not bind to a stale page-wrapper container');
 assert.doesNotMatch(injection, /content:\s*wrapper\s*===\s*window/, 'Lenis must not bind content to page-wrapper.firstElementChild');
 assert.doesNotMatch(injection, /section\.scrollIntoView\(\{\s*behavior:/, 'rail anchor clicks should not bypass Lenis with direct smooth scroll');
+assert.doesNotMatch(injection, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/lenis@1\.3\.13\/dist\/lenis\.min\.js"><\/script>/, 'Lenis module build must not be loaded as a classic script only');
 assert.doesNotMatch(injection, /\n\.active,\n/, 'theme CSS must not target every global .active element');
 assert.doesNotMatch(injection, /html\.dark-mode \.active,\n/, 'dark theme CSS must not target every global .active element');

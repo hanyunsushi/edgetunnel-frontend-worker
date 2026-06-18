@@ -7050,7 +7050,6 @@ html.dark-mode ::selection {
 }
 </style>`;
 const 前端注入JS = `
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.13/dist/lenis.min.js"></script>
 <script>
 (function () {
 	document.body.setAttribute('data-et-page', '${页面类型}');
@@ -7101,6 +7100,7 @@ const 前端注入JS = `
 		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar"><span>Control Surface</span><span>Creeper &amp; Ladders</span><span>Quiet Workbench</span></div><div class="et-zero-brand" data-testid="et-zero-brand"><span class="et-zero-mark" data-testid="et-zero-brand-mark" aria-hidden="true"></span><span class="et-zero-name" data-testid="et-zero-brand-name">Creeper &amp; Ladders</span></div><button class="et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="et-zero-rail" data-testid="et-zero-rail" aria-label="Page navigation"><div class="et-zero-rail-kicker">Navigation</div><div class="et-zero-rail-title">Creeper &amp; Ladders</div><div class="et-zero-rail-list" data-testid="et-zero-rail-list"></div><div class="et-zero-rail-footer">${页面类型 === 'login' ? 'Access Surface' : 'Admin Surface'}</div></nav><div class="et-zero-side-index" data-testid="et-zero-side-index"><b>${页面类型 === 'login' ? 'I.' : 'II.'}</b><span>${页面类型 === 'login' ? 'Access' : 'Admin'}</span><span>Creeper / Ladders</span></div>';
 	}
 	function ensureEtShell() {
+		if (!document.body) return null;
 		var shell = document.querySelector('.et-zero-shell');
 		if (!shell) {
 			shell = document.createElement('div');
@@ -7134,14 +7134,31 @@ const 前端注入JS = `
 			return [section.id || '', label, Math.round(section.getBoundingClientRect().top)].join(':');
 		}).join('|');
 	}
+	function getEtScrollTargetTop(target, offset) {
+		var top = window.pageYOffset;
+		if (typeof target === 'number') top = target;
+		else if (typeof target === 'string') {
+			var found = document.querySelector(target);
+			if (found) top = found.getBoundingClientRect().top + window.pageYOffset;
+		} else if (target && typeof target.getBoundingClientRect === 'function') {
+			top = target.getBoundingClientRect().top + window.pageYOffset;
+		}
+		return Math.max(0, top + (offset || 0));
+	}
+	function nativeEtScrollTo(target, options) {
+		var settings = options || {};
+		window.scrollTo({
+			top: getEtScrollTargetTop(target, settings.offset || 0),
+			behavior: reducedMotion || settings.immediate ? 'auto' : 'smooth'
+		});
+	}
 	function scrollToEtSection(section) {
 		var offset = -76;
 		if (!reducedMotion && window.__edgetunnelLenis && typeof window.__edgetunnelLenis.scrollTo === 'function') {
 			window.__edgetunnelLenis.scrollTo(section, { offset: offset, immediate: false });
 			return;
 		}
-		var top = section.getBoundingClientRect().top + window.pageYOffset + offset;
-		window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? 'auto' : 'smooth' });
+		nativeEtScrollTo(section, { offset: offset });
 	}
 	function attachEtRailToggle(toggle) {
 		if (!toggle || toggle.dataset.etReady === 'true') return;
@@ -7153,7 +7170,7 @@ const 前端注入JS = `
 		});
 	}
 	function rebuildEtRail() {
-		ensureEtShell();
+		if (!ensureEtShell()) return;
 		var list = document.querySelector('.et-zero-rail-list');
 		var toggle = document.querySelector('.et-zero-rail-toggle');
 		if (!list) return;
@@ -7215,7 +7232,41 @@ const 前端注入JS = `
 		});
 	}
 	decorateEtElements();
+	var observeEtCurrentBody = function () {};
+	function refreshEtShellLife() {
+		if (!document.body) return;
+		observeEtCurrentBody();
+		ensureEtShell();
+		syncBrandText(document.body);
+		decorateEtElements();
+		scheduleEtRailRefresh();
+	}
+	function observeEtShellLife() {
+		if (window.__edgetunnelShellLifeReady) return;
+		window.__edgetunnelShellLifeReady = true;
+		if ('MutationObserver' in window) {
+			var shellLifeObserver = new MutationObserver(function (mutations) {
+				var shouldRestore = !document.querySelector('.et-zero-shell');
+				mutations.forEach(function (mutation) {
+					if (shouldRestore) return;
+					var changedNodes = Array.prototype.slice.call(mutation.addedNodes).concat(Array.prototype.slice.call(mutation.removedNodes));
+					changedNodes.forEach(function (node) {
+						if (!node || node.nodeType !== Node.ELEMENT_NODE) return;
+						if ((node.matches && node.matches('body')) || (node.querySelector && node.querySelector('body'))) shouldRestore = true;
+					});
+				});
+				if (shouldRestore) setTimeout(refreshEtShellLife, 0);
+			});
+			shellLifeObserver.observe(document.documentElement, { childList: true });
+			window.__edgetunnelShellLifeObserver = shellLifeObserver;
+		}
+		window.setInterval(function () {
+			if (!document.querySelector('.et-zero-shell')) refreshEtShellLife();
+		}, 1200);
+	}
+	observeEtShellLife();
 	if ('MutationObserver' in window) {
+		var observedEtBody = null;
 		var brandObserver = new MutationObserver(function (mutations) {
 			var shouldRefreshRail = false;
 			mutations.forEach(function (mutation) {
@@ -7232,24 +7283,66 @@ const 前端注入JS = `
 				}
 			});
 			document.title = brandText;
+			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
 			if (shouldRefreshRail) {
 				ensureEtShell();
 				decorateEtElements();
 				scheduleEtRailRefresh();
 			}
 		});
-		brandObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+		observeEtCurrentBody = function () {
+			if (!document.body || observedEtBody === document.body) return;
+			brandObserver.disconnect();
+			observedEtBody = document.body;
+			brandObserver.observe(observedEtBody, { childList: true, subtree: true, characterData: true });
+		};
+		observeEtCurrentBody();
+	}
+	function installEtLenisFallback() {
+		if (window.__edgetunnelLenisMode === 'lenis') return;
+		document.documentElement.style.scrollBehavior = reducedMotion ? 'auto' : 'smooth';
+		window.__edgetunnelLenis = {
+			scrollTo: function (target, options) {
+				nativeEtScrollTo(target, options || {});
+			},
+			raf: function () {},
+			destroy: function () {}
+		};
+		window.__edgetunnelLenisReady = true;
+		window.__edgetunnelLenisMode = 'native';
+	}
+	function loadEtLenisModule() {
+		if (reducedMotion || window.Lenis || window.__edgetunnelLenisModuleLoading || window.__edgetunnelLenisModuleLoaded) return;
+		window.__edgetunnelLenisModuleLoading = true;
+		import('https://cdn.jsdelivr.net/npm/lenis@1.3.13/dist/lenis.mjs').then(function (module) {
+			window.Lenis = module.default || module.Lenis;
+			window.__edgetunnelLenisModuleLoaded = true;
+			window.__edgetunnelLenisModuleLoading = false;
+			window.dispatchEvent(new Event('edgetunnel:lenis-ready'));
+		}).catch(function (error) {
+			window.__edgetunnelLenisModuleLoading = false;
+			window.__edgetunnelLenisModuleError = error && error.message ? error.message : 'Lenis module failed to load';
+		});
 	}
 	function setupEtSmoothScroll() {
-		if (window.__edgetunnelLenisReady) return;
+		if (window.__edgetunnelLenisMode === 'lenis') return;
+		document.documentElement.style.scrollBehavior = reducedMotion ? 'auto' : 'smooth';
 		if (reducedMotion) {
-			document.documentElement.style.scrollBehavior = 'auto';
+			installEtLenisFallback();
 			return;
 		}
-		document.documentElement.style.scrollBehavior = 'smooth';
-		if (typeof Lenis === 'undefined') return;
+		var LenisCtor = window.Lenis;
+		if (typeof LenisCtor !== 'function') {
+			installEtLenisFallback();
+			loadEtLenisModule();
+			return;
+		}
+		if (window.__edgetunnelLenis && typeof window.__edgetunnelLenis.destroy === 'function') {
+			try { window.__edgetunnelLenis.destroy(); } catch (err) {}
+		}
 		window.__edgetunnelLenisReady = true;
-		var lenis = new Lenis({
+		window.__edgetunnelLenisMode = 'lenis';
+		var lenis = new LenisCtor({
 			duration: ${页面类型 === 'login' ? '1.05' : '0.9'},
 			smoothWheel: true,
 			wheelMultiplier: 0.88,
@@ -7263,7 +7356,10 @@ const 前端注入JS = `
 		}
 		requestAnimationFrame(raf);
 	}
+	window.addEventListener('edgetunnel:lenis-ready', setupEtSmoothScroll);
 	setupEtSmoothScroll();
+	setTimeout(setupEtSmoothScroll, 180);
+	setTimeout(setupEtSmoothScroll, 900);
 })();
 </script>`;
 	if (html.includes('</head>')) html = html.replace('</head>', 前端注入CSS + '\n</head>');
