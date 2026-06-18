@@ -306,7 +306,8 @@ try {
 	assert.equal(sourceUrl.pathname, '/sub');
 	assert.equal(sourceUrl.searchParams.get('target'), 'mixed');
 	assert.ok(sourceUrl.searchParams.get('token'), 'converter source URL must include its dedicated token');
-	assert.ok(sourceUrl.searchParams.get('asOrg'), 'converter source URL must keep operator context');
+	assert.ok(sourceUrl.searchParams.get('cnIspCode'), 'converter source URL must keep operator context');
+	assert.equal(capturedConvertUrl.searchParams.get('list'), 'false', 'converter URL must preserve SUBLIST default');
 	const firstVersion = sourceUrl.searchParams.get('edgetunnelConfigVersion') || '';
 	assert.match(firstVersion, /^[a-f0-9]{16}$/);
 
