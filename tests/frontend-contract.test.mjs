@@ -40,11 +40,19 @@ for (const token of [
 	assert.doesNotMatch(injection, new RegExp(token), `frontend injection must not add proxy-control hook: ${token}`);
 }
 
-assert.match(injection, /--et-ikb:\s*#002FA7/, 'IKB brand color must remain the theme variable');
 assert.match(injection, /--et-bg:\s*#f5f4ed/, 'Anthropic parchment background token must be present');
 assert.match(injection, /--et-surface:\s*#faf9f5/, 'Anthropic ivory surface token must be present');
 assert.match(injection, /--et-accent:\s*#c96442/, 'Anthropic terracotta action token must be present');
 assert.match(injection, /--et-focus:\s*#c96442/, 'Anthropic focus token must be present');
+for (const forbiddenThemeToken of [
+	'--et-ikb',
+	'--et-ikb-dark',
+	'#002FA7',
+	'#001E6E',
+	'0, 47, 167'
+]) {
+	assert.doesNotMatch(injection, new RegExp(forbiddenThemeToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), `IKB/blue theme token must not remain in the injected Anthropic system: ${forbiddenThemeToken}`);
+}
 assert.match(injection, /id="edgetunnel-creeper-co-theme"/, 'theme style id must remain stable');
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
 assert.match(injection, /Creeper &amp; Ladders|Creeper & Ladders/, 'brand text must remain present');

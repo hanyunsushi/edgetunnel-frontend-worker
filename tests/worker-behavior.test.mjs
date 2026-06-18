@@ -206,6 +206,22 @@ assert.equal(globalConfig.反代.SOCKS5.全局, true, 'global SOCKS5 setting mus
 assert.equal(globalConfig.完整节点路径, '/socks5://142.54.239.1:4145');
 assert.match(decodeURIComponent(globalConfig.LINK), /path=\/socks5:\/\/142\.54\.239\.1:4145/);
 
+const loginTrimResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/login', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/x-www-form-urlencoded',
+			'User-Agent': 'RegressionTest/trim-login'
+		},
+		body: 'password=%20test-admin%20'
+	})),
+	{ ADMIN: '\ttest-admin\n', PROXYIP: 'auto', KV: createKV().kv },
+	{ waitUntil() {} }
+);
+assert.equal(loginTrimResponse.status, 200, 'login should accept the configured ADMIN after trimming surrounding whitespace');
+assert.match(loginTrimResponse.headers.get('Content-Type') || '', /application\/json/, 'successful login should return JSON instead of the login HTML');
+assert.ok(loginTrimResponse.headers.get('Set-Cookie')?.includes('auth='), 'trimmed login should set an auth cookie');
+
 const postedConfig = makeConfig({ globalProxy: false });
 postedConfig.反代.SOCKS5.启用 = 'http';
 postedConfig.反代.SOCKS5.账号 = '198.51.100.8:8080';

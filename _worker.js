@@ -8,6 +8,16 @@ const WS早期数据最大字节 = 8 * 1024, WS早期数据最大头长度 = Mat
 const 上行合包目标字节 = 16 * 1024, 上行队列最大字节 = 16 * 1024 * 1024, 上行队列最大条目 = 4096;
 const 下行Grain包字节 = 32 * 1024, 下行Grain尾部阈值 = 512, 下行Grain静默毫秒 = 0;
 let TCP并发拨号数 = 2, 预加载竞速拨号 = false;
+function 规范化管理员密码(value) {
+	return typeof value === 'string' ? value.trim() : value;
+}
+function 读取管理员密码(env) {
+	for (const value of [env.ADMIN, env.admin, env.PASSWORD, env.password, env.pswd, env.TOKEN, env.KEY, env.UUID, env.uuid]) {
+		const normalized = 规范化管理员密码(value);
+		if (normalized) return normalized;
+	}
+	return undefined;
+}
 ///////////////////////////////////////////////////////查杀特征码///////////////////////////////////////////////
 const 特征码字典 = [
 	(Proxy.name + "IP").toUpperCase(),
@@ -27,7 +37,7 @@ export default {
 		const url = new URL(请求URL文本);
 		const UA = request.headers.get('User-Agent') || 'null';
 		const upgradeHeader = (request.headers.get('Upgrade') || '').toLowerCase(), contentType = (request.headers.get('content-type') || '').toLowerCase();
-		const 管理员密码 = env.ADMIN || env.admin || env.PASSWORD || env.password || env.pswd || env.TOKEN || env.KEY || env.UUID || env.uuid;
+		const 管理员密码 = 读取管理员密码(env);
 		const 加密秘钥 = env.KEY || '勿动此默认密钥，有需求请自行通过添加变量KEY进行修改';
 		const userIDMD5 = await MD5MD5(管理员密码 + 加密秘钥);
 		const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
@@ -92,8 +102,8 @@ export default {
 					if (request.method === 'POST') {
 						const formData = await request.text();
 						const params = new URLSearchParams(formData);
-						const 输入密码 = params.get('password');
-						if (输入密码 === (typeof 管理员密码 === 'string' ? 管理员密码.replace(/[\r\n]/g, '') : 管理员密码)) {
+						const 输入密码 = 规范化管理员密码(params.get('password'));
+						if (输入密码 === 管理员密码) {
 							// 密码正确，设置cookie并返回成功标记
 							const 响应 = new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 							响应.headers.set('Set-Cookie', `auth=${await MD5MD5(UA + 加密秘钥 + 管理员密码)}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`);
@@ -5851,8 +5861,6 @@ ${注入标记}
 	--et-faint: #87867f;
 	--et-line: #f0eee6;
 	--et-line-strong: #d1cfc5;
-	--et-ikb: #002FA7;
-	--et-ikb-dark: #001E6E;
 	--et-terracotta: #c96442;
 	--et-terracotta-2: #d97757;
 	--et-green: #64735b;
@@ -5909,8 +5917,6 @@ html {
 }
 body {
 	background:
-		radial-gradient(circle at 84% 12%, rgba(201, 100, 66, .055), transparent 26rem),
-		radial-gradient(circle at 14% 88%, rgba(0, 47, 167, .028), transparent 24rem),
 		linear-gradient(90deg, rgba(20, 20, 19, .018) 1px, transparent 1px),
 		linear-gradient(0deg, rgba(20, 20, 19, .014) 1px, transparent 1px),
 		var(--et-bg) !important;
@@ -5987,7 +5993,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 .et-zero-mark {
 	width: 44px;
 	height: 44px;
-	border: 1px solid var(--et-ikb);
+	border: 1px solid var(--et-sand);
 	border-radius: 14px;
 	display: block;
 	background:
@@ -5995,7 +6001,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 		var(--et-surface) !important;
 	box-shadow:
 		inset 0 0 0 1px rgba(255, 255, 255, .42),
-		0 0 0 3px rgba(0, 47, 167, .06);
+		0 0 0 3px rgba(20, 20, 19, .045);
 }
 .et-zero-name {
 	color: var(--et-ink);
@@ -6015,10 +6021,10 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	display: none;
 	align-items: center;
 	justify-content: center;
-	border: 1px solid color-mix(in srgb, var(--et-ikb) 84%, var(--et-line-strong));
+	border: 1px solid var(--et-fg);
 	border-radius: 13px;
-	background: var(--et-ikb);
-	color: var(--et-white);
+	background: var(--et-fg);
+	color: var(--et-surface);
 	font-family: var(--et-font-sans);
 	font-size: 18px;
 	line-height: 1;
@@ -6064,7 +6070,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 }
 .et-zero-rail-title::after {
 	content: ".";
-	color: var(--et-ikb);
+	color: var(--et-accent);
 	font-family: var(--et-font-serif);
 	font-style: italic;
 	margin-left: .02em;
@@ -6139,7 +6145,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	pointer-events: none;
 }
 .et-zero-side-index b {
-	color: var(--et-ikb);
+	color: var(--et-ink);
 	font-family: var(--et-font-serif);
 	font-size: 20px;
 	font-style: italic;
@@ -6184,7 +6190,7 @@ body[data-et-page="login"] .page-wrapper {
 .card {
 	background: var(--et-white) !important;
 	border: 1px solid var(--et-line) !important;
-	border-left: 3px solid color-mix(in srgb, var(--et-ikb) 72%, var(--et-line-strong)) !important;
+	border-left: 1px solid var(--et-line) !important;
 	border-radius: var(--et-radius-card) !important;
 	box-shadow: var(--et-shadow) !important;
 	color: var(--et-fg) !important;
@@ -6230,8 +6236,8 @@ body[data-et-page="login"] .page-wrapper {
 .card-container::before,
 .modal::before,
 #uuidSnippetModal .modal::before {
-	background: var(--et-ikb) !important;
-	height: 3px !important;
+	background: var(--et-line) !important;
+	height: 1px !important;
 	box-shadow: none !important;
 }
 .card-container::after {
@@ -6250,7 +6256,7 @@ body[data-et-page="login"] .page-wrapper {
 	background: color-mix(in srgb, var(--et-surface) 94%, var(--et-bg)) !important;
 	border: 1px solid var(--et-line) !important;
 	border-top: 1px solid var(--et-line) !important;
-	border-left: 3px solid var(--et-ikb) !important;
+	border-left: 1px solid var(--et-line) !important;
 	border-image: none !important;
 	border-radius: var(--et-radius-card) !important;
 	box-shadow: var(--et-shadow) !important;
@@ -6269,7 +6275,7 @@ body[data-et-page="login"] .page-wrapper {
 }
 .header-title h1::after {
 	content: "." !important;
-	color: var(--et-ikb) !important;
+	color: var(--et-accent) !important;
 	font-family: var(--et-font-serif) !important;
 	font-style: italic !important;
 	margin-left: .02em !important;
@@ -6281,7 +6287,7 @@ body[data-et-page="login"] .page-wrapper {
 .stats-card {
 	background: color-mix(in srgb, var(--et-surface) 92%, var(--et-bg)) !important;
 	border: 1px solid var(--et-line) !important;
-	border-left: 3px solid color-mix(in srgb, var(--et-ikb) 62%, var(--et-line-strong)) !important;
+	border-left: 1px solid var(--et-line) !important;
 	border-radius: var(--et-radius-card) !important;
 	box-shadow: none !important;
 }
@@ -6315,7 +6321,7 @@ h6 {
 	background:
 		var(--et-brand-logo-url, none) center / 84% no-repeat,
 		var(--et-surface) !important;
-	border: 1px solid color-mix(in srgb, var(--et-ikb) 48%, var(--et-line-strong)) !important;
+	border: 1px solid var(--et-sand) !important;
 	border-radius: var(--et-radius) !important;
 	box-shadow: var(--et-ring) !important;
 	color: var(--et-white) !important;
@@ -6343,7 +6349,7 @@ h6 {
 }
 .page-title::after {
 	content: "." !important;
-	color: var(--et-ikb) !important;
+	color: var(--et-accent) !important;
 	font-family: var(--et-font-serif) !important;
 	font-style: italic !important;
 	margin-left: .02em !important;
@@ -6384,15 +6390,15 @@ a,
 .modal p a,
 .version-changelog-content a,
 .footer-hint a {
-	color: var(--et-ikb) !important;
-	text-decoration-color: rgba(0, 47, 167, .32) !important;
+	color: var(--et-accent) !important;
+	text-decoration-color: rgba(201, 100, 66, .32) !important;
 	text-underline-offset: 3px !important;
 }
 a:hover,
 .modal p a:hover,
 .version-changelog-content a:hover {
-	color: var(--et-ikb-dark) !important;
-	background: rgba(0, 47, 167, .055) !important;
+	color: color-mix(in srgb, var(--et-accent) 78%, var(--et-fg)) !important;
+	background: rgba(201, 100, 66, .075) !important;
 }
 input,
 select,
@@ -6588,7 +6594,7 @@ th,
 [style*="#faab41"],
 [style*="#f6821f"],
 [style*="orange"] {
-	color: var(--et-ikb) !important;
+	color: var(--et-accent) !important;
 	border-color: var(--et-line-strong) !important;
 }
 svg [fill="#f6821f"],
@@ -6624,10 +6630,10 @@ pre,
 	border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-	background: var(--et-ikb);
+	background: var(--et-accent);
 }
 ::selection {
-	background: rgba(0, 47, 167, .18);
+	background: rgba(201, 100, 66, .2);
 	color: var(--et-ink);
 }
 html.dark-mode {
@@ -6647,8 +6653,6 @@ html.dark-mode {
 }
 html.dark-mode body {
 	background:
-		radial-gradient(circle at 12% 18%, rgba(0, 47, 167, .20), transparent 30rem),
-		radial-gradient(circle at 86% 8%, rgba(201, 100, 66, .07), transparent 24rem),
 		linear-gradient(90deg, rgba(250, 249, 245, .028) 1px, transparent 1px),
 		linear-gradient(0deg, rgba(250, 249, 245, .02) 1px, transparent 1px),
 		var(--et-paper) !important;
@@ -6666,13 +6670,13 @@ html.dark-mode .et-zero-topbar {
 html.dark-mode .et-zero-rail {
 	background: color-mix(in srgb, var(--et-paper) 86%, transparent) !important;
 	border-color: var(--et-line-strong) !important;
-	border-left-color: var(--et-ikb) !important;
+	border-left-color: var(--et-line-strong) !important;
 	box-shadow: var(--et-shadow) !important;
 }
 html.dark-mode .et-zero-rail-toggle {
-	border-color: color-mix(in srgb, var(--et-white) 18%, var(--et-ikb)) !important;
-	background: var(--et-ikb) !important;
-	color: var(--et-white) !important;
+	border-color: color-mix(in srgb, var(--et-white) 18%, var(--et-fg)) !important;
+	background: var(--et-fg) !important;
+	color: var(--et-surface) !important;
 }
 html.dark-mode .et-zero-rail-title {
 	color: var(--et-ink) !important;
@@ -6705,7 +6709,7 @@ html.dark-mode .page-icon {
 	background:
 		var(--et-brand-logo-url, none) center / 84% no-repeat,
 		color-mix(in srgb, var(--et-paper-2) 88%, #000) !important;
-	border-color: color-mix(in srgb, var(--et-white) 24%, var(--et-ikb-dark)) !important;
+	border-color: var(--et-line-strong) !important;
 	color: var(--et-white) !important;
 }
 html.dark-mode #background-iframe {
@@ -6743,7 +6747,7 @@ html.dark-mode .form-section,
 html.dark-mode .stats-card {
 	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%) !important;
 	border-color: var(--et-line-strong) !important;
-	border-left-color: var(--et-ikb) !important;
+	border-left-color: var(--et-line-strong) !important;
 	box-shadow: var(--et-shadow) !important;
 	color: var(--et-ink) !important;
 }
@@ -6757,7 +6761,7 @@ html.dark-mode .stats-card {
 html.dark-mode .card-container::before,
 html.dark-mode .modal::before,
 html.dark-mode #uuidSnippetModal .modal::before {
-	background: var(--et-ikb) !important;
+	background: var(--et-line-strong) !important;
 }
 html.dark-mode .card-container::after,
 html.dark-mode .page-subtitle,
@@ -6777,14 +6781,14 @@ html.dark-mode a,
 html.dark-mode .modal p a,
 html.dark-mode .version-changelog-content a,
 html.dark-mode .footer-hint a {
-	color: color-mix(in srgb, var(--et-ikb) 74%, var(--et-white)) !important;
+	color: color-mix(in srgb, var(--et-accent-2) 76%, var(--et-white)) !important;
 	text-decoration-color: rgba(255, 250, 240, .28) !important;
 }
 html.dark-mode a:hover,
 html.dark-mode .modal p a:hover,
 html.dark-mode .version-changelog-content a:hover {
 	color: var(--et-white) !important;
-	background: rgba(0, 47, 167, .22) !important;
+	background: rgba(201, 100, 66, .18) !important;
 }
 html.dark-mode input,
 html.dark-mode select,
@@ -6937,7 +6941,7 @@ html.dark-mode .cf-value-orange,
 html.dark-mode [style*="#faab41"],
 html.dark-mode [style*="#f6821f"],
 html.dark-mode [style*="orange"] {
-	color: color-mix(in srgb, var(--et-ikb) 70%, var(--et-white)) !important;
+	color: color-mix(in srgb, var(--et-accent-2) 70%, var(--et-white)) !important;
 	border-color: var(--et-line-strong) !important;
 }
 html.dark-mode svg [fill="#f6821f"],
@@ -6953,7 +6957,7 @@ html.dark-mode pre,
 html.dark-mode .code,
 html.dark-mode .token,
 html.dark-mode #uuidSnippetTextarea {
-	background: color-mix(in srgb, var(--et-ikb-dark) 36%, #000) !important;
+	background: color-mix(in srgb, var(--et-dark) 82%, #000) !important;
 	color: var(--et-white) !important;
 	border-color: var(--et-line) !important;
 }
@@ -6965,10 +6969,10 @@ html.dark-mode ::-webkit-scrollbar-thumb {
 	border-color: var(--et-paper);
 }
 html.dark-mode ::-webkit-scrollbar-thumb:hover {
-	background: var(--et-ikb);
+	background: var(--et-accent);
 }
 html.dark-mode ::selection {
-	background: rgba(0, 47, 167, .52);
+	background: rgba(201, 100, 66, .42);
 	color: var(--et-white);
 }
 @media (max-width: 720px) {

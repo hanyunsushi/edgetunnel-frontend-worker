@@ -33,6 +33,6 @@
 
 重要项目规则：
 
-- 克莱因蓝 `#002FA7` 是品牌主色 / 主题色，不是普通点缀色。
-- paper / ink 负责 Atelier Zero 的纸感、排版和结构。
-- IKB 必须持续作为身份色出现在主按钮、active 状态、结构标记、品牌标识和焦点状态中。
+- `dev/通用/Claude-anthropic DESIGN风格设计系统.md` 是当前全局视觉权威；不得把旧 IKB / 克莱因蓝恢复为主题色。
+- paper / ivory / ink / sand 负责 Anthropic 风格的纸感、排版和结构。
+- Terracotta 只用于提交、写入、确认、执行等主动作和可访问性 focus，不作为大面积装饰色。
