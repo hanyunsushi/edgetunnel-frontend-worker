@@ -59,9 +59,12 @@ assert.match(injection, /function setupEtSmoothScroll\(\)/, 'smooth scroll setup
 assert.match(injection, /function installEtLenisFallback\(\)/, 'smooth scroll must expose a native adapter when Lenis is unavailable');
 assert.match(injection, /function loadEtLenisModule\(\)/, 'Lenis must be loaded through the ESM module build, not only a classic script tag');
 assert.match(injection, /function observeEtShellLife\(\)/, 'shell must be watched and restored if the remote app replaces page chrome');
+assert.match(injection, /function markEtRuntimeState\(name, value\)/, 'runtime health markers must be mirrored to DOM attributes for live verification');
 assert.match(injection, /window\.__edgetunnelLenis\.scrollTo/, 'rail clicks must route through Lenis scrollTo when available');
 assert.match(injection, /import\('https:\/\/cdn\.jsdelivr\.net\/npm\/lenis@1\.3\.13\/dist\/lenis\.mjs'\)/, 'Lenis must use the module file that exports a constructor');
 assert.match(injection, /shellLifeObserver\.observe\(document\.documentElement/, 'shell observer must survive body-level rerenders');
+assert.match(injection, /markEtRuntimeState\('lenis-mode', 'lenis'\)/, 'live DOM must expose when Lenis is active');
+assert.match(injection, /markEtRuntimeState\('shell-life', 'ready'\)/, 'live DOM must expose that shell self-healing is active');
 assert.match(injection, /window\.setInterval\(function \(\) \{\n\s+if \(!document\.querySelector\('\.et-zero-shell'\)\) refreshEtShellLife\(\);/, 'shell watchdog must restore a missing sidebar without user action');
 assert.match(injection, /list\.dataset\.signature/, 'rail rebuilds must compare a section signature instead of one-shot readiness');
 assert.doesNotMatch(injection, /list\.dataset\.ready\s*===\s*'true'/, 'rail must not permanently skip rebuilds after the first render');

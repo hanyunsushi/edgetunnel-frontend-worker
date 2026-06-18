@@ -7152,6 +7152,9 @@ const 前端注入JS = `
 			behavior: reducedMotion || settings.immediate ? 'auto' : 'smooth'
 		});
 	}
+	function markEtRuntimeState(name, value) {
+		if (document.documentElement) document.documentElement.setAttribute('data-et-' + name, String(value));
+	}
 	function scrollToEtSection(section) {
 		var offset = -76;
 		if (!reducedMotion && window.__edgetunnelLenis && typeof window.__edgetunnelLenis.scrollTo === 'function') {
@@ -7240,10 +7243,12 @@ const 前端注入JS = `
 		syncBrandText(document.body);
 		decorateEtElements();
 		scheduleEtRailRefresh();
+		markEtRuntimeState('shell-refresh-count', Number(document.documentElement.getAttribute('data-et-shell-refresh-count') || 0) + 1);
 	}
 	function observeEtShellLife() {
 		if (window.__edgetunnelShellLifeReady) return;
 		window.__edgetunnelShellLifeReady = true;
+		markEtRuntimeState('shell-life', 'ready');
 		if ('MutationObserver' in window) {
 			var shellLifeObserver = new MutationObserver(function (mutations) {
 				var shouldRestore = !document.querySelector('.et-zero-shell');
@@ -7259,6 +7264,9 @@ const 前端注入JS = `
 			});
 			shellLifeObserver.observe(document.documentElement, { childList: true });
 			window.__edgetunnelShellLifeObserver = shellLifeObserver;
+			markEtRuntimeState('shell-observer', 'mutation+interval');
+		} else {
+			markEtRuntimeState('shell-observer', 'interval');
 		}
 		window.setInterval(function () {
 			if (!document.querySelector('.et-zero-shell')) refreshEtShellLife();
@@ -7295,6 +7303,7 @@ const 前端注入JS = `
 			brandObserver.disconnect();
 			observedEtBody = document.body;
 			brandObserver.observe(observedEtBody, { childList: true, subtree: true, characterData: true });
+			markEtRuntimeState('body-observer', 'ready');
 		};
 		observeEtCurrentBody();
 	}
@@ -7310,18 +7319,23 @@ const 前端注入JS = `
 		};
 		window.__edgetunnelLenisReady = true;
 		window.__edgetunnelLenisMode = 'native';
+		markEtRuntimeState('lenis-ready', 'true');
+		markEtRuntimeState('lenis-mode', 'native');
 	}
 	function loadEtLenisModule() {
 		if (reducedMotion || window.Lenis || window.__edgetunnelLenisModuleLoading || window.__edgetunnelLenisModuleLoaded) return;
 		window.__edgetunnelLenisModuleLoading = true;
+		markEtRuntimeState('lenis-module', 'loading');
 		import('https://cdn.jsdelivr.net/npm/lenis@1.3.13/dist/lenis.mjs').then(function (module) {
 			window.Lenis = module.default || module.Lenis;
 			window.__edgetunnelLenisModuleLoaded = true;
 			window.__edgetunnelLenisModuleLoading = false;
+			markEtRuntimeState('lenis-module', 'loaded');
 			window.dispatchEvent(new Event('edgetunnel:lenis-ready'));
 		}).catch(function (error) {
 			window.__edgetunnelLenisModuleLoading = false;
 			window.__edgetunnelLenisModuleError = error && error.message ? error.message : 'Lenis module failed to load';
+			markEtRuntimeState('lenis-module', 'error');
 		});
 	}
 	function setupEtSmoothScroll() {
@@ -7342,6 +7356,8 @@ const 前端注入JS = `
 		}
 		window.__edgetunnelLenisReady = true;
 		window.__edgetunnelLenisMode = 'lenis';
+		markEtRuntimeState('lenis-ready', 'true');
+		markEtRuntimeState('lenis-mode', 'lenis');
 		var lenis = new LenisCtor({
 			duration: ${页面类型 === 'login' ? '1.05' : '0.9'},
 			smoothWheel: true,
