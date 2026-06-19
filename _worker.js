@@ -57,6 +57,20 @@ async function 读取登录输入密码(request) {
 	}
 	return 规范化管理员密码(从登录参数读取密码(new URLSearchParams(bodyText)));
 }
+function 读取AuthCookies(cookieHeader) {
+	return String(cookieHeader || '').split(';').map(c => c.trim()).filter(c => c.startsWith('auth=')).map(c => c.slice(5));
+}
+async function 生成AuthCookie(加密秘钥, 管理员密码) {
+	return MD5MD5(加密秘钥 + 管理员密码);
+}
+async function 请求Auth有效(request, 加密秘钥, 管理员密码, UA) {
+	const authCookies = 读取AuthCookies(request.headers.get('Cookie'));
+	if (!authCookies.length) return false;
+	const 当前Auth = await 生成AuthCookie(加密秘钥, 管理员密码);
+	if (authCookies.includes(当前Auth)) return true;
+	const 旧版UAAuth = await MD5MD5(UA + 加密秘钥 + 管理员密码);
+	return authCookies.includes(旧版UAAuth);
+}
 ///////////////////////////////////////////////////////查杀特征码///////////////////////////////////////////////
 const 特征码字典 = [
 	(Proxy.name + "IP").toUpperCase(),
@@ -135,24 +149,20 @@ export default {
 					params.set('token', await MD5MD5(host + userID));
 					return new Response('重定向中...', { status: 302, headers: { 'Location': `/sub?${params.toString()}` } });
 				} else if (访问路径 === 'login') {//处理登录页面和登录请求
-					const cookies = request.headers.get('Cookie') || '';
-					const authCookie = cookies.split(';').find(c => c.trim().startsWith('auth='))?.split('=')[1];
-					if (authCookie == await MD5MD5(UA + 加密秘钥 + 管理员密码)) return new Response('重定向中...', { status: 302, headers: { 'Location': '/admin' } });
 					if (request.method === 'POST') {
 						const 输入密码 = await 读取登录输入密码(request);
 						if (输入密码 === 管理员密码) {
 							// 密码正确，设置cookie并返回成功标记
 							const 响应 = new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
-							响应.headers.set('Set-Cookie', `auth=${await MD5MD5(UA + 加密秘钥 + 管理员密码)}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`);
+							响应.headers.set('Set-Cookie', `auth=${await 生成AuthCookie(加密秘钥, 管理员密码)}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`);
 							return 响应;
 						}
 					}
+					if (await 请求Auth有效(request, 加密秘钥, 管理员密码, UA)) return new Response('重定向中...', { status: 302, headers: { 'Location': '/admin' } });
 					return 注入前端页面(await fetch(Pages静态页面 + '/login'), 'login');
 				} else if (访问路径 === 'admin' || 访问路径.startsWith('admin/')) {//验证cookie后响应管理页面
-					const cookies = request.headers.get('Cookie') || '';
-					const authCookie = cookies.split(';').find(c => c.trim().startsWith('auth='))?.split('=')[1];
 					// 没有cookie或cookie错误，跳转到/login页面
-					if (!authCookie || authCookie !== await MD5MD5(UA + 加密秘钥 + 管理员密码)) return new Response('重定向中...', { status: 302, headers: { 'Location': '/login' } });
+					if (!await 请求Auth有效(request, 加密秘钥, 管理员密码, UA)) return new Response('重定向中...', { status: 302, headers: { 'Location': '/login' } });
 					if (访问路径 === 'admin/log.json') {// 读取日志内容
 						const 读取日志内容 = await env.KV.get('log.json') || '[]';
 						return new Response(读取日志内容, { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
@@ -551,9 +561,7 @@ export default {
 						return new Response(订阅内容, { status: 200, headers: responseHeaders });
 					}
 				} else if (访问路径 === 'locations') {//反代locations列表
-					const cookies = request.headers.get('Cookie') || '';
-					const authCookie = cookies.split(';').find(c => c.trim().startsWith('auth='))?.split('=')[1];
-					if (authCookie && authCookie == await MD5MD5(UA + 加密秘钥 + 管理员密码)) return fetch(new Request('https://speed.cloudflare.com/locations', { headers: { 'Referer': 'https://speed.cloudflare.com/' } }));
+					if (await 请求Auth有效(request, 加密秘钥, 管理员密码, UA)) return fetch(new Request('https://speed.cloudflare.com/locations', { headers: { 'Referer': 'https://speed.cloudflare.com/' } }));
 				} else if (访问路径 === 'robots.txt') return new Response('User-agent: *\nDisallow: /', { status: 200, headers: { 'Content-Type': 'text/plain; charset=UTF-8' } });
 			} else if (!envUUID) return fetch(Pages静态页面 + '/noKV').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });
 		}

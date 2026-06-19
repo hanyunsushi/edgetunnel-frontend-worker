@@ -275,6 +275,63 @@ assert.equal(loginResponse.status, 200);
 const authCookie = loginResponse.headers.get('Set-Cookie')?.match(/auth=([^;]+)/)?.[1];
 assert.ok(authCookie, 'login should return an auth cookie for admin config POST');
 
+const loginWithStaleCookieResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/login', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/x-www-form-urlencoded',
+			'Cookie': 'auth=stale-local-browser-cookie',
+			'User-Agent': ua
+		},
+		body: 'password=test-admin'
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(loginWithStaleCookieResponse.status, 200, 'login POST must validate the submitted password before considering stale local cookies');
+assert.match(loginWithStaleCookieResponse.headers.get('Content-Type') || '', /application\/json/, 'stale-cookie login should return JSON success instead of the login HTML');
+assert.ok(loginWithStaleCookieResponse.headers.get('Set-Cookie')?.includes('auth='), 'stale-cookie login should refresh the auth cookie');
+
+const loginWithExistingAuthResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/login', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/x-www-form-urlencoded',
+			'Cookie': `auth=${authCookie}`,
+			'User-Agent': ua
+		},
+		body: 'password=test-admin'
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(loginWithExistingAuthResponse.status, 200, 'login POST with an existing auth cookie must still validate the submitted password');
+assert.match(loginWithExistingAuthResponse.headers.get('Content-Type') || '', /application\/json/, 'existing-auth login POST should return JSON success instead of redirect-followed HTML');
+
+const adminChangedUAResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/admin/config.json', {
+		headers: {
+			'Cookie': `auth=${authCookie}`,
+			'User-Agent': 'RegressionTest/changed-ua'
+		}
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.notEqual(adminChangedUAResponse.status, 302, 'auth cookies must survive browser User-Agent changes between login and admin navigation');
+
+const adminDuplicateCookieResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/admin/config.json', {
+		headers: {
+			'Cookie': `auth=stale-local-browser-cookie; auth=${authCookie}`,
+			'User-Agent': ua
+		}
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(adminDuplicateCookieResponse.status, 200, 'admin auth should accept a valid auth cookie even when stale duplicate cookies are present');
+
 const saveResponse = await context.__workerDefault.fetch(
 	withCf(new Request('https://creeperxladders.pages.dev/admin/config.json', {
 		method: 'POST',
