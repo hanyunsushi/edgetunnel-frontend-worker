@@ -267,6 +267,15 @@ const injectedHtml = await injectedResponse.text();
 assert.match(injectedHtml, /Creeper &amp; Ladders|Creeper & Ladders/);
 assert.match(injectedHtml, /et-zero-rail/);
 
+const injectedBodyLiteralResponse = await context.__testAPI.注入前端页面(new Response(
+	'<!doctype html><html><head><title>edgetunnel</title></head><body><script>window.__bodyLiteral = "</body>";</script><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',
+	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+), 'admin');
+const injectedBodyLiteralHtml = await injectedBodyLiteralResponse.text();
+const upstreamScriptEndIndex = injectedBodyLiteralHtml.indexOf('</script>');
+const injectionRuntimeIndex = injectedBodyLiteralHtml.indexOf("document.body.setAttribute('data-et-page', 'admin')");
+assert.ok(injectionRuntimeIndex > upstreamScriptEndIndex, 'frontend runtime script must be inserted before the real closing body tag, not inside an upstream script string literal');
+
 for (const token of [
 	'installEtProxyGlobalGuard',
 	'enableEtGlobalProxySelection',

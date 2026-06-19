@@ -5839,6 +5839,17 @@ async function 注入前端页面(response, 页面类型 = 'admin') {
 			headers: response.headers
 		});
 	}
+	function 插入到HTML结束标签前(源HTML, 标签名, 注入内容, 使用最后一个 = false) {
+		const 结束标签 = new RegExp('</' + 标签名 + '\\s*>', 'ig');
+		let 匹配;
+		let 选中匹配 = null;
+		while ((匹配 = 结束标签.exec(源HTML)) !== null) {
+			选中匹配 = 匹配;
+			if (!使用最后一个) break;
+		}
+		if (!选中匹配) return null;
+		return 源HTML.slice(0, 选中匹配.index) + 注入内容 + '\n' + 源HTML.slice(选中匹配.index);
+	}
 	const 前端注入CSS = `
 ${注入标记}
 <style id="edgetunnel-creeper-co-theme">
@@ -6982,37 +6993,58 @@ html.dark-mode ::selection {
 		font-size: 9px;
 	}
 	.et-zero-topbar span:nth-child(2),
-	.et-zero-topbar span:last-child,
-	.et-zero-side-index {
+	.et-zero-topbar span:last-child {
 		display: none !important;
 	}
 	.et-zero-brand {
 		display: none !important;
 	}
 	.et-zero-rail-toggle {
-		display: flex;
+		display: none;
 	}
 	.et-zero-rail {
 		top: auto;
 		left: 16px;
 		right: 16px;
-		bottom: 78px;
+		bottom: 16px;
 		width: auto;
-		max-height: min(56dvh, 420px);
-		display: none;
-		padding: 16px;
-	}
-	body.et-zero-rail-open .et-zero-rail {
+		max-height: 148px;
 		display: flex;
+		gap: 10px;
+		padding: 12px;
+		border-left: 1px solid color-mix(in srgb, var(--et-sand) 86%, transparent);
 	}
 	.et-zero-rail-title {
-		font-size: 26px;
+		display: none;
+	}
+	.et-zero-rail-kicker,
+	.et-zero-rail-footer {
+		display: none;
 	}
 	.et-zero-rail-list {
-		max-height: 280px;
+		display: flex;
+		gap: 8px;
+		max-height: none;
+		overflow-x: auto;
+		padding: 0 0 2px;
+		scroll-snap-type: x proximity;
+	}
+	.et-zero-rail-link {
+		grid-template-columns: auto 1fr;
+		min-width: max-content;
+		min-height: 38px;
+		padding: 8px 11px;
+		scroll-snap-align: start;
+	}
+	.et-zero-side-index {
+		right: 18px;
+		bottom: 180px;
+	}
+	.et-zero-side-index span:last-child {
+		display: none;
 	}
 	.page-wrapper {
-		padding: 76px 18px 82px !important;
+		padding: 76px 18px 188px !important;
 	}
 	.card-container {
 		padding: 32px 22px 28px !important;
@@ -7138,34 +7170,70 @@ const 前端注入JS = `
 			return [section.id || '', label, Math.round(section.getBoundingClientRect().top)].join(':');
 		}).join('|');
 	}
-	function getEtScrollTargetTop(target, offset) {
-		var top = window.pageYOffset;
+	function getEtScrollRoot() {
+		var candidates = Array.prototype.slice.call(document.querySelectorAll('.page-wrapper, main, .card-container'));
+		for (var index = 0; index < candidates.length; index += 1) {
+			var candidate = candidates[index];
+			if (!candidate || candidate === document.body || candidate === document.documentElement) continue;
+			var style = window.getComputedStyle(candidate);
+			var canScroll = candidate.scrollHeight > candidate.clientHeight + 8;
+			if (canScroll && /auto|scroll|overlay/i.test(style.overflowY || '')) return candidate;
+		}
+		return window;
+	}
+	function describeEtScrollRoot(root) {
+		if (root === window) return 'window';
+		if (!root) return 'unknown';
+		if (root.id) return '#' + root.id;
+		if (root.classList && root.classList.length) return '.' + Array.prototype.slice.call(root.classList).slice(0, 2).join('.');
+		return (root.tagName || 'element').toLowerCase();
+	}
+	function getEtScrollPosition(root) {
+		return root === window ? window.pageYOffset : root.scrollTop;
+	}
+	function getEtScrollTargetTop(target, offset, root) {
+		var scrollRoot = root || getEtScrollRoot();
+		var top = getEtScrollPosition(scrollRoot);
 		if (typeof target === 'number') top = target;
 		else if (typeof target === 'string') {
 			var found = document.querySelector(target);
-			if (found) top = found.getBoundingClientRect().top + window.pageYOffset;
+			if (found) top = getEtScrollTargetTop(found, 0, scrollRoot);
 		} else if (target && typeof target.getBoundingClientRect === 'function') {
-			top = target.getBoundingClientRect().top + window.pageYOffset;
+			var targetRect = target.getBoundingClientRect();
+			if (scrollRoot === window) top = targetRect.top + window.pageYOffset;
+			else {
+				var rootRect = scrollRoot.getBoundingClientRect();
+				top = targetRect.top - rootRect.top + scrollRoot.scrollTop;
+			}
 		}
 		return Math.max(0, top + (offset || 0));
 	}
 	function nativeEtScrollTo(target, options) {
 		var settings = options || {};
-		window.scrollTo({
-			top: getEtScrollTargetTop(target, settings.offset || 0),
+		var scrollRoot = settings.root || getEtScrollRoot();
+		var top = getEtScrollTargetTop(target, settings.offset || 0, scrollRoot);
+		var scrollOptions = {
+			top: top,
 			behavior: reducedMotion || settings.immediate ? 'auto' : 'smooth'
-		});
+		};
+		if (scrollRoot === window) window.scrollTo(scrollOptions);
+		else if (typeof scrollRoot.scrollTo === 'function') scrollRoot.scrollTo(scrollOptions);
+		else scrollRoot.scrollTop = top;
 	}
 	function markEtRuntimeState(name, value) {
 		if (document.documentElement) document.documentElement.setAttribute('data-et-' + name, String(value));
 	}
 	function scrollToEtSection(section) {
 		var offset = -76;
-		if (!reducedMotion && window.__edgetunnelLenis && typeof window.__edgetunnelLenis.scrollTo === 'function') {
-			window.__edgetunnelLenis.scrollTo(section, { offset: offset, immediate: false });
+		var scrollRoot = getEtScrollRoot();
+		var targetTop = getEtScrollTargetTop(section, offset, scrollRoot);
+		markEtRuntimeState('scroll-root', describeEtScrollRoot(scrollRoot));
+		if (!reducedMotion && window.Lenis && window.__edgetunnelLenisScrollRoot !== scrollRoot) setupEtSmoothScroll();
+		if (!reducedMotion && window.__edgetunnelLenis && window.__edgetunnelLenisScrollRoot === scrollRoot && typeof window.__edgetunnelLenis.scrollTo === 'function') {
+			window.__edgetunnelLenis.scrollTo(targetTop, { immediate: false });
 			return;
 		}
-		nativeEtScrollTo(section, { offset: offset });
+		nativeEtScrollTo(targetTop, { root: scrollRoot });
 	}
 	function attachEtRailToggle(toggle) {
 		if (!toggle || toggle.dataset.etReady === 'true') return;
@@ -7313,6 +7381,7 @@ const 前端注入JS = `
 	}
 	function installEtLenisFallback() {
 		if (window.__edgetunnelLenisMode === 'lenis') return;
+		var scrollRoot = getEtScrollRoot();
 		document.documentElement.style.scrollBehavior = reducedMotion ? 'auto' : 'smooth';
 		window.__edgetunnelLenis = {
 			scrollTo: function (target, options) {
@@ -7321,10 +7390,12 @@ const 前端注入JS = `
 			raf: function () {},
 			destroy: function () {}
 		};
+		window.__edgetunnelLenisScrollRoot = scrollRoot;
 		window.__edgetunnelLenisReady = true;
 		window.__edgetunnelLenisMode = 'native';
 		markEtRuntimeState('lenis-ready', 'true');
 		markEtRuntimeState('lenis-mode', 'native');
+		markEtRuntimeState('scroll-root', describeEtScrollRoot(scrollRoot));
 	}
 	function loadEtLenisModule() {
 		if (reducedMotion || window.Lenis || window.__edgetunnelLenisModuleLoading || window.__edgetunnelLenisModuleLoaded) return;
@@ -7343,7 +7414,9 @@ const 前端注入JS = `
 		});
 	}
 	function setupEtSmoothScroll() {
-		if (window.__edgetunnelLenisMode === 'lenis') return;
+		var scrollRoot = getEtScrollRoot();
+		markEtRuntimeState('scroll-root', describeEtScrollRoot(scrollRoot));
+		if (window.__edgetunnelLenisMode === 'lenis' && window.__edgetunnelLenisScrollRoot === scrollRoot) return;
 		document.documentElement.style.scrollBehavior = reducedMotion ? 'auto' : 'smooth';
 		if (reducedMotion) {
 			installEtLenisFallback();
@@ -7362,14 +7435,20 @@ const 前端注入JS = `
 		window.__edgetunnelLenisMode = 'lenis';
 		markEtRuntimeState('lenis-ready', 'true');
 		markEtRuntimeState('lenis-mode', 'lenis');
-		var lenis = new LenisCtor({
+		var lenisOptions = {
 			duration: ${页面类型 === 'login' ? '1.05' : '0.9'},
 			smoothWheel: true,
 			wheelMultiplier: 0.88,
 			touchMultiplier: 1.08,
 			lerp: 0.12
-		});
+		};
+		if (scrollRoot !== window) {
+			lenisOptions.wrapper = scrollRoot;
+			if (scrollRoot.firstElementChild) lenisOptions.content = scrollRoot.firstElementChild;
+		}
+		var lenis = new LenisCtor(lenisOptions);
 		window.__edgetunnelLenis = lenis;
+		window.__edgetunnelLenisScrollRoot = scrollRoot;
 		function raf(time) {
 			lenis.raf(time);
 			requestAnimationFrame(raf);
@@ -7382,10 +7461,8 @@ const 前端注入JS = `
 	setTimeout(setupEtSmoothScroll, 900);
 })();
 </script>`;
-	if (html.includes('</head>')) html = html.replace('</head>', 前端注入CSS + '\n</head>');
-	else html = 前端注入CSS + html;
-	if (html.includes('</body>')) html = html.replace('</body>', 前端注入JS + '\n</body>');
-	else html += 前端注入JS;
+	html = 插入到HTML结束标签前(html, 'head', 前端注入CSS) || 前端注入CSS + html;
+	html = 插入到HTML结束标签前(html, 'body', 前端注入JS, true) || html + 前端注入JS;
 	const headers = new Headers(response.headers);
 	headers.set('Content-Type', 'text/html; charset=UTF-8');
 	headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
