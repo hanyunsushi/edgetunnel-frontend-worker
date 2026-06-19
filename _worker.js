@@ -8,8 +8,11 @@ const WS早期数据最大字节 = 8 * 1024, WS早期数据最大头长度 = Mat
 const 上行合包目标字节 = 16 * 1024, 上行队列最大字节 = 16 * 1024 * 1024, 上行队列最大条目 = 4096;
 const 下行Grain包字节 = 32 * 1024, 下行Grain尾部阈值 = 512, 下行Grain静默毫秒 = 0;
 let TCP并发拨号数 = 2, 预加载竞速拨号 = false;
+const 管理员密码不可见字符 = /[\u200B-\u200D\u2060\uFEFF]/g;
 function 规范化管理员密码(value) {
-	return typeof value === 'string' ? value.trim() : value;
+	if (typeof value !== 'string') return value;
+	const normalized = typeof value.normalize === 'function' ? value.normalize('NFKC') : value;
+	return normalized.replace(管理员密码不可见字符, '').trim();
 }
 function 读取管理员密码(env) {
 	for (const value of [env.ADMIN, env.admin, env.PASSWORD, env.password, env.pswd, env.TOKEN, env.KEY, env.UUID, env.uuid]) {
@@ -17,6 +20,42 @@ function 读取管理员密码(env) {
 		if (normalized) return normalized;
 	}
 	return undefined;
+}
+function 从登录参数读取密码(params) {
+	for (const key of ['password', 'Password', 'passwd', 'pwd', 'admin', 'ADMIN']) {
+		const value = params.get(key);
+		if (value !== null) return value;
+	}
+	for (const [key, value] of params.entries()) {
+		if (String(key).trim().toLowerCase() === 'password') return value;
+	}
+	return null;
+}
+function 从登录对象读取密码(body) {
+	if (!body || typeof body !== 'object') return null;
+	for (const key of ['password', 'Password', 'passwd', 'pwd', 'admin', 'ADMIN']) {
+		if (Object.prototype.hasOwnProperty.call(body, key)) return body[key];
+	}
+	for (const key of Object.keys(body)) {
+		if (String(key).trim().toLowerCase() === 'password') return body[key];
+	}
+	return null;
+}
+async function 读取登录输入密码(request) {
+	const contentType = (request.headers.get('content-type') || '').toLowerCase();
+	if (contentType.includes('multipart/form-data') && typeof request.formData === 'function') {
+		try {
+			return 规范化管理员密码(从登录参数读取密码(await request.formData()));
+		} catch (err) {}
+	}
+	const bodyText = await request.text();
+	if (contentType.includes('application/json')) {
+		try {
+			const bodyJSON = JSON.parse(bodyText || '{}');
+			return 规范化管理员密码(从登录对象读取密码(bodyJSON));
+		} catch (err) {}
+	}
+	return 规范化管理员密码(从登录参数读取密码(new URLSearchParams(bodyText)));
 }
 ///////////////////////////////////////////////////////查杀特征码///////////////////////////////////////////////
 const 特征码字典 = [
@@ -100,9 +139,7 @@ export default {
 					const authCookie = cookies.split(';').find(c => c.trim().startsWith('auth='))?.split('=')[1];
 					if (authCookie == await MD5MD5(UA + 加密秘钥 + 管理员密码)) return new Response('重定向中...', { status: 302, headers: { 'Location': '/admin' } });
 					if (request.method === 'POST') {
-						const formData = await request.text();
-						const params = new URLSearchParams(formData);
-						const 输入密码 = 规范化管理员密码(params.get('password'));
+						const 输入密码 = await 读取登录输入密码(request);
 						if (输入密码 === 管理员密码) {
 							// 密码正确，设置cookie并返回成功标记
 							const 响应 = new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
@@ -7167,7 +7204,8 @@ const 前端注入JS = `
 	function etSectionSignature(sections) {
 		return sections.map(function (section, index) {
 			var label = navLabelFromSection(section, 'Section ' + (index + 1));
-			return [section.id || '', label, Math.round(section.getBoundingClientRect().top)].join(':');
+			var stableKey = section.id || section.getAttribute('data-testid') || section.getAttribute('name') || ((section.tagName || 'section').toLowerCase() + '-' + (index + 1));
+			return [stableKey, label].join(':');
 		}).join('|');
 	}
 	function getEtScrollRoot() {
@@ -7251,6 +7289,9 @@ const 前端注入JS = `
 		if (!list) return;
 		attachEtRailToggle(toggle);
 		var sections = collectEtSections();
+		sections.forEach(function (section, index) {
+			if (!section.id) section.id = 'et-zero-section-' + (index + 1);
+		});
 		var signature = etSectionSignature(sections);
 		if (list.dataset.signature === signature && list.children.length) return;
 		list.dataset.signature = signature;
@@ -7260,7 +7301,6 @@ const 前端注入JS = `
 			window.__edgetunnelRailObserver = null;
 		}
 		sections.forEach(function (section, index) {
-			if (!section.id) section.id = 'et-zero-section-' + (index + 1);
 			var link = document.createElement('a');
 			link.className = 'et-zero-rail-link' + (index === 0 ? ' is-active' : '');
 			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
@@ -7299,11 +7339,13 @@ const 前端注入JS = `
 	});
 	function decorateEtElements() {
 		document.querySelectorAll('.card-container, .header, .module, .sub-module, .settings-section, .form-section, .stats-card, .page-header, .form-group, .footer-hint').forEach(function (el, index) {
-		el.style.setProperty('--et-reveal-index', Math.min(index, 14));
-		el.style.animationName = 'etZeroReveal';
-		el.style.animationDuration = '.86s';
-		el.style.animationTimingFunction = 'cubic-bezier(.2, .8, .2, 1)';
-		el.style.animationFillMode = 'both';
+			el.style.setProperty('--et-reveal-index', Math.min(index, 14));
+			if (el.dataset.etDecorated === 'true') return;
+			el.dataset.etDecorated = 'true';
+			el.style.animationName = 'etZeroReveal';
+			el.style.animationDuration = '.86s';
+			el.style.animationTimingFunction = 'cubic-bezier(.2, .8, .2, 1)';
+			el.style.animationFillMode = 'both';
 		});
 	}
 	decorateEtElements();

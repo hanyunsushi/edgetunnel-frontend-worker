@@ -76,6 +76,9 @@ assert.match(injection, /markEtRuntimeState\('shell-life', 'ready'\)/, 'live DOM
 assert.match(injection, /window\.setInterval\(function \(\) \{\n\s+if \(!document\.querySelector\('\.et-zero-shell'\)\) refreshEtShellLife\(\);/, 'shell watchdog must restore a missing sidebar without user action');
 assert.match(injection, /list\.dataset\.signature/, 'rail rebuilds must compare a section signature instead of one-shot readiness');
 assert.doesNotMatch(injection, /list\.dataset\.ready\s*===\s*'true'/, 'rail must not permanently skip rebuilds after the first render');
+assert.doesNotMatch(injection, /getBoundingClientRect\(\)\.top/, 'rail section signatures must not depend on viewport position while scrolling');
+assert.match(injection, /sections\.forEach\(function \(section, index\) \{\n\s+if \(!section\.id\) section\.id = 'et-zero-section-' \+ \(index \+ 1\);\n\s+\}\);\n\s+var signature = etSectionSignature\(sections\);/, 'rail section ids must be stabilized before computing the rebuild signature');
+assert.match(injection, /dataset\.etDecorated/, 'reveal decoration must be idempotent so shell refreshes do not replay animations');
 assert.doesNotMatch(injection, /wrapper:\s*wrapper\s*===\s*window/, 'Lenis must not bind to a stale page-wrapper container');
 assert.doesNotMatch(injection, /content:\s*wrapper\s*===\s*window/, 'Lenis must not bind content to page-wrapper.firstElementChild');
 assert.doesNotMatch(injection, /section\.scrollIntoView\(\{\s*behavior:/, 'rail anchor clicks should not bypass Lenis with direct smooth scroll');

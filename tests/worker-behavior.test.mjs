@@ -222,6 +222,38 @@ assert.equal(loginTrimResponse.status, 200, 'login should accept the configured 
 assert.match(loginTrimResponse.headers.get('Content-Type') || '', /application\/json/, 'successful login should return JSON instead of the login HTML');
 assert.ok(loginTrimResponse.headers.get('Set-Cookie')?.includes('auth='), 'trimmed login should set an auth cookie');
 
+const loginJsonResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/login', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+			'User-Agent': 'RegressionTest/json-login'
+		},
+		body: JSON.stringify({ password: '\u200Btest-admin\uFEFF' })
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: createKV().kv },
+	{ waitUntil() {} }
+);
+assert.equal(loginJsonResponse.status, 200, 'login should accept JSON passwords after removing invisible clipboard characters');
+assert.match(loginJsonResponse.headers.get('Content-Type') || '', /application\/json/, 'successful JSON login should return JSON');
+assert.ok(loginJsonResponse.headers.get('Set-Cookie')?.includes('auth='), 'JSON login should set an auth cookie');
+
+const loginAliasResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/login', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/x-www-form-urlencoded',
+			'User-Agent': 'RegressionTest/alias-login'
+		},
+		body: 'Password=test-admin'
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: createKV().kv },
+	{ waitUntil() {} }
+);
+assert.equal(loginAliasResponse.status, 200, 'login should accept case-compatible password field names from browser form serialization');
+assert.match(loginAliasResponse.headers.get('Content-Type') || '', /application\/json/, 'successful alias login should return JSON');
+assert.ok(loginAliasResponse.headers.get('Set-Cookie')?.includes('auth='), 'alias login should set an auth cookie');
+
 const postedConfig = makeConfig({ globalProxy: false });
 postedConfig.反代.SOCKS5.启用 = 'http';
 postedConfig.反代.SOCKS5.账号 = '198.51.100.8:8080';
