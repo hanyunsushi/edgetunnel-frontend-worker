@@ -72,7 +72,7 @@ async function 请求Auth有效(request, 加密秘钥, 管理员密码, UA) {
 	return authCookies.includes(旧版UAAuth);
 }
 const OCI节点KV键 = 'oci-node.json';
-const OCI节点名称 = '💎🇸🇬 OCI-Singapore';
+const OCI节点名称 = '💎 OCI-🇸🇬Singapore';
 
 function 默认OCI节点() {
 	return {
@@ -131,7 +131,7 @@ function 添加OCI节点到Clash订阅(Clash原始订阅内容, OCI节点) {
 	if (!OCI节点?.enabled) return Clash原始订阅内容;
 	let yaml = String(Clash原始订阅内容 || '')
 		.replace(/^  # kreeper-oci-node:start\n[\s\S]*?^  # kreeper-oci-node:end\n?/m, '')
-		.replace(/^      # kreeper-oci-node-selection\n      - "💎🇸🇬 OCI-Singapore"\n?/m, '');
+		.replace(/^      # kreeper-oci-node-selection\n      - "💎 OCI-🇸🇬Singapore"\n?/m, '');
 	const 行 = yaml.split('\n');
 	const 空代理开始 = 行.findIndex(当前行 => /^proxies:\s*\[\]\s*$/.test(当前行));
 	if (空代理开始 !== -1) {
@@ -7478,7 +7478,7 @@ const 前端注入JS = `
 		panel.className = 'et-oci-node-panel';
 		panel.setAttribute('data-testid', 'et-oci-node-panel');
 		panel.dataset.etOciState = 'loading';
-	panel.innerHTML = '<div class="et-oci-node-panel__head"><div><p class="et-oci-node-panel__kicker">SERVER SUBSCRIPTION</p><h2>OCI 节点</h2></div><p class="et-oci-node-panel__status" data-et-oci-value="status">正在读取</p></div><p class="et-oci-node-panel__summary" data-et-oci-value="summary">正在读取 OCI 节点状态。</p><dl class="et-oci-node-panel__facts"><div class="et-oci-node-panel__fact"><dt>节点名称</dt><dd>💎🇸🇬 OCI-Singapore</dd></div><div class="et-oci-node-panel__fact"><dt>协议</dt><dd>AnyTLS</dd></div><div class="et-oci-node-panel__fact"><dt>订阅输出</dt><dd>Clash / Mihomo</dd></div><div class="et-oci-node-panel__fact"><dt>分流</dt><dd>现有 ACL4SSR 规则</dd></div></dl>';
+	panel.innerHTML = '<div class="et-oci-node-panel__head"><div><p class="et-oci-node-panel__kicker">SERVER SUBSCRIPTION</p><h2>OCI 节点</h2></div><p class="et-oci-node-panel__status" data-et-oci-value="status">正在读取</p></div><p class="et-oci-node-panel__summary" data-et-oci-value="summary">正在读取 OCI 节点状态。</p><dl class="et-oci-node-panel__facts"><div class="et-oci-node-panel__fact"><dt>节点名称</dt><dd>💎 OCI-🇸🇬Singapore</dd></div><div class="et-oci-node-panel__fact"><dt>协议</dt><dd>AnyTLS</dd></div><div class="et-oci-node-panel__fact"><dt>订阅输出</dt><dd>Clash / Mihomo</dd></div><div class="et-oci-node-panel__fact"><dt>分流</dt><dd>现有 ACL4SSR 规则</dd></div></dl>';
 		host.appendChild(panel);
 		fetch('/admin/oci-node.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
 			if (!response.ok) throw new Error('OCI status request failed');
