@@ -53,9 +53,9 @@ for (const forbiddenThemeToken of [
 ]) {
 	assert.doesNotMatch(injection, new RegExp(forbiddenThemeToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), `IKB/blue theme token must not remain in the injected Anthropic system: ${forbiddenThemeToken}`);
 }
-assert.match(injection, /id="edgetunnel-creeper-co-theme"/, 'theme style id must remain stable');
+assert.match(injection, /id="edgetunnel-kreeper-co-theme"/, 'theme style id must remain stable');
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
-assert.match(injection, /Creeper &amp; Ladders|Creeper & Ladders/, 'brand text must remain present');
+assert.match(injection, /Kreeper &amp; Ladders|Kreeper & Ladders/, 'brand text must remain present');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
 assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
 assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must be marked as brand logo links');

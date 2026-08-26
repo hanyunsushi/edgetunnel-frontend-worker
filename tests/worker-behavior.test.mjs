@@ -22,7 +22,7 @@ async function loadWorkerSource() {
 const source = await loadWorkerSource();
 const runnableSource = source
 	.replace('export default {', 'globalThis.__workerDefault = {')
-	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面 };\n');
+	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面, 标准化OCI节点, 添加OCI节点到Clash订阅 };\n');
 
 const context = {
 	console,
@@ -117,7 +117,7 @@ function makeConfig({ globalProxy = false } = {}) {
 				指定端口: -1
 			},
 			SUB: null,
-			SUBNAME: 'Creeper & Ladders',
+			SUBNAME: 'Kreeper & Ladders',
 			SUBUpdateTime: 3,
 			TOKEN: 'test-token'
 		},
@@ -205,6 +205,26 @@ const globalConfig = await readConfigFromKV(makeConfig({ globalProxy: true }));
 assert.equal(globalConfig.反代.SOCKS5.全局, true, 'global SOCKS5 setting must be preserved');
 assert.equal(globalConfig.完整节点路径, '/socks5://142.54.239.1:4145');
 assert.match(decodeURIComponent(globalConfig.LINK), /path=\/socks5:\/\/142\.54\.239\.1:4145/);
+
+const ociNode = {
+	enabled: true,
+	server: '140.245.43.76',
+	port: 8881,
+	password: 'oci-secret',
+	sni: 'addons.mozilla.org',
+	clientFingerprint: 'chrome',
+	fingerprint: '23:5B:51',
+	udp: true,
+	skipCertVerify: false
+};
+assert.equal(context.__testAPI.标准化OCI节点(ociNode).value.server, ociNode.server, 'OCI node validation should preserve the server');
+const ociClash = context.__testAPI.添加OCI节点到Clash订阅('proxies:\nproxy-groups:\n  - name: 🚀 节点选择\n    type: select\n    proxies:\n      - DIRECT\nrules: []\n', ociNode);
+assert.match(ociClash, /name: "OCI-AnyTLS"/);
+assert.match(ociClash, /type: anytls/);
+assert.match(ociClash, /server: "140\.245\.43\.76"/);
+assert.match(ociClash, /# kreeper-oci-node-selection\n      - "OCI-AnyTLS"\n      - DIRECT/);
+assert.equal((ociClash.match(/name: "OCI-AnyTLS"/g) || []).length, 1, 'OCI node should be inserted once');
+assert.equal(context.__testAPI.添加OCI节点到Clash订阅(ociClash, ociNode).match(/name: "OCI-AnyTLS"/g).length, 1, 'OCI insertion should be idempotent');
 
 const loginTrimResponse = await context.__workerDefault.fetch(
 	withCf(new Request('https://creeperxladders.pages.dev/login', {
@@ -348,12 +368,39 @@ const saveResponse = await context.__workerDefault.fetch(
 assert.equal(saveResponse.status, 200);
 assert.deepEqual(JSON.parse(store.get('config.json')), postedConfig, 'admin config POST must store the submitted proxy config as-is');
 
+const ociSaveResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/admin/oci-node.json', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+			'Cookie': `auth=${authCookie}`,
+			'User-Agent': ua
+		},
+		body: JSON.stringify(ociNode)
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(ociSaveResponse.status, 200, 'OCI node should have an independent admin save endpoint');
+assert.deepEqual(JSON.parse(store.get('oci-node.json')), ociNode, 'OCI node must persist independently from config.json');
+
+const ociReadResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/admin/oci-node.json', {
+		headers: { 'Cookie': `auth=${authCookie}`, 'User-Agent': ua }
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(ociReadResponse.status, 200);
+const maskedOCI = await ociReadResponse.json();
+assert.equal(maskedOCI.password, '********', 'OCI password must be masked by the admin read endpoint');
+
 const injectedResponse = await context.__testAPI.注入前端页面(new Response(
 	'<!doctype html><html><head><title>edgetunnel</title></head><body><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',
 	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
 ), 'admin');
 const injectedHtml = await injectedResponse.text();
-assert.match(injectedHtml, /Creeper &amp; Ladders|Creeper & Ladders/);
+assert.match(injectedHtml, /Kreeper &amp; Ladders|Kreeper & Ladders/);
 assert.match(injectedHtml, /et-zero-rail/);
 
 const injectedBodyLiteralResponse = await context.__testAPI.注入前端页面(new Response(
@@ -390,6 +437,7 @@ convertedConfig.订阅转换配置.SUBAPI = 'https://subapi.example.test';
 convertedConfig.订阅转换配置.SUBCONFIG = 'https://subconfig.example.test/config.ini';
 const { kv: convertedKV } = createKV(convertedConfig);
 await convertedKV.put('ADD.txt', '104.19.54.22:443#US 官方优选 153ms\n198.41.223.42:443#US 官方优选 153ms');
+await convertedKV.put('oci-node.json', JSON.stringify(ociNode));
 
 let capturedConvertUrl = null;
 const originalFetch = context.fetch;
@@ -397,7 +445,7 @@ context.fetch = async (input) => {
 	const requestUrl = typeof input === 'string' ? input : input.url;
 	if (requestUrl.startsWith('https://subapi.example.test/sub?')) {
 		capturedConvertUrl = new URL(requestUrl);
-		return new Response('proxies: []\nproxy-groups: []\nrules: []\n', {
+		return new Response('proxies:\n  - name: "Existing node"\n    type: vless\n    server: example.com\n    port: 443\nproxy-groups:\n  - name: 🚀 节点选择\n    type: select\n    proxies:\n      - "Existing node"\n      - DIRECT\nrules:\n  - MATCH,🚀 节点选择\n', {
 			status: 200,
 			headers: { 'Content-Type': 'application/x-yaml; charset=utf-8' }
 		});
@@ -422,6 +470,10 @@ try {
 	assert.ok(sourceUrl.searchParams.get('token'), 'converter source URL must include its dedicated token');
 	assert.ok(sourceUrl.searchParams.get('cnIspCode'), 'converter source URL must keep operator context');
 	assert.equal(capturedConvertUrl.searchParams.get('list'), 'false', 'converter URL must preserve SUBLIST default');
+	const convertedText = await convertedResponse.text();
+	assert.equal((convertedText.match(/name: "OCI-AnyTLS"/g) || []).length, 1, 'converted Clash output must contain OCI exactly once');
+	assert.match(convertedText, /# kreeper-oci-node-selection\n      - "OCI-AnyTLS"/);
+	assert.match(convertedText, /- MATCH,🚀 节点选择/, 'OCI injection must preserve converter rules');
 	const firstVersion = sourceUrl.searchParams.get('edgetunnelConfigVersion') || '';
 	assert.match(firstVersion, /^[a-f0-9]{16}$/);
 

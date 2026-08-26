@@ -71,6 +71,140 @@ async function 请求Auth有效(request, 加密秘钥, 管理员密码, UA) {
 	const 旧版UAAuth = await MD5MD5(UA + 加密秘钥 + 管理员密码);
 	return authCookies.includes(旧版UAAuth);
 }
+const OCI节点KV键 = 'oci-node.json';
+const OCI节点名称 = 'OCI-AnyTLS';
+
+function 默认OCI节点() {
+	return {
+		enabled: false,
+		server: '',
+		port: 8881,
+		password: '',
+		sni: '',
+		clientFingerprint: 'chrome',
+		fingerprint: '',
+		udp: true,
+		skipCertVerify: false
+	};
+}
+
+function 标准化OCI节点(输入 = {}) {
+	const 默认值 = 默认OCI节点();
+	if (!输入 || typeof 输入 !== 'object' || Array.isArray(输入)) return { error: 'OCI 节点配置必须是对象' };
+	const 节点 = {
+		enabled: Boolean(输入.enabled),
+		server: typeof 输入.server === 'string' ? 输入.server.trim() : '',
+		port: Number(输入.port),
+		password: typeof 输入.password === 'string' ? 输入.password.trim() : '',
+		sni: typeof 输入.sni === 'string' ? 输入.sni.trim() : '',
+		clientFingerprint: typeof 输入.clientFingerprint === 'string' ? 输入.clientFingerprint.trim() : 默认值.clientFingerprint,
+		fingerprint: typeof 输入.fingerprint === 'string' ? 输入.fingerprint.trim() : '',
+		udp: 输入.udp !== false,
+		skipCertVerify: Boolean(输入.skipCertVerify)
+	};
+	if (!Number.isInteger(节点.port) || 节点.port < 1 || 节点.port > 65535) return { error: 'OCI 节点端口必须在 1 到 65535 之间' };
+	for (const [字段, 值, 最大长度] of [['server', 节点.server, 253], ['password', 节点.password, 512], ['sni', 节点.sni, 253], ['clientFingerprint', 节点.clientFingerprint, 64], ['fingerprint', 节点.fingerprint, 256]]) {
+		if (值.length > 最大长度 || /[\r\n]/.test(值)) return { error: `OCI 节点 ${字段} 格式无效` };
+	}
+	if (节点.enabled && (!节点.server || !节点.password || !节点.sni)) return { error: '启用 OCI 节点需要填写服务器、密码和 SNI' };
+	if (节点.fingerprint && !/^[0-9a-fA-F:]+$/.test(节点.fingerprint)) return { error: 'OCI 节点证书指纹格式无效' };
+	return { value: 节点 };
+}
+
+async function 读取OCI节点(env) {
+	try {
+		const 原始配置 = await env.KV.get(OCI节点KV键);
+		if (!原始配置) return 默认OCI节点();
+		const 结果 = 标准化OCI节点(JSON.parse(原始配置));
+		return 结果.value || 默认OCI节点();
+	} catch (error) {
+		console.error(`读取 OCI 节点配置出错: ${error.message}`);
+		return 默认OCI节点();
+	}
+}
+
+function YAML字符串(值) {
+	return JSON.stringify(String(值));
+}
+
+function 添加OCI节点到Clash订阅(Clash原始订阅内容, OCI节点) {
+	if (!OCI节点?.enabled) return Clash原始订阅内容;
+	let yaml = String(Clash原始订阅内容 || '')
+		.replace(/^  # kreeper-oci-node:start\n[\s\S]*?^  # kreeper-oci-node:end\n?/m, '')
+		.replace(/^      # kreeper-oci-node-selection\n      - "OCI-AnyTLS"\n?/m, '');
+	const 行 = yaml.split('\n');
+	const 空代理开始 = 行.findIndex(当前行 => /^proxies:\s*\[\]\s*$/.test(当前行));
+	if (空代理开始 !== -1) {
+		const 空代理字段 = [
+			`name: ${YAML字符串(OCI节点名称)}`,
+			'type: anytls',
+			`server: ${YAML字符串(OCI节点.server)}`,
+			`port: ${OCI节点.port}`,
+			`password: ${YAML字符串(OCI节点.password)}`,
+			`client-fingerprint: ${YAML字符串(OCI节点.clientFingerprint || 'chrome')}`,
+			`udp: ${OCI节点.udp ? 'true' : 'false'}`,
+			`sni: ${YAML字符串(OCI节点.sni)}`,
+			`skip-cert-verify: ${OCI节点.skipCertVerify ? 'true' : 'false'}`
+		];
+		if (OCI节点.fingerprint) 空代理字段.push(`fingerprint: ${YAML字符串(OCI节点.fingerprint)}`);
+		行.splice(空代理开始, 1, 'proxies:', '  # kreeper-oci-node:start', `  - {${空代理字段.join(', ')}}`, '  # kreeper-oci-node:end');
+		const 空组 = 行.findIndex(当前行 => /^proxy-groups:\s*\[\]\s*$/.test(当前行));
+		if (空组 !== -1) 行.splice(空组, 1, 'proxy-groups:', ...[
+			`  - name: ${YAML字符串('🚀 节点选择')}`, '    type: select', '    proxies:', `      - ${YAML字符串(OCI节点名称)}`, '      - DIRECT'
+		]);
+		return 行.join('\n');
+	}
+	const 代理开始 = 行.findIndex(当前行 => /^proxies:\s*$/.test(当前行));
+	if (代理开始 === -1) {
+		console.error('OCI 节点未写入订阅：Clash 配置缺少 proxies 区块');
+		return yaml;
+	}
+	const 字段 = [
+		`name: ${YAML字符串(OCI节点名称)}`,
+		'type: anytls',
+		`server: ${YAML字符串(OCI节点.server)}`,
+		`port: ${OCI节点.port}`,
+		`password: ${YAML字符串(OCI节点.password)}`,
+		`client-fingerprint: ${YAML字符串(OCI节点.clientFingerprint || 'chrome')}`,
+		`udp: ${OCI节点.udp ? 'true' : 'false'}`,
+		`sni: ${YAML字符串(OCI节点.sni)}`,
+		`skip-cert-verify: ${OCI节点.skipCertVerify ? 'true' : 'false'}`
+	];
+	if (OCI节点.fingerprint) 字段.push(`fingerprint: ${YAML字符串(OCI节点.fingerprint)}`);
+	行.splice(代理开始 + 1, 0, '  # kreeper-oci-node:start', `  - {${字段.join(', ')}}`, '  # kreeper-oci-node:end');
+
+	const 策略组开始 = 行.findIndex(当前行 => /^proxy-groups:\s*$/.test(当前行));
+	if (策略组开始 === -1) {
+		console.error('OCI 节点已写入订阅，但 Clash 配置缺少 proxy-groups 区块');
+		return 行.join('\n');
+	}
+	let 节点选择开始 = -1;
+	for (let i = 策略组开始 + 1; i < 行.length; i++) {
+		if (/^[a-zA-Z][\w-]*:\s*(?:\[\])?\s*$/.test(行[i])) break;
+		if (/^  - name:\s*🚀 节点选择\s*$/.test(行[i])) {
+			节点选择开始 = i;
+			break;
+		}
+	}
+	if (节点选择开始 === -1) {
+		console.error('OCI 节点已写入订阅，但未找到“🚀 节点选择”策略组');
+		return 行.join('\n');
+	}
+	let 代理列表开始 = -1;
+	for (let i = 节点选择开始 + 1; i < 行.length; i++) {
+		if (/^  - name:\s*/.test(行[i]) || /^[a-zA-Z][\w-]*:\s*(?:\[\])?\s*$/.test(行[i])) break;
+		if (/^    proxies:\s*$/.test(行[i])) {
+			代理列表开始 = i;
+			break;
+		}
+	}
+	if (代理列表开始 === -1) {
+		console.error('OCI 节点已写入订阅，但“🚀 节点选择”缺少 proxies 列表');
+		return 行.join('\n');
+	}
+	行.splice(代理列表开始 + 1, 0, '      # kreeper-oci-node-selection', `      - ${YAML字符串(OCI节点名称)}`);
+	return 行.join('\n');
+}
 ///////////////////////////////////////////////////////查杀特征码///////////////////////////////////////////////
 const 特征码字典 = [
 	(Proxy.name + "IP").toUpperCase(),
@@ -271,6 +405,22 @@ export default {
 							const errorResponse = { msg: '配置重置失败，失败原因：' + err.message, error: err.message };
 							return new Response(JSON.stringify(errorResponse, null, 2), { status: 500, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 						}
+					} else if (区分大小写访问路径 === 'admin/oci-node.json' && request.method === 'GET') {
+						const ociNode = await 读取OCI节点(env);
+						return new Response(JSON.stringify({ ...ociNode, password: ociNode.password ? '********' : '' }, null, 2), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+					} else if (区分大小写访问路径 === 'admin/oci-node.json' && request.method === 'POST') {
+						try {
+							const submittedNode = await request.json();
+							const currentNode = await 读取OCI节点(env);
+							if (submittedNode.password === '********') submittedNode.password = currentNode.password;
+							const normalizedNode = 标准化OCI节点(submittedNode);
+							if (normalizedNode.error) return new Response(JSON.stringify({ error: normalizedNode.error }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
+							await env.KV.put(OCI节点KV键, JSON.stringify(normalizedNode.value, null, 2));
+							ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Save_OCI_Node', config_JSON));
+							return new Response(JSON.stringify({ success: true, message: 'OCI 节点已保存' }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
+						} catch (error) {
+							return new Response(JSON.stringify({ error: '保存 OCI 节点失败: ' + error.message }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
+						}
 					} else if (request.method === 'POST') {// 处理 KV 操作（POST 请求）
 						if (访问路径 === 'admin/config.json') { // 保存config.json配置
 							try {
@@ -368,6 +518,7 @@ export default {
 					const 订阅转换后端请求订阅 = 请求TOKEN === 今日订阅转换后端专属TOKEN || 请求TOKEN === 昨日订阅转换后端专属TOKEN;
 					if (用户客户端请求订阅 || 订阅转换后端请求订阅 || 作为优选订阅生成器) {
 						config_JSON = await 读取config_JSON(env, host, userID, UA);
+						const OCI节点配置 = await 读取OCI节点(env);
 						if (作为优选订阅生成器) ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Get_Best_SUB', config_JSON, false));
 						else ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Get_SUB', config_JSON));
 						const ua = UA.toLowerCase();
@@ -518,7 +669,8 @@ export default {
 								PATH: config_JSON.PATH,
 								HOSTS: config_JSON.HOSTS,
 								反代: config_JSON.反代,
-								ADD文本
+								ADD文本,
+								OCI节点配置
 							}))).slice(0, 16);
 							const 订阅转换源URL = url.protocol + '//' + url.host + '/sub?target=mixed&token=' + 今日订阅转换后端专属TOKEN + '&cnIspCode=' + 识别运营商(request) + '&edgetunnelConfigVersion=' + 订阅源版本 + (url.searchParams.has('sub') && url.searchParams.get('sub') != '' ? `&sub=${url.searchParams.get('sub')}` : '');
 							const 订阅转换URL = `${config_JSON.订阅转换配置.SUBAPI}/sub?target=${订阅类型}&url=${encodeURIComponent(订阅转换源URL)}&config=${encodeURIComponent(config_JSON.订阅转换配置.SUBCONFIG)}&emoji=${config_JSON.订阅转换配置.SUBEMOJI}&list=${config_JSON.订阅转换配置.SUBLIST}&scv=${config_JSON.跳过证书验证}`;
@@ -556,6 +708,7 @@ export default {
 							responseHeaders["content-type"] = 'application/json; charset=utf-8';
 						} else if (订阅类型 === 'clash') {
 							订阅内容 = Clash订阅配置文件热补丁(订阅内容, config_JSON);
+							订阅内容 = 添加OCI节点到Clash订阅(订阅内容, OCI节点配置);
 							responseHeaders["content-type"] = 'application/x-yaml; charset=utf-8';
 						}
 						return new Response(订阅内容, { status: 200, headers: responseHeaders });
@@ -5876,7 +6029,7 @@ async function 注入前端页面(response, 页面类型 = 'admin') {
 	const 内容类型 = response.headers.get('Content-Type') || '';
 	if (!内容类型.includes('text/html')) return response;
 	let html = await response.text();
-	const 注入标记 = '<meta name="edgetunnel-frontend-injection" content="creeper-co-color-system">';
+	const 注入标记 = '<meta name="edgetunnel-frontend-injection" content="kreeper-co-color-system">';
 	if (html.includes(注入标记)) {
 		return new Response(html, {
 			status: response.status,
@@ -5897,7 +6050,7 @@ async function 注入前端页面(response, 页面类型 = 'admin') {
 	}
 	const 前端注入CSS = `
 ${注入标记}
-<style id="edgetunnel-creeper-co-theme">
+<style id="edgetunnel-kreeper-co-theme">
 :root {
 	--et-bg: #f5f4ed;
 	--et-surface: #faf9f5;
@@ -6297,7 +6450,7 @@ body[data-et-page="login"] .page-wrapper {
 	box-shadow: none !important;
 }
 .card-container::after {
-	content: "Creeper & Ladders" !important;
+	content: "Kreeper & Ladders" !important;
 	position: absolute !important;
 	right: 18px !important;
 	bottom: 14px !important;
@@ -7152,7 +7305,7 @@ const 前端注入JS = `
 	}
 	syncLogoLink('link[rel~="icon"]', 'icon');
 	syncLogoLink('link[rel="apple-touch-icon"]', 'apple-touch-icon');
-	var brandText = 'Creeper & Ladders';
+	var brandText = 'Kreeper & Ladders';
 	var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	function normalizeBrandNode(node) {
 		var text = node.nodeValue || '';
@@ -7178,7 +7331,7 @@ const 前端注入JS = `
 		document.documentElement.classList.toggle('dark-mode', savedTheme ? savedTheme === 'dark' : prefersDark);
 	} catch (err) {}
 	function fillEtShell(shell) {
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar"><span>Control Surface</span><span>Creeper &amp; Ladders</span><span>Quiet Workbench</span></div><div class="et-zero-brand" data-testid="et-zero-brand"><span class="et-zero-mark" data-testid="et-zero-brand-mark" aria-hidden="true"></span><span class="et-zero-name" data-testid="et-zero-brand-name">Creeper &amp; Ladders</span></div><button class="et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="et-zero-rail" data-testid="et-zero-rail" aria-label="Page navigation"><div class="et-zero-rail-kicker">Navigation</div><div class="et-zero-rail-title">Creeper &amp; Ladders</div><div class="et-zero-rail-list" data-testid="et-zero-rail-list"></div><div class="et-zero-rail-footer">${页面类型 === 'login' ? 'Access Surface' : 'Admin Surface'}</div></nav><div class="et-zero-side-index" data-testid="et-zero-side-index"><b>${页面类型 === 'login' ? 'I.' : 'II.'}</b><span>${页面类型 === 'login' ? 'Access' : 'Admin'}</span><span>Creeper / Ladders</span></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar"><span>Control Surface</span><span>Kreeper &amp; Ladders</span><span>Quiet Workbench</span></div><div class="et-zero-brand" data-testid="et-zero-brand"><span class="et-zero-mark" data-testid="et-zero-brand-mark" aria-hidden="true"></span><span class="et-zero-name" data-testid="et-zero-brand-name">Kreeper &amp; Ladders</span></div><button class="et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="et-zero-rail" data-testid="et-zero-rail" aria-label="Page navigation"><div class="et-zero-rail-kicker">Navigation</div><div class="et-zero-rail-title">Kreeper &amp; Ladders</div><div class="et-zero-rail-list" data-testid="et-zero-rail-list"></div><div class="et-zero-rail-footer">${页面类型 === 'login' ? 'Access Surface' : 'Admin Surface'}</div></nav><div class="et-zero-side-index" data-testid="et-zero-side-index"><b>${页面类型 === 'login' ? 'I.' : 'II.'}</b><span>${页面类型 === 'login' ? 'Access' : 'Admin'}</span><span>Kreeper / Ladders</span></div>';
 	}
 	function ensureEtShell() {
 		if (!document.body) return null;
