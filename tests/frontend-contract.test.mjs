@@ -23,7 +23,8 @@ for (const token of [
 	'data-testid="et-zero-rail"',
 	'data-testid="et-zero-rail-list"',
 	'data-testid="et-zero-side-index"',
-	"link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1))"
+	"link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1))",
+	"panel.setAttribute('data-testid', 'et-oci-node-panel')"
 ]) {
 	assert.ok(injection.includes(token), `injected UI locator must be present: ${token}`);
 }
@@ -85,3 +86,7 @@ assert.doesNotMatch(injection, /section\.scrollIntoView\(\{\s*behavior:/, 'rail 
 assert.doesNotMatch(injection, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/lenis@1\.3\.13\/dist\/lenis\.min\.js"><\/script>/, 'Lenis module build must not be loaded as a classic script only');
 assert.doesNotMatch(injection, /\n\.active,\n/, 'theme CSS must not target every global .active element');
 assert.doesNotMatch(injection, /html\.dark-mode \.active,\n/, 'dark theme CSS must not target every global .active element');
+assert.match(injection, /function ensureEtOciNodePanel\(\)/, 'admin injection must provide a self-healing OCI status panel');
+assert.match(injection, /fetch\('\/admin\/oci-node\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'OCI panel must use the authenticated, uncached OCI endpoint');
+assert.match(injection, /现有 ACL4SSR 规则/, 'OCI panel must make the existing routing ownership explicit');
+assert.doesNotMatch(injection, /data-et-oci-value.*password|password.*data-et-oci-value/, 'OCI status panel must not render the OCI password');

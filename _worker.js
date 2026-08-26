@@ -7184,6 +7184,99 @@ html.dark-mode ::selection {
 	background: rgba(201, 100, 66, .42);
 	color: var(--et-white);
 }
+.et-oci-node-panel {
+	margin-top: 22px;
+	padding: 22px;
+	border: 1px solid var(--et-line);
+	border-radius: var(--et-radius-card);
+	background: color-mix(in srgb, var(--et-surface) 92%, var(--et-bg));
+	color: var(--et-ink);
+}
+.et-oci-node-panel__head {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 18px;
+}
+.et-oci-node-panel__kicker {
+	margin: 0 0 5px;
+	color: var(--et-muted);
+	font-size: 11px;
+	font-weight: 600;
+}
+.et-oci-node-panel h2 {
+	margin: 0;
+	font-family: var(--et-font-serif);
+	font-size: 25px;
+	font-weight: 500;
+	line-height: 1.2;
+}
+.et-oci-node-panel__status {
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 5px 9px;
+	border: 1px solid var(--et-line-strong);
+	border-radius: 999px;
+	background: var(--et-sand);
+	color: var(--et-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+.et-oci-node-panel[data-et-oci-state="enabled"] .et-oci-node-panel__status {
+	border-color: rgba(100, 115, 91, .28);
+	background: rgba(100, 115, 91, .13);
+	color: var(--et-green);
+}
+.et-oci-node-panel[data-et-oci-state="error"] .et-oci-node-panel__status {
+	border-color: rgba(181, 51, 51, .28);
+	background: rgba(181, 51, 51, .12);
+	color: var(--et-red);
+}
+.et-oci-node-panel__summary {
+	max-width: 66ch;
+	margin: 0 0 18px;
+	color: var(--et-text);
+	font-size: 14px;
+	line-height: 1.6;
+}
+.et-oci-node-panel__facts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0;
+	border-top: 1px solid var(--et-line);
+}
+.et-oci-node-panel__fact {
+	min-width: 0;
+	padding: 13px 14px 0 0;
+}
+.et-oci-node-panel__fact:nth-child(even) {
+	padding-right: 0;
+	padding-left: 14px;
+	border-left: 1px solid var(--et-line);
+}
+.et-oci-node-panel__fact dt {
+	margin-bottom: 4px;
+	color: var(--et-muted);
+	font-size: 11px;
+	font-weight: 600;
+}
+.et-oci-node-panel__fact dd {
+	margin: 0;
+	color: var(--et-ink);
+	font-family: var(--et-font-mono);
+	font-size: 12px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+html.dark-mode .et-oci-node-panel {
+	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%);
+	border-color: var(--et-line-strong);
+}
+html.dark-mode .et-oci-node-panel__facts,
+html.dark-mode .et-oci-node-panel__fact:nth-child(even) {
+	border-color: var(--et-line-strong);
+}
 @media (max-width: 720px) {
 	.et-zero-topbar {
 		grid-template-columns: 1fr;
@@ -7259,6 +7352,22 @@ html.dark-mode ::selection {
 	}
 	.page-subtitle {
 		grid-column: auto !important;
+	}
+	.et-oci-node-panel {
+		padding: 18px;
+	}
+	.et-oci-node-panel__head {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.et-oci-node-panel__facts {
+		grid-template-columns: 1fr;
+	}
+	.et-oci-node-panel__fact,
+	.et-oci-node-panel__fact:nth-child(even) {
+		padding: 12px 0 0;
+		border-left: 0;
 	}
 }
 @supports not (color: color-mix(in srgb, white, black)) {
@@ -7348,6 +7457,40 @@ const 前端注入JS = `
 	}
 	ensureEtShell();
 	syncBrandText(document.body);
+	function setEtOciPanelText(panel, name, value) {
+		var target = panel.querySelector('[data-et-oci-value="' + name + '"]');
+		if (target) target.textContent = value;
+	}
+	function renderEtOciNodePanel(panel, node, failed) {
+		var hasSavedNode = !!(node && (node.server || node.sni || node.password));
+		var state = failed ? 'error' : (node && node.enabled ? 'enabled' : (hasSavedNode ? 'stored' : 'empty'));
+		panel.dataset.etOciState = state;
+		setEtOciPanelText(panel, 'status', failed ? '无法读取' : (state === 'enabled' ? '已启用' : (state === 'stored' ? '已保存，未启用' : '未配置')));
+		setEtOciPanelText(panel, 'summary', failed ? '当前无法读取 OCI 节点状态。订阅中已有的其他节点和分流规则不会因此被修改。' : (state === 'enabled' ? 'OCI AnyTLS 节点已加入 Clash/Mihomo 订阅的节点选择组。' : (state === 'stored' ? 'OCI 节点信息已保存，但目前不会写入订阅。' : '尚未保存 OCI 节点信息，因此不会在订阅中生成 OCI 节点。')));
+	}
+	function ensureEtOciNodePanel() {
+		if ('${页面类型}' !== 'admin' || !document.body) return null;
+		var panel = document.getElementById('kreeper-oci-node-panel');
+		if (panel) return panel;
+		var host = document.querySelector('.card-container') || document.querySelector('.page-wrapper') || document.body;
+		panel = document.createElement('section');
+		panel.id = 'kreeper-oci-node-panel';
+		panel.className = 'et-oci-node-panel';
+		panel.setAttribute('data-testid', 'et-oci-node-panel');
+		panel.dataset.etOciState = 'loading';
+		panel.innerHTML = '<div class="et-oci-node-panel__head"><div><p class="et-oci-node-panel__kicker">SERVER SUBSCRIPTION</p><h2>OCI 节点</h2></div><p class="et-oci-node-panel__status" data-et-oci-value="status">正在读取</p></div><p class="et-oci-node-panel__summary" data-et-oci-value="summary">正在读取 OCI 节点状态。</p><dl class="et-oci-node-panel__facts"><div class="et-oci-node-panel__fact"><dt>节点名称</dt><dd>OCI-AnyTLS</dd></div><div class="et-oci-node-panel__fact"><dt>协议</dt><dd>AnyTLS</dd></div><div class="et-oci-node-panel__fact"><dt>订阅输出</dt><dd>Clash / Mihomo</dd></div><div class="et-oci-node-panel__fact"><dt>分流</dt><dd>现有 ACL4SSR 规则</dd></div></dl>';
+		host.appendChild(panel);
+		fetch('/admin/oci-node.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
+			if (!response.ok) throw new Error('OCI status request failed');
+			return response.json();
+		}).then(function (node) {
+			renderEtOciNodePanel(panel, node, false);
+		}).catch(function () {
+			renderEtOciNodePanel(panel, null, true);
+		});
+		return panel;
+	}
+	ensureEtOciNodePanel();
 	function navLabelFromSection(section, fallback) {
 		var source = section.querySelector('.module-title, .section-title, .page-title, h1, h2, h3') || section;
 		var text = (source.textContent || '').replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧👋🐣ℹ️]/g, '').replace(/\s+/g, ' ').trim();
@@ -7516,6 +7659,7 @@ const 前端注入JS = `
 		observeEtCurrentBody();
 		ensureEtShell();
 		syncBrandText(document.body);
+		ensureEtOciNodePanel();
 		decorateEtElements();
 		scheduleEtRailRefresh();
 		markEtRuntimeState('shell-refresh-count', Number(document.documentElement.getAttribute('data-et-shell-refresh-count') || 0) + 1);
@@ -7569,6 +7713,7 @@ const 前端注入JS = `
 			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
 			if (shouldRefreshRail) {
 				ensureEtShell();
+				ensureEtOciNodePanel();
 				decorateEtElements();
 				scheduleEtRailRefresh();
 			}
