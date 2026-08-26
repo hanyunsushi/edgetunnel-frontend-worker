@@ -219,12 +219,12 @@ const ociNode = {
 };
 assert.equal(context.__testAPI.标准化OCI节点(ociNode).value.server, ociNode.server, 'OCI node validation should preserve the server');
 const ociClash = context.__testAPI.添加OCI节点到Clash订阅('proxies:\nproxy-groups:\n  - name: 🚀 节点选择\n    type: select\n    proxies:\n      - DIRECT\nrules: []\n', ociNode);
-assert.match(ociClash, /name: "OCI-Singapore"/);
+assert.match(ociClash, /name: "💎🇸🇬 OCI-Singapore"/);
 assert.match(ociClash, /type: anytls/);
 assert.match(ociClash, /server: "140\.245\.43\.76"/);
-assert.match(ociClash, /# kreeper-oci-node-selection\n      - "OCI-Singapore"\n      - DIRECT/);
-assert.equal((ociClash.match(/name: "OCI-Singapore"/g) || []).length, 1, 'OCI node should be inserted once');
-assert.equal(context.__testAPI.添加OCI节点到Clash订阅(ociClash, ociNode).match(/name: "OCI-Singapore"/g).length, 1, 'OCI insertion should be idempotent');
+assert.match(ociClash, /# kreeper-oci-node-selection\n      - "💎🇸🇬 OCI-Singapore"\n      - DIRECT/);
+assert.equal((ociClash.match(/name: "💎🇸🇬 OCI-Singapore"/g) || []).length, 1, 'OCI node should be inserted once');
+assert.equal(context.__testAPI.添加OCI节点到Clash订阅(ociClash, ociNode).match(/name: "💎🇸🇬 OCI-Singapore"/g).length, 1, 'OCI insertion should be idempotent');
 
 const loginTrimResponse = await context.__workerDefault.fetch(
 	withCf(new Request('https://creeperxladders.pages.dev/login', {
@@ -471,8 +471,8 @@ try {
 	assert.ok(sourceUrl.searchParams.get('cnIspCode'), 'converter source URL must keep operator context');
 	assert.equal(capturedConvertUrl.searchParams.get('list'), 'false', 'converter URL must preserve SUBLIST default');
 	const convertedText = await convertedResponse.text();
-	assert.equal((convertedText.match(/name: "OCI-Singapore"/g) || []).length, 1, 'converted Clash output must contain OCI exactly once');
-	assert.match(convertedText, /# kreeper-oci-node-selection\n      - "OCI-Singapore"/);
+	assert.equal((convertedText.match(/name: "💎🇸🇬 OCI-Singapore"/g) || []).length, 1, 'converted Clash output must contain OCI exactly once');
+	assert.match(convertedText, /# kreeper-oci-node-selection\n      - "💎🇸🇬 OCI-Singapore"/);
 	assert.match(convertedText, /- MATCH,🚀 节点选择/, 'OCI injection must preserve converter rules');
 	const firstVersion = sourceUrl.searchParams.get('edgetunnelConfigVersion') || '';
 	assert.match(firstVersion, /^[a-f0-9]{16}$/);
