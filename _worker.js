@@ -8398,8 +8398,7 @@ html.dark-mode .et-usage-panel__field input {
 	box-shadow: none;
 }
 .sidebar .et-zero-rail-list {
-	display: grid;
-	gap: 4px;
+	display: block;
 	flex: 0 0 auto;
 	overflow: visible;
 }
@@ -8457,6 +8456,41 @@ html.dark-mode .et-usage-panel__field input {
 .sidebar-version {
 	color: var(--et-faint);
 	font: 500 11px/16px var(--et-font-sans);
+}
+.sidebar-version-badge {
+	display: block;
+}
+.sidebar-version-button {
+	border: 0;
+	background: var(--et-paper-2);
+	color: var(--et-muted);
+	font: 500 11px/16px var(--et-font-sans);
+	cursor: pointer;
+}
+.sidebar-version-button:hover,
+.sidebar-version-button:focus-visible {
+	background: var(--et-paper-3);
+	color: var(--et-ink);
+}
+.sidebar-version-dropdown {
+	position: absolute;
+	top: calc(100% + 8px);
+	left: 0;
+	z-index: 5;
+	width: 168px;
+	padding: 12px;
+	border: 1px solid var(--et-line);
+	border-radius: 8px;
+	background: var(--et-surface);
+	box-shadow: var(--et-shadow);
+	color: var(--et-muted);
+	font: 500 12px/16px var(--et-font-sans);
+}
+.sidebar-version-dropdown__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
 }
 .sidebar-logo-link {
 	width: 36px;
@@ -8687,7 +8721,7 @@ const 前端注入JS = `
 		document.documentElement.classList.toggle('dark-mode', savedTheme ? savedTheme === 'dark' : prefersDark);
 	} catch (err) {}
 	function fillEtShell(shell) {
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo" data-testid="et-zero-brand-mark"><img src="\${brandLogoDataUri}" alt="Logo" class="sidebar-logo-image h-full w-full object-contain" /></div></a><div class="sidebar-brand"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top">Kreeper &amp; Ladders</a><span class="sidebar-version">${页面类型 === 'login' ? 'Access' : 'Admin'}</span></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="et-zero-rail-list" data-testid="et-zero-rail-list"></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="et-zero-sidebar-settings"></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div><div class="et-zero-sidebar-other"></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top">Kreeper &amp; Ladders</a><div class="relative sidebar-version-badge"><button class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors sidebar-version-button" data-testid="common-version-badge-button-toggle-dropdown" type="button" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 	}
 	function ensureEtShell() {
 		if (!document.body) return null;
@@ -8965,6 +8999,22 @@ const 前端注入JS = `
 			syncEtRailCollapsedState();
 		});
 	}
+	function attachEtVersionBadge() {
+		var button = document.querySelector('[data-testid="common-version-badge-button-toggle-dropdown"]');
+		var dropdown = document.querySelector('[data-testid="common-version-badge-dropdown"]');
+		if (!button || !dropdown || button.dataset.etReady === 'true') return;
+		button.dataset.etReady = 'true';
+		button.addEventListener('click', function (event) {
+			event.stopPropagation();
+			var open = dropdown.hidden;
+			dropdown.hidden = !open;
+			button.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+		document.addEventListener('click', function () {
+			dropdown.hidden = true;
+			button.setAttribute('aria-expanded', 'false');
+		});
+	}
 	function syncEtRailCollapsedState() {
 		var collapsed = document.body.classList.contains('et-zero-sidebar-collapsed');
 		var rail = document.querySelector('.sidebar.et-zero-rail');
@@ -9015,13 +9065,14 @@ const 前端注入JS = `
 	function rebuildEtRail() {
 		if (!ensureEtShell()) return;
 		var list = document.querySelector('.et-zero-rail-list');
-		var settingsList = document.querySelector('.et-zero-sidebar-settings');
-		var otherList = document.querySelector('.et-zero-sidebar-other');
+		var settingsTitle = list && list.querySelector('[data-et-sidebar-group="settings"]');
+		var otherTitle = list && list.querySelector('[data-et-sidebar-group="other"]');
 		var toggle = document.querySelector('.et-zero-rail-toggle');
 		var mobileToggle = document.querySelector('.et-zero-mobile-toggle');
 		var mobileOverlay = document.querySelector('.et-zero-mobile-overlay');
 		if (!list) return;
 		attachEtRailToggle(toggle);
+		attachEtVersionBadge();
 		attachEtMobileToggle(mobileToggle, mobileOverlay);
 		syncEtRailCollapsedState();
 		var sections = collectEtSections();
@@ -9031,13 +9082,12 @@ const 前端注入JS = `
 		var signature = etSectionSignature(sections);
 		if (list.dataset.signature === signature && list.children.length) return;
 		list.dataset.signature = signature;
-		list.textContent = '';
-		if (settingsList) settingsList.textContent = '';
-		if (otherList) otherList.textContent = '';
+		Array.prototype.slice.call(list.querySelectorAll('.et-zero-rail-link')).forEach(function (link) { link.remove(); });
 		if (window.__edgetunnelRailObserver && typeof window.__edgetunnelRailObserver.disconnect === 'function') {
 			window.__edgetunnelRailObserver.disconnect();
 			window.__edgetunnelRailObserver = null;
 		}
+		var groups = { primary: [], settings: [], other: [] };
 		sections.forEach(function (section, index) {
 			var link = document.createElement('a');
 			var linkGroup = index < 4 ? 'primary' : (index < 7 ? 'settings' : 'other');
@@ -9058,9 +9108,19 @@ const 前端注入JS = `
 				scrollToEtSection(section);
 				document.querySelectorAll('.sidebar .et-zero-rail-link').forEach(function (item) { item.classList.toggle('is-active', item === link); item.classList.toggle('sidebar-link-active', item === link); });
 			});
-			var targetList = linkGroup === 'primary' ? list : (linkGroup === 'settings' && settingsList ? settingsList : (otherList || list));
-			targetList.appendChild(link);
+			groups[linkGroup].push(link);
 		});
+		if (settingsTitle) settingsTitle.hidden = groups.settings.length === 0;
+		if (otherTitle) otherTitle.hidden = groups.other.length === 0;
+		function insertBeforeTitle(items, title) {
+			if (!title || !items.length) return;
+			var fragment = document.createDocumentFragment();
+			items.forEach(function (item) { fragment.appendChild(item); });
+			list.insertBefore(fragment, title);
+		}
+		insertBeforeTitle(groups.primary, settingsTitle);
+		insertBeforeTitle(groups.settings, otherTitle);
+		groups.other.forEach(function (link) { list.appendChild(link); });
 		syncEtRailCollapsedState();
 		if ('IntersectionObserver' in window) {
 			var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar .et-zero-rail-link'));

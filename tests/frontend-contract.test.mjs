@@ -62,6 +62,8 @@ assert.match(injection, /id="edgetunnel-kreeper-co-theme"/, 'theme style id must
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
 assert.match(injection, /Kreeper &amp; Ladders|Kreeper & Ladders/, 'brand text must remain present');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
+assert.match(injection, /<img src="' \+ brandLogoDataUri \+ '"/, 'desktop logo image must receive the runtime data URI rather than a literal template placeholder');
+assert.doesNotMatch(injection, /<img src="\\\\\$\{brandLogoDataUri\}"/, 'desktop logo image must not ship the unresolved template placeholder');
 assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
 assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must be marked as brand logo links');
 assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
@@ -70,11 +72,15 @@ assert.match(injection, /function rebuildEtRail\(\)/, 'rail must be rebuildable 
 assert.match(injection, /<aside class="sidebar et-zero-rail(?: [^"]+)?" data-testid="et-zero-rail"/, 'injected rail must use the Sub2API AppSidebar aside structure');
 assert.match(injection, /<aside class="sidebar et-zero-rail w-\[220px\](?: [^"]+)?"/, 'desktop rail must expose the AppSidebar width utility state');
 assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'injected rail must use the AppSidebar header structure');
+assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
+assert.match(injection, /class="relative sidebar-version-badge"[\s\S]*data-testid="common-version-badge-button-toggle-dropdown"/, 'version badge must retain the AppSidebar VersionBadge button structure');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
 assert.match(injection, /class="sidebar-footer(?: mt-auto p-3)?"/, 'injected rail must use the AppSidebar footer structure');
 assert.match(injection, /body\.et-zero-sidebar-collapsed \.sidebar\.et-zero-rail\s*\{\s*width: 72px;/, 'desktop rail must support the AppSidebar 72px collapsed state');
 assert.match(injection, /data-et-sidebar-group="settings"/, 'rail must expose a settings navigation group');
 assert.match(injection, /data-et-sidebar-group="other"/, 'rail must expose an other navigation group');
+assert.doesNotMatch(injection, /et-zero-sidebar-settings|et-zero-sidebar-other/, 'settings and other links must not use custom wrapper containers');
+assert.match(injection, /list\.insertBefore\(fragment, title\)/, 'settings and other links must be inserted directly into the shared AppSidebar section');
 assert.match(injection, /link\.innerHTML = '<span class="sidebar-initial/, 'collapsed AppSidebar links must include an initial marker');
 assert.match(injection, /class="sidebar-label et-zero-rail-label"/, 'AppSidebar links must use the shared sidebar-label contract');
 assert.match(injection, /function syncEtRailCollapsedState\(\)/, 'AppSidebar collapsed classes and ARIA state must be synchronized at runtime');
