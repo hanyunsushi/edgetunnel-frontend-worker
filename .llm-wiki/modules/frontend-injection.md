@@ -1,6 +1,6 @@
 ---
 title: Frontend Injection
-updated: 2026-08-07
+updated: 2026-08-27
 sources:
   - _worker.js#注入前端页面
   - tests/frontend-contract.test.mjs
@@ -12,19 +12,19 @@ sources:
 
 - Inject `edgetunnel-kreeper-co-theme` CSS.
 - Apply `Kreeper & Ladders` branding and the embedded logo/favicon.
-- Build a stable desktop/mobile navigation rail from upstream sections.
+- Build a Sub2API-style 220px desktop navigation rail with the injected desktop brand logo, text-only section links and a mobile bottom rail.
 - Load Lenis ESM and provide a native fallback adapter.
 - Restore the shell after upstream DOM replacement.
 - Expose runtime health markers on `html` for browser verification.
-- On `/admin`, add self-healing OCI node status and usage panels backed by `GET /admin/oci-node.json` and `GET /admin/usage.json`, plus a Cloudflare Analytics configuration form that saves through `POST /admin/cf.json`.
+- On `/admin`, prepend a self-healing usage card backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests each have an independent progress bar, the read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
 
 ## Ownership Boundary
 
-This module may change injected markup, classes, labels and presentation. The OCI status panel reads only its dedicated endpoint, never renders credentials and never writes to KV. The usage panel shows OCI byte/month and Cloudflare request/day values separately. The Cloudflare form sends the token only over the authenticated HTTPS session, clears the token field after saving and reads only masked status from `GET /admin/cf-usage-config.json`. This module must not take ownership of proxy selection, subscription saving, KV payloads or upstream form state.
+This module may change injected markup, classes, labels and presentation. The OCI status panel reads only its dedicated endpoint, never renders credentials and never writes to KV. The usage panel shows OCI byte/month and Cloudflare request/day values separately, with each metric constrained to its own limit and visual progress bar. The Cloudflare form sends the token only over the authenticated HTTPS session, clears the token field after saving and reads only masked status from `GET /admin/cf-usage-config.json`. This module must not take ownership of proxy selection, subscription saving, KV payloads or upstream form state.
 
 ## Stable Locators
 
-The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero-rail-list`, dynamic `et-zero-rail-link-*`, `et-zero-side-index`, `et-oci-node-panel`, and `et-usage-panel` test IDs are compatibility contracts.
+The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero-rail-list`, dynamic `et-zero-rail-link-*`, `et-zero-side-index`, `et-oci-node-panel`, `et-usage-panel`, and `et-cf-usage-config-toggle` test IDs are compatibility contracts.
 
 ## See Also
 

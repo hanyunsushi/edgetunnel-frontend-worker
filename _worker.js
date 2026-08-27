@@ -6935,28 +6935,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	isolation: isolate;
 }
 .et-zero-topbar {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	min-height: 58px;
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
-	align-items: center;
-	gap: 18px;
-	padding: 9px clamp(18px, 3vw, 48px);
-	border-bottom: 1px solid color-mix(in srgb, var(--et-sand) 78%, transparent);
-	background: color-mix(in srgb, var(--et-bg) 82%, transparent);
-	backdrop-filter: blur(18px);
-	-webkit-backdrop-filter: blur(18px);
-	color: var(--et-muted);
-	font-family: var(--et-font-sans);
-	font-size: 11px;
-	font-weight: 500;
-	letter-spacing: 0;
-	text-transform: none;
-	pointer-events: none;
-	z-index: 45;
+	display: none;
 }
 .et-zero-topbar span:nth-child(2) {
 	color: var(--et-ink);
@@ -6966,31 +6945,38 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 }
 .et-zero-brand {
 	position: fixed;
-	top: 64px;
-	left: clamp(18px, 3vw, 48px);
-	display: inline-flex;
+	top: 0;
+	bottom: auto;
+	left: 0;
+	width: 220px;
+	height: 64px;
+	box-sizing: border-box;
+	display: flex;
 	align-items: center;
 	gap: 12px;
-	z-index: 44;
-	pointer-events: none;
+	padding: 0 12px;
+	border-right: 1px solid var(--et-line);
+	border-bottom: 1px solid var(--et-line);
+	background: var(--et-bg);
+	z-index: 46;
+	pointer-events: auto;
 }
 .et-zero-mark {
-	width: 44px;
-	height: 44px;
-	border: 1px solid var(--et-sand);
-	border-radius: 14px;
+	width: 36px;
+	height: 36px;
+	flex: 0 0 36px;
+	border: 0;
+	border-radius: 8px;
 	display: block;
 	background:
 		var(--et-brand-logo-url, none) center / 86% no-repeat,
 		var(--et-surface) !important;
-	box-shadow:
-		inset 0 0 0 1px rgba(255, 255, 255, .42),
-		0 0 0 3px rgba(20, 20, 19, .045);
+	box-shadow: none;
 }
 .et-zero-name {
 	color: var(--et-ink);
 	font-family: var(--et-font-serif);
-	font-size: clamp(21px, 1.8vw, 28px);
+	font-size: 18px;
 	font-weight: 500;
 	letter-spacing: 0;
 	white-space: nowrap;
@@ -7017,40 +7003,33 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 }
 .et-zero-rail {
 	position: fixed;
-	left: clamp(18px, 3vw, 48px);
-	top: 132px;
-	bottom: 28px;
-	z-index: 46;
-	width: min(292px, calc(100vw - 36px));
+	left: 0;
+	top: 64px;
+	bottom: 0;
+	z-index: 45;
+	width: 220px;
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
-	padding: 18px 16px;
-	border: 1px solid color-mix(in srgb, var(--et-sand) 86%, transparent);
-	border-right: 1px solid var(--et-sand);
-	border-left: 0;
-	border-radius: var(--et-radius-card);
-	background: color-mix(in srgb, var(--et-surface) 92%, transparent);
-	backdrop-filter: blur(18px);
-	-webkit-backdrop-filter: blur(18px);
-	box-shadow: var(--et-shadow);
+	gap: 12px;
+	padding: 18px 12px 12px;
+	border: 0;
+	border-right: 1px solid var(--et-line);
+	border-radius: 0;
+	background: var(--et-bg);
+	box-shadow: none;
 	pointer-events: auto;
 }
 .et-zero-rail-kicker,
 .et-zero-rail-footer {
 	color: var(--et-muted);
 	font-family: var(--et-font-sans);
-	font-size: 10px;
-	letter-spacing: .02em;
+	font-size: 11px;
+	letter-spacing: 0;
 	text-transform: none;
 }
 .et-zero-rail-title {
-	color: var(--et-ink);
-	font-family: var(--et-font-serif);
-	font-size: clamp(24px, 2.1vw, 34px);
-	font-weight: 500;
-	line-height: 1.08;
-	letter-spacing: 0;
+	display: none;
 }
 .et-zero-rail-title::after {
 	content: ".";
@@ -7061,49 +7040,45 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 }
 .et-zero-rail-list {
 	display: grid;
-	gap: 8px;
+	gap: 4px;
+	flex: 1 1 auto;
 	overflow: auto;
-	padding-right: 2px;
+	padding: 0;
 	scrollbar-width: thin;
 }
 .et-zero-rail-link {
 	display: grid;
-	grid-template-columns: 32px 1fr;
+	grid-template-columns: minmax(0, 1fr);
 	align-items: center;
-	gap: 10px;
-	min-height: 34px;
-	padding: 8px 10px;
+	gap: 0;
+	min-height: 32px;
+	padding: 6px 8px;
 	border: 1px solid transparent;
-	border-radius: var(--et-radius);
+	border-radius: 8px;
 	background: transparent;
 	color: var(--et-muted) !important;
 	font-family: var(--et-font-sans);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 500;
 	letter-spacing: 0;
 	text-decoration: none !important;
 	text-transform: none;
-	transition: background .2s var(--et-ease), border-color .2s var(--et-ease), color .2s var(--et-ease), transform .2s var(--et-ease);
+	transition: background .2s var(--et-ease), color .2s var(--et-ease);
 }
 .et-zero-rail-link:hover {
-	background: var(--et-sand) !important;
-	border-color: color-mix(in srgb, var(--et-line-strong) 56%, transparent) !important;
+	background: var(--et-paper-2) !important;
+	border-color: transparent !important;
 	color: var(--et-ink) !important;
-	transform: translateX(1px);
+	transform: none;
 }
 .et-zero-rail-link.is-active {
-	background: var(--et-fg) !important;
-	border-color: var(--et-fg) !important;
-	color: var(--et-surface) !important;
-	transform: translateX(2px);
+	background: var(--et-paper-2) !important;
+	border-color: transparent !important;
+	color: var(--et-ink) !important;
+	transform: none;
 }
 .et-zero-rail-index {
-	color: currentColor;
-	opacity: .72;
-	font-family: var(--et-font-serif);
-	font-size: 18px;
-	font-style: italic;
-	letter-spacing: 0;
+	display: none;
 }
 .et-zero-rail-label {
 	min-width: 0;
@@ -7112,21 +7087,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	white-space: nowrap;
 }
 .et-zero-side-index {
-	position: fixed;
-	right: clamp(18px, 3vw, 48px);
-	bottom: 28px;
-	z-index: 4;
-	display: grid;
-	gap: 8px;
-	padding-top: 12px;
-	border-top: 1px solid var(--et-line-strong);
-	color: var(--et-muted);
-	font-family: var(--et-font-sans);
-	font-size: 10px;
-	letter-spacing: .02em;
-	text-align: right;
-	text-transform: none;
-	pointer-events: none;
+	display: none;
 }
 .et-zero-side-index b {
 	color: var(--et-ink);
@@ -7148,7 +7109,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 }
 .page-wrapper {
 	background: transparent !important;
-	padding: clamp(118px, 13vw, 172px) clamp(18px, 3vw, 48px) clamp(34px, 5vw, 72px) max(clamp(18px, 3vw, 48px), 348px) !important;
+	padding: clamp(84px, 8vw, 112px) clamp(18px, 4vw, 72px) clamp(34px, 5vw, 72px) max(clamp(18px, 4vw, 72px), 260px) !important;
 	scrollbar-gutter: stable both-edges;
 }
 body[data-et-page="login"] .page-wrapper {
@@ -8045,7 +8006,7 @@ html.dark-mode ::selection {
 	overflow-wrap: anywhere;
 }
 .et-usage-panel {
-	margin-top: 22px;
+	margin: 0 0 22px;
 	padding: 22px;
 	border: 1px solid var(--et-line);
 	border-radius: var(--et-radius-card);
@@ -8121,16 +8082,62 @@ html.dark-mode ::selection {
 	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
+.et-usage-panel__progress {
+	height: 6px;
+	margin: 12px 0 9px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--et-sand);
+}
+.et-usage-panel__progress-bar {
+	width: 0;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--et-accent);
+	transition: width .28s var(--et-ease);
+}
+.et-usage-panel__progress-bar--cf {
+	background: var(--et-ink);
+}
+.et-usage-panel__oci-node {
+	margin-top: 16px;
+}
+.et-usage-panel .et-oci-node-panel {
+	margin: 0;
+	border-radius: var(--et-radius);
+	background: var(--et-paper-2);
+}
 .et-usage-panel__config {
 	margin-top: 16px;
-	padding-top: 16px;
+	padding: 0;
 	border-top: 1px solid var(--et-line);
 }
-.et-usage-panel__config-title {
-	margin: 0 0 12px;
+.et-usage-panel__config-summary {
+	min-height: 48px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0;
 	color: var(--et-ink);
 	font-size: 14px;
 	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+}
+.et-usage-panel__config-summary::-webkit-details-marker {
+	display: none;
+}
+.et-usage-panel__config-summary::after {
+	content: '+';
+	color: var(--et-muted);
+	font: 400 22px/1 var(--et-font-sans);
+}
+.et-usage-panel__config[open] .et-usage-panel__config-summary::after {
+	content: '−';
+}
+.et-usage-panel__config-body {
+	padding: 0 0 2px;
 }
 .et-usage-panel__form {
 	display: grid;
@@ -8200,6 +8207,10 @@ html.dark-mode .et-usage-panel__item {
 html.dark-mode .et-usage-panel__field input {
 	background: var(--et-dark-paper);
 	border-color: var(--et-line-strong);
+}
+/* The upstream CF module duplicates the integrated usage card below. */
+#cfUsageModule {
+	display: none !important;
 }
 @media (max-width: 720px) {
 	.et-zero-topbar {
@@ -8415,6 +8426,16 @@ const 前端注入JS = `
 		var target = panel.querySelector('[data-et-usage-value="' + name + '"]');
 		if (target) target.textContent = value;
 	}
+	function setEtUsageProgress(panel, name, used, limit) {
+		var bar = panel.querySelector('[data-et-usage-progress="' + name + '"]');
+		var safeLimit = Number(limit || 0);
+		var safeUsed = Number(used || 0);
+		var percentage = safeLimit > 0 && isFinite(safeUsed) ? Math.max(0, Math.min(100, (safeUsed / safeLimit) * 100)) : 0;
+		if (!bar) return;
+		bar.style.width = percentage.toFixed(2) + '%';
+		bar.parentElement.setAttribute('aria-valuenow', String(Math.round(percentage)));
+		bar.parentElement.setAttribute('aria-valuetext', Math.round(percentage) + '%');
+	}
 	function renderEtUsagePanel(panel, usage, failed) {
 		var oci = usage && usage.oci;
 		var cf = usage && usage.cloudflare;
@@ -8424,8 +8445,10 @@ const 前端注入JS = `
 		setEtUsageText(panel, 'status', failed ? '无法读取' : (ociAvailable || cfAvailable ? '已更新' : '等待数据'));
 		setEtUsageText(panel, 'oci-main', ociAvailable ? formatEtUsageBytes(oci.usedBytes) + ' / ' + formatEtUsageBytes(oci.limitBytes) : '尚未收到 OCI 上报');
 		setEtUsageText(panel, 'oci-meta', ociAvailable ? '本月 · ' + formatEtUsageTime(oci.updatedAt) + (oci.interface ? ' · ' + oci.interface : '') : '网卡出站估算，不等同于账单精确值');
+		setEtUsageProgress(panel, 'oci', ociAvailable ? oci.usedBytes : 0, ociAvailable ? oci.limitBytes : 0);
 		setEtUsageText(panel, 'cf-main', cfAvailable ? Number(cf.total || 0).toLocaleString('en-US') + ' / ' + Number(cf.limit || 100000).toLocaleString('en-US') : 'Cloudflare 用量未配置');
 		setEtUsageText(panel, 'cf-meta', cfAvailable ? '今日 · Pages Functions + Workers 请求' : 'Workers Free 账户共享每日请求数');
+		setEtUsageProgress(panel, 'cf', cfAvailable ? cf.total : 0, cfAvailable ? cf.limit : 0);
 	}
 	function loadEtUsagePanel(panel) {
 		fetch('/admin/usage.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
@@ -8505,8 +8528,8 @@ const 前端注入JS = `
 		panel.className = 'et-usage-panel';
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
-		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><section class="et-usage-panel__config"><h3 class="et-usage-panel__config-title">Cloudflare 统计配置</h3><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></section>';
-		host.appendChild(panel);
+		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
+		host.prepend(panel);
 		attachEtCfUsageConfigForm(panel);
 		loadEtCfUsageConfig(panel);
 		loadEtUsagePanel(panel);
@@ -8516,7 +8539,9 @@ const 前端注入JS = `
 		if ('${页面类型}' !== 'admin' || !document.body) return null;
 		var panel = document.getElementById('kreeper-oci-node-panel');
 		if (panel) return panel;
-		var host = document.querySelector('.card-container') || document.querySelector('.page-wrapper') || document.body;
+		var usagePanel = ensureEtUsagePanel();
+		var host = usagePanel && usagePanel.querySelector('[data-et-usage-oci-node]');
+		if (!host) return null;
 		panel = document.createElement('section');
 		panel.id = 'kreeper-oci-node-panel';
 		panel.className = 'et-oci-node-panel';
@@ -8538,7 +8563,7 @@ const 前端注入JS = `
 	ensureEtOciNodePanel();
 	function navLabelFromSection(section, fallback) {
 		var source = section.querySelector('.module-title, .section-title, .page-title, h1, h2, h3') || section;
-		var text = (source.textContent || '').replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧👋🐣ℹ️]/g, '').replace(/\s+/g, ' ').trim();
+		var text = (source.textContent || '').replace(/^[^\\p{L}\\p{N}]+/u, '').replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧👋🐣ℹ️]/g, '').replace(/\s+/g, ' ').trim();
 		if (!text || text.length > 34) text = fallback;
 		return text;
 	}
@@ -8654,7 +8679,7 @@ const 前端注入JS = `
 			link.className = 'et-zero-rail-link' + (index === 0 ? ' is-active' : '');
 			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
 			link.href = '#' + section.id;
-			link.innerHTML = '<span class="et-zero-rail-index">' + String(index + 1).padStart(2, '0') + '</span><span class="et-zero-rail-label"></span>';
+			link.innerHTML = '<span class="et-zero-rail-label"></span>';
 			link.querySelector('.et-zero-rail-label').textContent = index === 0 ? brandText : navLabelFromSection(section, 'Section ' + (index + 1));
 			link.addEventListener('click', function (event) {
 				event.preventDefault();
@@ -8683,7 +8708,7 @@ const 前端注入JS = `
 	rebuildEtRail();
 	document.querySelectorAll('h1, h2, h3, .page-title, .footer-hint').forEach(function (el) {
 		el.childNodes.forEach(function (node) {
-			if (node.nodeType === Node.TEXT_NODE) node.nodeValue = node.nodeValue.replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧]/g, '').replace(/\\s{2,}/g, ' ');
+			if (node.nodeType === Node.TEXT_NODE) node.nodeValue = node.nodeValue.replace(/^[^\\p{L}\\p{N}]+/u, '').replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧]/g, '').replace(/\\s{2,}/g, ' ');
 		});
 	});
 	function decorateEtElements() {
