@@ -9064,7 +9064,7 @@ const 前端注入JS = `
 	}
 	function rebuildEtRail() {
 		if (!ensureEtShell()) return;
-		var list = document.querySelector('.et-zero-rail-list');
+		var list = document.querySelector('[data-testid="et-zero-rail-list"]');
 		var settingsTitle = list && list.querySelector('[data-et-sidebar-group="settings"]');
 		var otherTitle = list && list.querySelector('[data-et-sidebar-group="other"]');
 		var toggle = document.querySelector('.et-zero-rail-toggle');

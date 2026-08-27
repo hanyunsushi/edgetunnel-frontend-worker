@@ -81,6 +81,7 @@ assert.match(injection, /data-et-sidebar-group="settings"/, 'rail must expose a 
 assert.match(injection, /data-et-sidebar-group="other"/, 'rail must expose an other navigation group');
 assert.doesNotMatch(injection, /et-zero-sidebar-settings|et-zero-sidebar-other/, 'settings and other links must not use custom wrapper containers');
 assert.match(injection, /list\.insertBefore\(fragment, title\)/, 'settings and other links must be inserted directly into the shared AppSidebar section');
+assert.match(injection, /var list = document\.querySelector\('\[data-testid="et-zero-rail-list"\]'\)/, 'rail rebuild must resolve the shared AppSidebar section through its stable locator');
 assert.match(injection, /link\.innerHTML = '<span class="sidebar-initial/, 'collapsed AppSidebar links must include an initial marker');
 assert.match(injection, /class="sidebar-label et-zero-rail-label"/, 'AppSidebar links must use the shared sidebar-label contract');
 assert.match(injection, /function syncEtRailCollapsedState\(\)/, 'AppSidebar collapsed classes and ARIA state must be synchronized at runtime');
