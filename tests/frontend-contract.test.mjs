@@ -76,6 +76,8 @@ assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-c
 assert.match(injection, /class="relative sidebar-version-badge"[\s\S]*data-testid="common-version-badge-button-toggle-dropdown"/, 'version badge must retain the AppSidebar VersionBadge button structure');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
 assert.match(injection, /class="sidebar-footer(?: mt-auto p-3)?"/, 'injected rail must use the AppSidebar footer structure');
+assert.match(injection, /\.sidebar-link:hover,[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'sidebar hover and active colors must match Sub2API anthropic-section/fg tokens');
+assert.match(injection, /\.sidebar\.et-zero-rail[\s\S]*background: #faf9f5 !important;/, 'sidebar background must match Sub2API anthropic-page token');
 assert.match(injection, /body\.et-zero-sidebar-collapsed \.sidebar\.et-zero-rail\s*\{\s*width: 72px;/, 'desktop rail must support the AppSidebar 72px collapsed state');
 assert.match(injection, /data-et-sidebar-group="settings"/, 'rail must expose a settings navigation group');
 assert.match(injection, /data-et-sidebar-group="other"/, 'rail must expose an other navigation group');
