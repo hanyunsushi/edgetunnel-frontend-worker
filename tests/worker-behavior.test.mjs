@@ -434,6 +434,16 @@ const usageRead = await usageReadResponse.json();
 assert.equal(usageRead.oci.usedBytes, 123456789);
 assert.equal(usageRead.cloudflare.unit, 'requests/day');
 
+const cfUsageConfigRead = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/admin/cf-usage-config.json', {
+		headers: { 'Cookie': `auth=${authCookie}`, 'User-Agent': ua }
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(cfUsageConfigRead.status, 200, 'authenticated admins should be able to read the masked Cloudflare usage configuration');
+assert.deepEqual(await cfUsageConfigRead.json(), { accountId: '', configured: false, mode: 'none' }, 'Cloudflare usage configuration reads must not expose credentials');
+
 const injectedResponse = await context.__testAPI.注入前端页面(new Response(
 	'<!doctype html><html><head><title>edgetunnel</title></head><body><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',
 	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
@@ -443,6 +453,8 @@ assert.match(injectedHtml, /Kreeper &amp; Ladders|Kreeper & Ladders/);
 assert.match(injectedHtml, /et-zero-rail/);
 assert.match(injectedHtml, /panel\.id = 'kreeper-usage-panel'/, 'admin injection must provide the independent usage panel');
 assert.match(injectedHtml, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must use the authenticated, uncached endpoint');
+assert.match(injectedHtml, /data-et-cf-usage-form/, 'usage panel must provide a Cloudflare usage configuration form');
+assert.match(injectedHtml, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'Cloudflare usage form must save through the existing authenticated endpoint');
 
 const injectedBodyLiteralResponse = await context.__testAPI.注入前端页面(new Response(
 	'<!doctype html><html><head><title>edgetunnel</title></head><body><script>window.__bodyLiteral = "</body>";</script><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',

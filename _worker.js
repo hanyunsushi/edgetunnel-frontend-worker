@@ -373,6 +373,14 @@ export default {
 						const ociUsage = await 读取OCI用量(env);
 						const cfUsage = usageConfig.CF?.Usage || { success: false, pages: 0, workers: 0, total: 0, max: Cloudflare每日请求上限, unit: 'requests/day' };
 						return new Response(JSON.stringify({ oci: ociUsage, cloudflare: { ...cfUsage, limit: Cloudflare每日请求上限, unit: 'requests/day' } }, null, 2), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+					} else if (区分大小写访问路径 === 'admin/cf-usage-config.json' && request.method === 'GET') {
+						try {
+							const rawConfig = JSON.parse(await env.KV.get('cf.json') || '{}');
+							const mode = rawConfig.UsageAPI ? 'UsageAPI' : (rawConfig.AccountID && rawConfig.APIToken ? 'AccountID+APIToken' : (rawConfig.Email && rawConfig.GlobalAPIKey ? 'Email+GlobalAPIKey' : 'none'));
+							return new Response(JSON.stringify({ accountId: rawConfig.AccountID || '', configured: mode !== 'none', mode }, null, 2), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+						} catch (error) {
+							return new Response(JSON.stringify({ accountId: '', configured: false, mode: 'invalid' }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+						}
 					} else if (区分大小写访问路径 === 'admin/getADDAPI') {// 验证优选API
 						if (url.searchParams.get('url')) {
 							const 待验证优选URL = url.searchParams.get('url');
@@ -8113,6 +8121,69 @@ html.dark-mode ::selection {
 	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
+.et-usage-panel__config {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--et-line);
+}
+.et-usage-panel__config-title {
+	margin: 0 0 12px;
+	color: var(--et-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+.et-usage-panel__form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto;
+	gap: 10px;
+	align-items: end;
+}
+.et-usage-panel__field {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+}
+.et-usage-panel__field span {
+	color: var(--et-muted);
+	font-size: 11px;
+	font-weight: 600;
+}
+.et-usage-panel__field input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 38px;
+	padding: 8px 10px;
+	border: 1px solid var(--et-line-strong);
+	border-radius: var(--et-radius);
+	background: var(--et-paper-2);
+	color: var(--et-ink);
+	font: 12px var(--et-font-mono);
+}
+.et-usage-panel__field input:focus {
+	outline: 2px solid color-mix(in srgb, var(--et-focus) 42%, transparent);
+	outline-offset: 1px;
+}
+.et-usage-panel__button {
+	min-height: 38px;
+	padding: 8px 12px;
+	border: 1px solid var(--et-line-strong);
+	border-radius: var(--et-radius);
+	background: var(--et-sand);
+	color: var(--et-ink);
+	font: 600 12px var(--et-font-sans);
+	cursor: pointer;
+}
+.et-usage-panel__button--save {
+	border-color: var(--et-accent);
+	background: var(--et-accent);
+	color: var(--et-white);
+}
+.et-usage-panel__config-status {
+	margin: 10px 0 0;
+	color: var(--et-muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
 html.dark-mode .et-oci-node-panel {
 	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%);
 	border-color: var(--et-line-strong);
@@ -8124,6 +8195,10 @@ html.dark-mode .et-oci-node-panel__fact:nth-child(even) {
 html.dark-mode .et-usage-panel,
 html.dark-mode .et-usage-panel__item {
 	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%);
+	border-color: var(--et-line-strong);
+}
+html.dark-mode .et-usage-panel__field input {
+	background: var(--et-dark-paper);
 	border-color: var(--et-line-strong);
 }
 @media (max-width: 720px) {
@@ -8214,6 +8289,9 @@ html.dark-mode .et-usage-panel__item {
 		grid-template-columns: 1fr;
 	}
 	.et-usage-panel__items {
+		grid-template-columns: 1fr;
+	}
+	.et-usage-panel__form {
 		grid-template-columns: 1fr;
 	}
 	.et-oci-node-panel__fact,
@@ -8349,6 +8427,74 @@ const 前端注入JS = `
 		setEtUsageText(panel, 'cf-main', cfAvailable ? Number(cf.total || 0).toLocaleString('en-US') + ' / ' + Number(cf.limit || 100000).toLocaleString('en-US') : 'Cloudflare 用量未配置');
 		setEtUsageText(panel, 'cf-meta', cfAvailable ? '今日 · Pages Functions + Workers 请求' : 'Workers Free 账户共享每日请求数');
 	}
+	function loadEtUsagePanel(panel) {
+		fetch('/admin/usage.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
+			if (!response.ok) throw new Error('usage request failed');
+			return response.json();
+		}).then(function (usage) {
+			renderEtUsagePanel(panel, usage, false);
+		}).catch(function () {
+			renderEtUsagePanel(panel, null, true);
+		});
+	}
+	function setEtCfUsageConfigStatus(panel, value) {
+		var status = panel.querySelector('[data-et-cf-usage-config-status]');
+		if (status) status.textContent = value;
+	}
+	function loadEtCfUsageConfig(panel) {
+		fetch('/admin/cf-usage-config.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
+			if (!response.ok) throw new Error('CF usage config request failed');
+			return response.json();
+		}).then(function (config) {
+			var accountId = panel.querySelector('[data-et-cf-account-id]');
+			if (accountId) accountId.value = config.accountId || '';
+			setEtCfUsageConfigStatus(panel, config.configured ? '已保存只读统计凭据；Token 不会回显。' : '填入 Account ID 和只读 Analytics Token 后保存。');
+		}).catch(function () {
+			setEtCfUsageConfigStatus(panel, '当前无法读取 Cloudflare 统计配置。');
+		});
+	}
+	function attachEtCfUsageConfigForm(panel) {
+		var form = panel.querySelector('[data-et-cf-usage-form]');
+		if (!form || form.dataset.etReady === 'true') return;
+		form.dataset.etReady = 'true';
+		form.addEventListener('submit', function (event) {
+			event.preventDefault();
+			var accountId = (panel.querySelector('[data-et-cf-account-id]') || {}).value || '';
+			var apiToken = (panel.querySelector('[data-et-cf-api-token]') || {}).value || '';
+			if (!accountId.trim() || !apiToken.trim()) {
+				setEtCfUsageConfigStatus(panel, '需要同时填写 Account ID 和 API Token。');
+				return;
+			}
+			setEtCfUsageConfigStatus(panel, '正在保存并查询用量…');
+			fetch('/admin/cf.json', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ AccountID: accountId.trim(), APIToken: apiToken.trim() }) }).then(function (response) {
+				if (!response.ok) throw new Error('CF usage config save failed');
+				return response.json();
+			}).then(function () {
+				var tokenInput = panel.querySelector('[data-et-cf-api-token]');
+				if (tokenInput) tokenInput.value = '';
+				setEtCfUsageConfigStatus(panel, '已保存。Cloudflare 用量将在下一次读取时更新。');
+				loadEtCfUsageConfig(panel);
+				loadEtUsagePanel(panel);
+			}).catch(function () {
+				setEtCfUsageConfigStatus(panel, '保存失败，请确认 Account ID 与 Token 权限。');
+			});
+		});
+		var clear = panel.querySelector('[data-et-cf-usage-clear]');
+		if (clear) clear.addEventListener('click', function () {
+			setEtCfUsageConfigStatus(panel, '正在清除 Cloudflare 统计凭据…');
+			fetch('/admin/cf.json', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ init: true }) }).then(function (response) {
+				if (!response.ok) throw new Error('CF usage config clear failed');
+				var accountId = panel.querySelector('[data-et-cf-account-id]');
+				var tokenInput = panel.querySelector('[data-et-cf-api-token]');
+				if (accountId) accountId.value = '';
+				if (tokenInput) tokenInput.value = '';
+				setEtCfUsageConfigStatus(panel, 'Cloudflare 统计凭据已清除。');
+				loadEtUsagePanel(panel);
+			}).catch(function () {
+				setEtCfUsageConfigStatus(panel, '清除失败，请稍后重试。');
+			});
+		});
+	}
 	function ensureEtUsagePanel() {
 		if ('${页面类型}' !== 'admin' || !document.body) return null;
 		var panel = document.getElementById('kreeper-usage-panel');
@@ -8359,16 +8505,11 @@ const 前端注入JS = `
 		panel.className = 'et-usage-panel';
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
-		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div>';
+		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><section class="et-usage-panel__config"><h3 class="et-usage-panel__config-title">Cloudflare 统计配置</h3><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></section>';
 		host.appendChild(panel);
-		fetch('/admin/usage.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
-			if (!response.ok) throw new Error('usage request failed');
-			return response.json();
-		}).then(function (usage) {
-			renderEtUsagePanel(panel, usage, false);
-		}).catch(function () {
-			renderEtUsagePanel(panel, null, true);
-		});
+		attachEtCfUsageConfigForm(panel);
+		loadEtCfUsageConfig(panel);
+		loadEtUsagePanel(panel);
 		return panel;
 	}
 	function ensureEtOciNodePanel() {

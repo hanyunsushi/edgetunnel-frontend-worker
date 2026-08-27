@@ -25,7 +25,9 @@ for (const token of [
 	'data-testid="et-zero-side-index"',
 	"link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1))",
 	"panel.setAttribute('data-testid', 'et-oci-node-panel')",
-	"panel.setAttribute('data-testid', 'et-usage-panel')"
+	"panel.setAttribute('data-testid', 'et-usage-panel')",
+	'data-testid="et-cf-usage-save"',
+	'data-testid="et-cf-usage-clear"'
 ]) {
 	assert.ok(injection.includes(token), `injected UI locator must be present: ${token}`);
 }
@@ -95,3 +97,6 @@ assert.match(injection, /function ensureEtUsagePanel\(\)/, 'admin injection must
 assert.match(injection, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must use the authenticated, uncached usage endpoint');
 assert.match(injection, /OCI 出站/, 'usage panel must distinguish OCI byte usage');
 assert.match(injection, /Cloudflare Worker/, 'usage panel must distinguish Cloudflare request usage');
+assert.match(injection, /fetch\('\/admin\/cf-usage-config\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must read only the masked Cloudflare usage configuration');
+assert.match(injection, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'usage panel must save Cloudflare usage credentials through the authenticated endpoint');
+assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must be cleared from the form after saving');
