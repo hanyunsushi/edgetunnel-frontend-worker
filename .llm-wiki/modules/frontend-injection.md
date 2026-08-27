@@ -14,6 +14,7 @@ sources:
 - Apply `Kreeper & Ladders` branding and the embedded logo/favicon.
 - Build a Sub2API `AppSidebar.vue`-compatible navigation shell: `.sidebar`, `.sidebar-header`, `.sidebar-nav`, `.sidebar-section`, `.sidebar-link`, `.sidebar-footer`, desktop 220px/72px collapse states, and the injected desktop brand logo.
 - Group generated section links into Admin interface, Settings and Other; expanded links are text-only while collapsed links expose the `sidebar-initial` marker and hide `sidebar-label`.
+- The generated markup keeps all navigation links as direct children of the shared `.sidebar-section`, with Settings and Other represented only by the source subsection title nodes. The brand mark is the source logo container with a runtime data-URI image, and the version badge uses the source `relative` wrapper and expandable button contract.
 - Provide a mobile drawer with `.et-zero-mobile-toggle` and `.et-zero-mobile-overlay`; the drawer is hidden off-canvas until `et-zero-mobile-open` is set.
 - Load Lenis ESM and provide a native fallback adapter.
 - Restore the shell after upstream DOM replacement.
