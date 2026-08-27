@@ -9,7 +9,7 @@ updated: 2026-08-27
 
 - Project: `creeperxladders`.
 - Branch: `main`.
-- Runtime bindings: `ADMIN` and `KV`. Add the secret binding `OCI_USAGE_TOKEN` before enabling the OCI reporter; its value must not appear in source, Wiki or logs.
+- Runtime bindings: `ADMIN` and `KV`, plus production secret `OCI_USAGE_TOKEN` for the OCI reporter; its value must not appear in source, Wiki or logs.
 
 ## Procedure
 
@@ -22,10 +22,12 @@ updated: 2026-08-27
 7. Verify `/login`; verify `/admin` when the change reaches authenticated UI.
 8. If OCI reporting is enabled, install the reviewed `ops/` service on the OCI instance, start its timer and verify the authenticated `/admin/usage.json` response. Do not use this endpoint to expose the reporting token.
 
+The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its first baseline report was accepted with 0 B for the current UTC month.
+
 ## Current Release
 
-- Production deployment: `b5d83068-5ab4-47d8-94cc-a8879dfcbdbd`.
-- Source commit: `8712cad`.
+- Production deployment: `d867b4fa-9271-4f98-9ffb-1b0ad5307fce`.
+- Source commit: `616ed8f`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 
 ## Rollback
