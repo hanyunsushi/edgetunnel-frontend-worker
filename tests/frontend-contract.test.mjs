@@ -62,13 +62,13 @@ assert.match(injection, /id="edgetunnel-kreeper-co-theme"/, 'theme style id must
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
 assert.match(injection, /Kreeper &amp; Ladders|Kreeper & Ladders/, 'brand text must remain present');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
-assert.match(injection, /data:image\/svg\+xml;base64,/, 'desktop logo must use the Sub2API SVG data URI');
-assert.match(injection, /U3ViMkFQSTwvdGl0bGU+/, 'desktop logo must embed the Sub2API logo.svg source');
+assert.match(injection, /data:image\/png;base64,/, 'desktop logo must use the desktop PNG data URI');
+assert.match(injection, /iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAYAAAB\/HSuDAAAQAElEQVR4nOzdCZxdZX0/, 'desktop logo must embed the desktop ko-logo-transparent.png source');
 assert.match(injection, /<img src="' \+ brandLogoDataUri \+ '"/, 'desktop logo image must receive the runtime data URI rather than a literal template placeholder');
 assert.doesNotMatch(injection, /<img src="\\\\\$\{brandLogoDataUri\}"/, 'desktop logo image must not ship the unresolved template placeholder');
 assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
 assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must be marked as brand logo links');
-assert.match(injection, /link\.type = 'image\/svg\+xml'/, 'favicon and touch icon links must declare the SVG MIME type');
+assert.match(injection, /link\.type = 'image\/png'/, 'favicon and touch icon links must declare the PNG MIME type');
 assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
 assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatable after remote page re-renders');
 assert.match(injection, /function rebuildEtRail\(\)/, 'rail must be rebuildable after section changes');
