@@ -12,7 +12,9 @@ sources:
 
 - Inject `edgetunnel-kreeper-co-theme` CSS.
 - Apply `Kreeper & Ladders` branding and the embedded logo/favicon.
-- Build a Sub2API-style 220px desktop navigation rail with the injected desktop brand logo, text-only section links and a mobile bottom rail.
+- Build a Sub2API `AppSidebar.vue`-compatible navigation shell: `.sidebar`, `.sidebar-header`, `.sidebar-nav`, `.sidebar-section`, `.sidebar-link`, `.sidebar-footer`, desktop 220px/72px collapse states, and the injected desktop brand logo.
+- Group generated section links into Admin interface, Settings and Other; expanded links are text-only while collapsed links expose the `sidebar-initial` marker and hide `sidebar-label`.
+- Provide a mobile drawer with `.et-zero-mobile-toggle` and `.et-zero-mobile-overlay`; the drawer is hidden off-canvas until `et-zero-mobile-open` is set.
 - Load Lenis ESM and provide a native fallback adapter.
 - Restore the shell after upstream DOM replacement.
 - Expose runtime health markers on `html` for browser verification.
