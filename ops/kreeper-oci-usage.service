@@ -1,0 +1,15 @@
+[Unit]
+Description=Report OCI monthly egress estimate to Kreeper
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kreeper-oci-usage-reporter
+User=root
+Group=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kreeper-oci-usage

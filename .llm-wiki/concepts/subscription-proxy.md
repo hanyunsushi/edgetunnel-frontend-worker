@@ -1,6 +1,6 @@
 ---
 title: Subscription and Proxy Semantics
-updated: 2026-08-07
+updated: 2026-08-27
 sources:
   - _worker.js
   - tests/worker-behavior.test.mjs
@@ -24,9 +24,18 @@ sources:
 
 - `oci-node.json` is independent from `config.json` and is available only through authenticated `GET`/`POST /admin/oci-node.json`.
 - `GET` masks the password and uses `Cache-Control: no-store`; `POST` validates fields before saving.
-- When enabled, the final Clash/Mihomo YAML includes one `OCI-AnyTLS` proxy and places it in the existing `🚀 节点选择` group. The generated ACL4SSR rules remain the client-side routing source; no OCI-specific client rule set is created.
+- When enabled, the final Clash/Mihomo YAML includes one `💎 OCI-🇸🇬Singapore` proxy and places it in the existing `🚀 节点选择` group. The generated ACL4SSR rules remain the client-side routing source; no OCI-specific client rule set is created.
 - This injection intentionally applies only to Clash/Mihomo output because AnyTLS format support is not portable across every subscription target.
 - Production validation uses the custom-domain subscription ingress; the Pages default host may serve an unrelated Nginx page and must not be used as the subscription URL.
+- The production custom-domain subscription ingress is `https://proxy.kreeper.cc`.
+
+## Independent Usage Accounting
+
+- `Subscription-Userinfo` represents OCI egress bytes only: `download` is the current UTC-month estimate and `total` is the shared tenancy allowance of 10 TB. It never stores Cloudflare request counts.
+- `POST /oci-usage` accepts the current UTC month, cumulative byte estimate and interface name only when its `Authorization: Bearer` value matches the `OCI_USAGE_TOKEN` binding. Invalid tokens, non-current months and values above 10 TB are rejected before KV writes.
+- `oci-usage-current.json` is independent from both `oci-node.json` and `config.json`. The estimate is supplied by `ops/oci-usage-reporter.sh` from the OCI default interface's transmit counter, and can differ from Oracle billing because it includes all outgoing interface traffic.
+- Authenticated `GET /admin/usage.json` returns separate `oci` byte/month and `cloudflare` request/day objects. The injected `/admin` panel reads this endpoint with `no-store` and keeps their units and reporting periods distinct.
+- When Cloudflare API usage is available, subscriptions also include `X-Kreeper-CF-Usage` with the account-wide Workers Free daily request count. Static delivery has no equivalent byte quota for this display.
 
 ## Save Workflow
 

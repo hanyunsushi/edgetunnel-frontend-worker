@@ -24,7 +24,8 @@ for (const token of [
 	'data-testid="et-zero-rail-list"',
 	'data-testid="et-zero-side-index"',
 	"link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1))",
-	"panel.setAttribute('data-testid', 'et-oci-node-panel')"
+	"panel.setAttribute('data-testid', 'et-oci-node-panel')",
+	"panel.setAttribute('data-testid', 'et-usage-panel')"
 ]) {
 	assert.ok(injection.includes(token), `injected UI locator must be present: ${token}`);
 }
@@ -90,3 +91,7 @@ assert.match(injection, /function ensureEtOciNodePanel\(\)/, 'admin injection mu
 assert.match(injection, /fetch\('\/admin\/oci-node\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'OCI panel must use the authenticated, uncached OCI endpoint');
 assert.match(injection, /现有 ACL4SSR 规则/, 'OCI panel must make the existing routing ownership explicit');
 assert.doesNotMatch(injection, /data-et-oci-value.*password|password.*data-et-oci-value/, 'OCI status panel must not render the OCI password');
+assert.match(injection, /function ensureEtUsagePanel\(\)/, 'admin injection must provide a self-healing usage panel');
+assert.match(injection, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must use the authenticated, uncached usage endpoint');
+assert.match(injection, /OCI 出站/, 'usage panel must distinguish OCI byte usage');
+assert.match(injection, /Cloudflare Worker/, 'usage panel must distinguish Cloudflare request usage');

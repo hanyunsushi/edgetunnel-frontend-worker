@@ -7,6 +7,7 @@ updated: 2026-08-07
 
 - `_worker.js` - Worker runtime and injected frontend
 - `tests/` - behavior, frontend contract and frontend index tests
+- `ops/` - OCI egress reporter and systemd installation units
 - `tools/` - frontend index generator
 - `wrangler.toml` - Cloudflare configuration
 - `.frontend-index/` - generated local analysis artifact

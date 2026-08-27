@@ -1,7 +1,7 @@
 ---
 title: Wiki Schema
-updated: 2026-08-26
-last_synced_commit: 2883fc9
+updated: 2026-08-27
+last_synced_commit: 8712cad
 commit_policy: committed
 authority_entry: ../agent.md
 ---
@@ -33,6 +33,7 @@ authority_entry: ../agent.md
 - _worker.js - Worker runtime and injected frontend
 - tests/ - behavior, frontend contract and frontend index tests
 - tools/ - frontend index generator
+- ops/ - OCI egress reporter and systemd units
 - wrangler.toml - Cloudflare configuration
 - .frontend-index/ - generated local analysis artifact
 

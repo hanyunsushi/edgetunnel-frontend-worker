@@ -72,6 +72,50 @@ async function 请求Auth有效(request, 加密秘钥, 管理员密码, UA) {
 }
 const OCI节点KV键 = 'oci-node.json';
 const OCI节点名称 = '💎 OCI-🇸🇬Singapore';
+const OCI用量KV键 = 'oci-usage-current.json';
+const OCI月度出站上限字节 = 10_000_000_000_000;
+const Cloudflare每日请求上限 = 100_000;
+
+function 当前UTC月份() {
+	return new Date().toISOString().slice(0, 7);
+}
+
+function 默认OCI用量() {
+	return {
+		success: false,
+		month: 当前UTC月份(),
+		usedBytes: 0,
+		limitBytes: OCI月度出站上限字节,
+		interface: '',
+		updatedAt: null,
+		source: 'oci-reporter'
+	};
+}
+
+function 标准化OCI用量(输入 = {}) {
+	const 月份 = typeof 输入.month === 'string' ? 输入.month : '';
+	const 当前月份 = 当前UTC月份();
+	if (!/^\d{4}-\d{2}$/.test(月份) || 月份 !== 当前月份) return { error: `OCI 用量月份必须是当前 UTC 月份 ${当前月份}` };
+	const 已用字节 = Number(输入.usedBytes);
+	if (!Number.isSafeInteger(已用字节) || 已用字节 < 0 || 已用字节 > OCI月度出站上限字节) return { error: 'OCI 用量必须是 0 到 10 TB 之间的整数' };
+	const 网卡 = typeof 输入.interface === 'string' ? 输入.interface.trim() : '';
+	if (网卡.length > 64 || /[\r\n]/.test(网卡)) return { error: 'OCI 网卡名称格式无效' };
+	return { value: { success: true, month: 月份, usedBytes: 已用字节, limitBytes: OCI月度出站上限字节, interface: 网卡, updatedAt: new Date().toISOString(), source: 'oci-reporter' } };
+}
+
+async function 读取OCI用量(env) {
+	const 默认值 = 默认OCI用量();
+	try {
+		const 原始值 = await env.KV.get(OCI用量KV键);
+		if (!原始值) return 默认值;
+		const 解析值 = JSON.parse(原始值);
+		const 结果 = 标准化OCI用量(解析值);
+		return 结果.value || 默认值;
+	} catch (error) {
+		console.error(`读取 OCI 用量出错: ${error.message}`);
+		return 默认值;
+	}
+}
 
 function 默认OCI节点() {
 	return {
@@ -265,7 +309,7 @@ export default {
 			const 反代上下文 = await 反代参数获取(url, userID, 默认反代IP, 默认反代兜底);
 			log(`[WebSocket] 命中请求: ${url.pathname}${url.search}`);
 			return await 处理WS请求(request, userID, url, 反代上下文);
-		} else if (管理员密码 && !访问路径.startsWith('admin/') && 访问路径 !== 'login' && request.method === 'POST') {// gRPC/叉HTTP代理
+		} else if (管理员密码 && !访问路径.startsWith('admin/') && !['login', 'oci-usage'].includes(访问路径) && request.method === 'POST') {// gRPC/叉HTTP代理
 			const 反代上下文 = await 反代参数获取(url, userID, 默认反代IP, 默认反代兜底);
 			const { 头: 本机Padding头, 键: 本机Padding键 } = 获取叉HTTPPadding标识(userID);
 			const 命中叉HTTP特征 = !!request.headers.get(本机Padding头) || !!url.searchParams.get(本机Padding键);
@@ -280,6 +324,20 @@ export default {
 			if (!管理员密码) return fetch(Pages静态页面 + '/noADMIN').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });
 			if (env.KV && typeof env.KV.get === 'function') {
 				const 区分大小写访问路径 = url.pathname.slice(1);
+				if (区分大小写访问路径 === 'oci-usage' && request.method === 'POST') {
+					const configuredToken = typeof env.OCI_USAGE_TOKEN === 'string' ? env.OCI_USAGE_TOKEN.trim() : '';
+					const suppliedToken = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+					if (!configuredToken || suppliedToken !== configuredToken) return new Response(JSON.stringify({ error: 'OCI 用量上报未授权' }), { status: 401, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+					try {
+						const payload = await request.json();
+						const normalizedUsage = 标准化OCI用量(payload);
+						if (normalizedUsage.error) return new Response(JSON.stringify({ error: normalizedUsage.error }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+						await env.KV.put(OCI用量KV键, JSON.stringify(normalizedUsage.value));
+						return new Response(JSON.stringify({ success: true, month: normalizedUsage.value.month, usedBytes: normalizedUsage.value.usedBytes }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+					} catch (error) {
+						return new Response(JSON.stringify({ error: 'OCI 用量上报格式无效' }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+					}
+				}
 				if (区分大小写访问路径 === 加密秘钥 && 加密秘钥 !== '勿动此默认密钥，有需求请自行通过添加变量KEY进行修改') {//快速订阅
 					const params = new URLSearchParams(url.search);
 					params.set('token', await MD5MD5(host + userID));
@@ -310,6 +368,11 @@ export default {
 							const errorResponse = { msg: '查询请求量失败，失败原因：' + err.message, error: err.message };
 							return new Response(JSON.stringify(errorResponse, null, 2), { status: 500, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 						}
+					} else if (区分大小写访问路径 === 'admin/usage.json' && request.method === 'GET') {
+						const usageConfig = await 读取config_JSON(env, host, userID, UA);
+						const ociUsage = await 读取OCI用量(env);
+						const cfUsage = usageConfig.CF?.Usage || { success: false, pages: 0, workers: 0, total: 0, max: Cloudflare每日请求上限, unit: 'requests/day' };
+						return new Response(JSON.stringify({ oci: ociUsage, cloudflare: { ...cfUsage, limit: Cloudflare每日请求上限, unit: 'requests/day' } }, null, 2), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
 					} else if (区分大小写访问路径 === 'admin/getADDAPI') {// 验证优选API
 						if (url.searchParams.get('url')) {
 							const 待验证优选URL = url.searchParams.get('url');
@@ -521,6 +584,7 @@ export default {
 					if (用户客户端请求订阅 || 订阅转换后端请求订阅 || 作为优选订阅生成器) {
 						config_JSON = await 读取config_JSON(env, host, userID, UA);
 						const OCI节点配置 = await 读取OCI节点(env);
+						const OCI用量 = await 读取OCI用量(env);
 						if (作为优选订阅生成器) ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Get_Best_SUB', config_JSON, false));
 						else ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Get_SUB', config_JSON));
 						const ua = UA.toLowerCase();
@@ -530,12 +594,8 @@ export default {
 							"Profile-web-page-url": url.protocol + '//' + url.host + '/admin',
 							"Cache-Control": "no-store",
 						};
-						if (config_JSON.CF.Usage.success) {
-							const pagesSum = config_JSON.CF.Usage.pages;
-							const workersSum = config_JSON.CF.Usage.workers;
-							const total = Number.isFinite(config_JSON.CF.Usage.max) ? (config_JSON.CF.Usage.max / 1000) * 1024 : 1024 * 100;
-							responseHeaders["Subscription-Userinfo"] = `upload=${pagesSum}; download=${workersSum}; total=${total}; expire=4102329600`; // 2099-12-31 到期时间
-						}
+						responseHeaders["Subscription-Userinfo"] = `upload=0; download=${OCI用量.usedBytes}; total=${OCI用量.limitBytes}; expire=4102329600`; // OCI 月度出站字节，2099-12-31 到期时间
+						if (config_JSON.CF.Usage.success) responseHeaders['X-Kreeper-CF-Usage'] = `used=${config_JSON.CF.Usage.total}; limit=${Cloudflare每日请求上限}; unit=requests/day`;
 						const isSubConverterRequest = url.searchParams.has('b64') || url.searchParams.has('base64') || request.headers.get('subconverter-request') || request.headers.get('subconverter-version') || ua.includes('subconverter') || ua.includes(('CF-Workers-SUB').toLowerCase()) || 作为优选订阅生成器;
 						const 订阅类型 = isSubConverterRequest
 							? 'mixed'
@@ -7976,12 +8036,94 @@ html.dark-mode ::selection {
 	line-height: 1.45;
 	overflow-wrap: anywhere;
 }
+.et-usage-panel {
+	margin-top: 22px;
+	padding: 22px;
+	border: 1px solid var(--et-line);
+	border-radius: var(--et-radius-card);
+	background: color-mix(in srgb, var(--et-surface) 92%, var(--et-bg));
+	color: var(--et-ink);
+}
+.et-usage-panel__head {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 18px;
+}
+.et-usage-panel__kicker {
+	margin: 0 0 5px;
+	color: var(--et-muted);
+	font-size: 11px;
+	font-weight: 600;
+}
+.et-usage-panel h2 {
+	margin: 0;
+	font-family: var(--et-font-serif);
+	font-size: 25px;
+	font-weight: 500;
+	line-height: 1.2;
+}
+.et-usage-panel__status {
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 5px 9px;
+	border: 1px solid var(--et-line-strong);
+	border-radius: 999px;
+	background: var(--et-sand);
+	color: var(--et-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+.et-usage-panel[data-et-usage-state="ready"] .et-usage-panel__status {
+	border-color: rgba(100, 115, 91, .28);
+	background: rgba(100, 115, 91, .13);
+	color: var(--et-green);
+}
+.et-usage-panel[data-et-usage-state="error"] .et-usage-panel__status {
+	border-color: rgba(181, 51, 51, .28);
+	background: rgba(181, 51, 51, .12);
+	color: var(--et-red);
+}
+.et-usage-panel__items {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+}
+.et-usage-panel__item {
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid var(--et-line);
+	border-radius: var(--et-radius);
+	background: var(--et-paper-2);
+}
+.et-usage-panel__label,
+.et-usage-panel__meta {
+	margin: 0;
+	color: var(--et-muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+.et-usage-panel__value {
+	margin: 8px 0 4px;
+	color: var(--et-ink);
+	font-family: var(--et-font-mono);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
 html.dark-mode .et-oci-node-panel {
 	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%);
 	border-color: var(--et-line-strong);
 }
 html.dark-mode .et-oci-node-panel__facts,
 html.dark-mode .et-oci-node-panel__fact:nth-child(even) {
+	border-color: var(--et-line-strong);
+}
+html.dark-mode .et-usage-panel,
+html.dark-mode .et-usage-panel__item {
+	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%);
 	border-color: var(--et-line-strong);
 }
 @media (max-width: 720px) {
@@ -8069,6 +8211,9 @@ html.dark-mode .et-oci-node-panel__fact:nth-child(even) {
 		gap: 10px;
 	}
 	.et-oci-node-panel__facts {
+		grid-template-columns: 1fr;
+	}
+	.et-usage-panel__items {
 		grid-template-columns: 1fr;
 	}
 	.et-oci-node-panel__fact,
@@ -8175,6 +8320,57 @@ const 前端注入JS = `
 		setEtOciPanelText(panel, 'status', failed ? '无法读取' : (state === 'enabled' ? '已启用' : (state === 'stored' ? '已保存，未启用' : '未配置')));
 		setEtOciPanelText(panel, 'summary', failed ? '当前无法读取 OCI 节点状态。订阅中已有的其他节点和分流规则不会因此被修改。' : (state === 'enabled' ? 'OCI AnyTLS 节点已加入 Clash/Mihomo 订阅的节点选择组。' : (state === 'stored' ? 'OCI 节点信息已保存，但目前不会写入订阅。' : '尚未保存 OCI 节点信息，因此不会在订阅中生成 OCI 节点。')));
 	}
+	function formatEtUsageBytes(value) {
+		var bytes = Number(value || 0);
+		if (!isFinite(bytes) || bytes < 0) return '不可用';
+		var units = ['B', 'KB', 'MB', 'GB', 'TB'];
+		var index = 0;
+		while (bytes >= 1000 && index < units.length - 1) { bytes /= 1000; index += 1; }
+		return (index === 0 ? String(Math.round(bytes)) : bytes.toFixed(bytes >= 100 ? 0 : 2)) + ' ' + units[index];
+	}
+	function formatEtUsageTime(value) {
+		if (!value) return '尚未上报';
+		var date = new Date(value);
+		return isNaN(date.getTime()) ? '时间不可用' : date.toLocaleString('zh-CN', { hour12: false });
+	}
+	function setEtUsageText(panel, name, value) {
+		var target = panel.querySelector('[data-et-usage-value="' + name + '"]');
+		if (target) target.textContent = value;
+	}
+	function renderEtUsagePanel(panel, usage, failed) {
+		var oci = usage && usage.oci;
+		var cf = usage && usage.cloudflare;
+		var ociAvailable = !!(oci && oci.success);
+		var cfAvailable = !!(cf && cf.success);
+		panel.dataset.etUsageState = failed ? 'error' : (ociAvailable || cfAvailable ? 'ready' : 'empty');
+		setEtUsageText(panel, 'status', failed ? '无法读取' : (ociAvailable || cfAvailable ? '已更新' : '等待数据'));
+		setEtUsageText(panel, 'oci-main', ociAvailable ? formatEtUsageBytes(oci.usedBytes) + ' / ' + formatEtUsageBytes(oci.limitBytes) : '尚未收到 OCI 上报');
+		setEtUsageText(panel, 'oci-meta', ociAvailable ? '本月 · ' + formatEtUsageTime(oci.updatedAt) + (oci.interface ? ' · ' + oci.interface : '') : '网卡出站估算，不等同于账单精确值');
+		setEtUsageText(panel, 'cf-main', cfAvailable ? Number(cf.total || 0).toLocaleString('en-US') + ' / ' + Number(cf.limit || 100000).toLocaleString('en-US') : 'Cloudflare 用量未配置');
+		setEtUsageText(panel, 'cf-meta', cfAvailable ? '今日 · Pages Functions + Workers 请求' : 'Workers Free 账户共享每日请求数');
+	}
+	function ensureEtUsagePanel() {
+		if ('${页面类型}' !== 'admin' || !document.body) return null;
+		var panel = document.getElementById('kreeper-usage-panel');
+		if (panel) return panel;
+		var host = document.querySelector('.card-container') || document.querySelector('.page-wrapper') || document.body;
+		panel = document.createElement('section');
+		panel.id = 'kreeper-usage-panel';
+		panel.className = 'et-usage-panel';
+		panel.setAttribute('data-testid', 'et-usage-panel');
+		panel.dataset.etUsageState = 'loading';
+		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div>';
+		host.appendChild(panel);
+		fetch('/admin/usage.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
+			if (!response.ok) throw new Error('usage request failed');
+			return response.json();
+		}).then(function (usage) {
+			renderEtUsagePanel(panel, usage, false);
+		}).catch(function () {
+			renderEtUsagePanel(panel, null, true);
+		});
+		return panel;
+	}
 	function ensureEtOciNodePanel() {
 		if ('${页面类型}' !== 'admin' || !document.body) return null;
 		var panel = document.getElementById('kreeper-oci-node-panel');
@@ -8197,6 +8393,7 @@ const 前端注入JS = `
 		});
 		return panel;
 	}
+	ensureEtUsagePanel();
 	ensureEtOciNodePanel();
 	function navLabelFromSection(section, fallback) {
 		var source = section.querySelector('.module-title, .section-title, .page-title, h1, h2, h3') || section;
@@ -8366,6 +8563,7 @@ const 前端注入JS = `
 		observeEtCurrentBody();
 		ensureEtShell();
 		syncBrandText(document.body);
+		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
 		decorateEtElements();
 		scheduleEtRailRefresh();

@@ -22,7 +22,7 @@ async function loadWorkerSource() {
 const source = await loadWorkerSource();
 const runnableSource = source
 	.replace('export default {', 'globalThis.__workerDefault = {')
-	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面, 标准化OCI节点, 添加OCI节点到Clash订阅 };\n');
+	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面, 标准化OCI节点, 添加OCI节点到Clash订阅, 标准化OCI用量, 读取OCI用量 };\n');
 
 const context = {
 	console,
@@ -225,6 +225,10 @@ assert.match(ociClash, /server: "140\.245\.43\.76"/);
 assert.match(ociClash, /# kreeper-oci-node-selection\n      - "💎 OCI-🇸🇬Singapore"\n      - DIRECT/);
 assert.equal((ociClash.match(/name: "💎 OCI-🇸🇬Singapore"/g) || []).length, 1, 'OCI node should be inserted once');
 assert.equal(context.__testAPI.添加OCI节点到Clash订阅(ociClash, ociNode).match(/name: "💎 OCI-🇸🇬Singapore"/g).length, 1, 'OCI insertion should be idempotent');
+const currentUsageMonth = new Date().toISOString().slice(0, 7);
+assert.equal(context.__testAPI.标准化OCI用量({ month: currentUsageMonth, usedBytes: 123456789, interface: 'ens3' }).value.usedBytes, 123456789, 'OCI usage should retain integer byte totals');
+assert.ok(context.__testAPI.标准化OCI用量({ month: '2000-01', usedBytes: 1 }).error, 'OCI usage should reject stale months');
+assert.ok(context.__testAPI.标准化OCI用量({ month: currentUsageMonth, usedBytes: 10_000_000_000_001 }).error, 'OCI usage should reject values above the monthly allowance');
 
 const loginTrimResponse = await context.__workerDefault.fetch(
 	withCf(new Request('https://creeperxladders.pages.dev/login', {
@@ -395,6 +399,41 @@ assert.equal(ociReadResponse.status, 200);
 const maskedOCI = await ociReadResponse.json();
 assert.equal(maskedOCI.password, '********', 'OCI password must be masked by the admin read endpoint');
 
+const rejectedUsageReport = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/oci-usage', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ month: currentUsageMonth, usedBytes: 1024, interface: 'ens3' })
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv, OCI_USAGE_TOKEN: 'usage-secret' },
+	{ waitUntil() {} }
+);
+assert.equal(rejectedUsageReport.status, 401, 'OCI usage reports must require their dedicated token');
+
+const acceptedUsageReport = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/oci-usage', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer usage-secret' },
+		body: JSON.stringify({ month: currentUsageMonth, usedBytes: 123456789, interface: 'ens3' })
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv, OCI_USAGE_TOKEN: 'usage-secret' },
+	{ waitUntil() {} }
+);
+assert.equal(acceptedUsageReport.status, 200, 'OCI usage reports with the dedicated token should be stored');
+assert.equal(JSON.parse(store.get('oci-usage-current.json')).usedBytes, 123456789, 'OCI usage must remain isolated from the node configuration');
+
+const usageReadResponse = await context.__workerDefault.fetch(
+	withCf(new Request('https://creeperxladders.pages.dev/admin/usage.json', {
+		headers: { 'Cookie': `auth=${authCookie}`, 'User-Agent': ua }
+	})),
+	{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: kv },
+	{ waitUntil() {} }
+);
+assert.equal(usageReadResponse.status, 200, 'authenticated admins should be able to read the combined usage endpoint');
+const usageRead = await usageReadResponse.json();
+assert.equal(usageRead.oci.usedBytes, 123456789);
+assert.equal(usageRead.cloudflare.unit, 'requests/day');
+
 const injectedResponse = await context.__testAPI.注入前端页面(new Response(
 	'<!doctype html><html><head><title>edgetunnel</title></head><body><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',
 	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
@@ -402,6 +441,8 @@ const injectedResponse = await context.__testAPI.注入前端页面(new Response
 const injectedHtml = await injectedResponse.text();
 assert.match(injectedHtml, /Kreeper &amp; Ladders|Kreeper & Ladders/);
 assert.match(injectedHtml, /et-zero-rail/);
+assert.match(injectedHtml, /panel\.id = 'kreeper-usage-panel'/, 'admin injection must provide the independent usage panel');
+assert.match(injectedHtml, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must use the authenticated, uncached endpoint');
 
 const injectedBodyLiteralResponse = await context.__testAPI.注入前端页面(new Response(
 	'<!doctype html><html><head><title>edgetunnel</title></head><body><script>window.__bodyLiteral = "</body>";</script><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',
@@ -463,6 +504,7 @@ try {
 		{ waitUntil() {} }
 	);
 	assert.equal(convertedResponse.status, 200);
+	assert.equal(convertedResponse.headers.get('Subscription-Userinfo'), 'upload=0; download=0; total=10000000000000; expire=4102329600', 'subscription usage must represent only OCI byte usage');
 	assert.ok(capturedConvertUrl, 'clash subscription should request the external converter');
 	const sourceUrl = new URL(capturedConvertUrl.searchParams.get('url'));
 	assert.equal(sourceUrl.pathname, '/sub');

@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-08-07
+updated: 2026-08-27
 ---
 
 # Cloudflare Pages Deployment
@@ -9,7 +9,7 @@ updated: 2026-08-07
 
 - Project: `creeperxladders`.
 - Branch: `main`.
-- Runtime bindings: `ADMIN` and `KV`.
+- Runtime bindings: `ADMIN` and `KV`. Add the secret binding `OCI_USAGE_TOKEN` before enabling the OCI reporter; its value must not appear in source, Wiki or logs.
 
 ## Procedure
 
@@ -20,12 +20,13 @@ updated: 2026-08-07
 5. Deploy with Wrangler to the existing Pages project.
 6. Confirm deployment ID and source through `wrangler pages deployment list`.
 7. Verify `/login`; verify `/admin` when the change reaches authenticated UI.
+8. If OCI reporting is enabled, install the reviewed `ops/` service on the OCI instance, start its timer and verify the authenticated `/admin/usage.json` response. Do not use this endpoint to expose the reporting token.
 
 ## Current Release
 
-- Production deployment: `903cc6b8-f8cb-4cba-876d-f670b98644bc`.
-- Source commit: `b0053cf`.
-- The custom-domain subscription was verified to return Clash YAML containing `OCI-AnyTLS` in `🚀 节点选择` and 9,474 converted rules. The `pages.dev` host is not the subscription ingress for this project.
+- Production deployment: `b5d83068-5ab4-47d8-94cc-a8879dfcbdbd`.
+- Source commit: `8712cad`.
+- The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 
 ## Rollback
 
