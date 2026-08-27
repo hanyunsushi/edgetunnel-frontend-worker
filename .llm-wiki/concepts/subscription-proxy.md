@@ -35,6 +35,7 @@ sources:
 - `POST /oci-usage` accepts the current UTC month, cumulative byte estimate and interface name only when its `Authorization: Bearer` value matches the `OCI_USAGE_TOKEN` binding. Invalid tokens, non-current months and values above 10 TB are rejected before KV writes.
 - `oci-usage-current.json` is independent from both `oci-node.json` and `config.json`. The estimate is supplied by `ops/oci-usage-reporter.sh` from the OCI default interface's transmit counter, and can differ from Oracle billing because it includes all outgoing interface traffic.
 - Authenticated `GET /admin/usage.json` returns separate `oci` byte/month and `cloudflare` request/day objects. The injected `/admin` panel reads this endpoint with `no-store` and keeps their units and reporting periods distinct.
+- The same panel exposes Account ID and Analytics API Token fields. `GET /admin/cf-usage-config.json` returns only the Account ID, configured flag and mode; it never returns the token. Saving and clearing use the existing authenticated `POST /admin/cf.json` contract.
 - When Cloudflare API usage is available, subscriptions also include `X-Kreeper-CF-Usage` with the account-wide Workers Free daily request count. Static delivery has no equivalent byte quota for this display.
 
 ## Save Workflow

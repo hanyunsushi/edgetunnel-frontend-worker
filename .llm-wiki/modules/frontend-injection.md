@@ -16,11 +16,11 @@ sources:
 - Load Lenis ESM and provide a native fallback adapter.
 - Restore the shell after upstream DOM replacement.
 - Expose runtime health markers on `html` for browser verification.
-- On `/admin`, add self-healing, read-only OCI node status and usage panels backed by `GET /admin/oci-node.json` and `GET /admin/usage.json`.
+- On `/admin`, add self-healing OCI node status and usage panels backed by `GET /admin/oci-node.json` and `GET /admin/usage.json`, plus a Cloudflare Analytics configuration form that saves through `POST /admin/cf.json`.
 
 ## Ownership Boundary
 
-This module may change injected markup, classes, labels and presentation. The OCI status panel reads only its dedicated endpoint, never renders credentials and never writes to KV. The usage panel shows OCI byte/month and Cloudflare request/day values separately. This module must not take ownership of proxy selection, subscription saving, KV payloads or upstream form state.
+This module may change injected markup, classes, labels and presentation. The OCI status panel reads only its dedicated endpoint, never renders credentials and never writes to KV. The usage panel shows OCI byte/month and Cloudflare request/day values separately. The Cloudflare form sends the token only over the authenticated HTTPS session, clears the token field after saving and reads only masked status from `GET /admin/cf-usage-config.json`. This module must not take ownership of proxy selection, subscription saving, KV payloads or upstream form state.
 
 ## Stable Locators
 
