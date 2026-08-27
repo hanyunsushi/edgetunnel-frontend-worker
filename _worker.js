@@ -8430,6 +8430,24 @@ html.dark-mode .et-usage-panel__field input {
 .sidebar .et-zero-rail-link .et-zero-rail-label {
 	min-width: 0;
 }
+.sidebar .et-zero-rail-link:hover,
+.sidebar .et-zero-rail-link:focus-visible,
+.sidebar .et-zero-rail-link.is-active,
+.sidebar .et-zero-rail-link.is-active:hover {
+	background: #f0eee6 !important;
+	border-color: transparent !important;
+	color: #141413 !important;
+	transform: none;
+}
+.sidebar .et-zero-rail-link:hover .sidebar-initial,
+.sidebar .et-zero-rail-link:hover .sidebar-label,
+.sidebar .et-zero-rail-link:focus-visible .sidebar-initial,
+.sidebar .et-zero-rail-link:focus-visible .sidebar-label,
+.sidebar .et-zero-rail-link.is-active .sidebar-initial,
+.sidebar .et-zero-rail-link.is-active .sidebar-label {
+	color: #141413 !important;
+	-webkit-text-fill-color: currentColor !important;
+}
 .sidebar .et-zero-rail-toggle {
 	position: static;
 	left: auto;
