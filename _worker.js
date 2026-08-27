@@ -7006,6 +7006,9 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+.sidebar-subsection-title {
+	margin-top: 10px;
+}
 .sidebar-link {
 	width: 100%;
 	min-height: 32px;
@@ -8410,6 +8413,21 @@ html.dark-mode .et-usage-panel__field input {
 .sidebar .et-zero-rail-link .sidebar-initial {
 	flex: 0 0 20px;
 }
+.sidebar .sidebar-subsection-link,
+.sidebar .sidebar-system-child-link {
+	font-size: 14px;
+	min-height: 32px;
+	letter-spacing: 0;
+}
+.sidebar .sidebar-other-child-link {
+	font-size: 13px;
+}
+.sidebar .sidebar-child-initial {
+	width: 14px;
+	min-width: 14px;
+	height: 14px;
+	font-size: 10px;
+}
 .sidebar .et-zero-rail-link .et-zero-rail-label {
 	min-width: 0;
 }
@@ -8454,6 +8472,12 @@ html.dark-mode .et-usage-panel__field input {
 	height: 36px;
 	border-radius: 8px;
 	background: var(--et-brand-logo-url, none) center / 86% no-repeat, var(--et-surface);
+}
+.sidebar-logo-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
 }
 body.et-zero-sidebar-collapsed .sidebar.et-zero-rail {
 	width: 72px;
@@ -8663,7 +8687,7 @@ const 前端注入JS = `
 		document.documentElement.classList.toggle('dark-mode', savedTheme ? savedTheme === 'dark' : prefersDark);
 	} catch (err) {}
 	function fillEtShell(shell) {
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px]" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo" data-testid="et-zero-brand-mark" aria-hidden="true"></div></a><div class="sidebar-brand"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top">Kreeper &amp; Ladders</a><span class="sidebar-version">${页面类型 === 'login' ? 'Access' : 'Admin'}</span></div></div><nav class="sidebar-nav" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="et-zero-rail-list" data-testid="et-zero-rail-list"></div></div><div class="sidebar-section" data-et-sidebar-group="settings"><div class="sidebar-section-title sidebar-subsection-title"><span class="sidebar-section-title-text">Settings</span></div><div class="et-zero-sidebar-settings"></div></div><div class="sidebar-section" data-et-sidebar-group="other"><div class="sidebar-section-title sidebar-subsection-title"><span class="sidebar-section-title-text">Other</span></div><div class="et-zero-sidebar-other"></div></div></nav><div class="sidebar-footer"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo" data-testid="et-zero-brand-mark"><img src="\${brandLogoDataUri}" alt="Logo" class="sidebar-logo-image h-full w-full object-contain" /></div></a><div class="sidebar-brand"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top">Kreeper &amp; Ladders</a><span class="sidebar-version">${页面类型 === 'login' ? 'Access' : 'Admin'}</span></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="et-zero-rail-list" data-testid="et-zero-rail-list"></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="et-zero-sidebar-settings"></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div><div class="et-zero-sidebar-other"></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 	}
 	function ensureEtShell() {
 		if (!document.body) return null;
@@ -9016,10 +9040,12 @@ const 前端注入JS = `
 		}
 		sections.forEach(function (section, index) {
 			var link = document.createElement('a');
-			link.className = 'sidebar-link et-zero-rail-link' + (index === 0 ? ' sidebar-link-active is-active' : '');
+			var linkGroup = index < 4 ? 'primary' : (index < 7 ? 'settings' : 'other');
+			var linkClass = linkGroup === 'primary' ? 'sidebar-link mb-1' : (linkGroup === 'settings' ? 'sidebar-link sidebar-subsection-link sidebar-system-child-link mb-0.5 py-1.5' : 'sidebar-link sidebar-subsection-link sidebar-other-child-link mb-0.5 py-1.5');
+			link.className = linkClass + ' et-zero-rail-link' + (index === 0 ? ' sidebar-link-active is-active' : '');
 			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
 			link.href = '#' + section.id;
-			link.innerHTML = '<span class="sidebar-initial" aria-hidden="true"></span><span class="sidebar-label et-zero-rail-label"></span>';
+			link.innerHTML = '<span class="sidebar-initial' + (linkGroup === 'primary' ? '' : ' sidebar-child-initial') + '" aria-hidden="true"></span><span class="sidebar-label et-zero-rail-label"></span>';
 			var linkLabel = index === 0 ? brandText : navLabelFromSection(section, 'Section ' + (index + 1));
 			link.querySelector('.et-zero-rail-label').textContent = linkLabel;
 			link.querySelector('.sidebar-initial').textContent = linkLabel.trim().slice(0, 1).toUpperCase();
@@ -9032,7 +9058,7 @@ const 前端注入JS = `
 				scrollToEtSection(section);
 				document.querySelectorAll('.sidebar .et-zero-rail-link').forEach(function (item) { item.classList.toggle('is-active', item === link); item.classList.toggle('sidebar-link-active', item === link); });
 			});
-			var targetList = index < 4 ? list : (index < 7 && settingsList ? settingsList : (otherList || list));
+			var targetList = linkGroup === 'primary' ? list : (linkGroup === 'settings' && settingsList ? settingsList : (otherList || list));
 			targetList.appendChild(link);
 		});
 		syncEtRailCollapsedState();
