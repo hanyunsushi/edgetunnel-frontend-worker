@@ -85,6 +85,8 @@ assert.match(injection, /data-et-sidebar-lottie/, 'sidebar brand must expose a s
 assert.match(injection, /path: '\/__kreeper-brand\/kreeper-logo-lottie-black\.json'/, 'sidebar must use the website brand Lottie JSON');
 assert.match(injection, /goToAndStop\(0, true\)/, 'sidebar brand must render the website expanded frame');
 assert.match(injection, /class="sidebar-brand-motion"/, 'sidebar brand must use the expanded motion wordmark structure');
+assert.match(injection, /\.sidebar-brand-motion:hover,[\s\S]*background: transparent !important;[\s\S]*text-decoration: none !important;/, 'expanded sidebar brand must not receive a hover highlight');
+assert.doesNotMatch(injection, /\.sidebar-brand-motion__lottie svg path \{/, 'sidebar Lottie must preserve the source accent color instead of recoloring every path');
 assert.match(injection, /link\.type = 'image\/png'/, 'favicon and touch icon links must declare the PNG MIME type');
 assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
 assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatable after remote page re-renders');
@@ -95,6 +97,7 @@ assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'i
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
 assert.match(injection, /class="relative sidebar-version-badge"[\s\S]*data-testid="common-version-badge-button-toggle-dropdown"/, 'version badge must retain the AppSidebar VersionBadge button structure');
 assert.match(injection, /\.sidebar-version-button\s*\{[\s\S]*border-radius: 8px(?: !important)?;[\s\S]*background: var\(--et-line\) !important;[\s\S]*color: var\(--et-muted\) !important;/, 'version badge must match Sub2API raised/muted styling');
+assert.match(injection, /\.sidebar-version-button:hover,[\s\S]*background: var\(--et-line\) !important;[\s\S]*outline: none !important;/, 'version badge hover must remain the same raised surface without a focus halo');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
 assert.match(injection, /class="sidebar-footer(?: mt-auto p-3)?"/, 'injected rail must use the AppSidebar footer structure');
 assert.match(injection, /\.sidebar-link:hover,[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'sidebar hover and active colors must match Sub2API anthropic-section/fg tokens');
@@ -145,7 +148,11 @@ assert.match(injection, /Cloudflare Worker/, 'usage panel must distinguish Cloud
 assert.match(injection, /function setEtUsageProgress\(panel, name, used, limit\)/, 'usage panel must render each metric through an independent progress update');
 assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must include a dedicated OCI progress bar');
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
-assert.match(injection, /host\.prepend\(panel\)/, 'usage panel must be placed before existing admin content');
+assert.match(injection, /pageHeader\.insertAdjacentElement\('afterend', panel\)/, 'usage panel must be placed below the KL settings page header');
+assert.match(injection, /\.et-usage-panel__progress-bar \{[\s\S]*background: var\(--et-accent\) !important;/, 'OCI usage progress must use the terracotta metric color');
+assert.match(injection, /\.et-usage-panel__progress-bar--cf \{[\s\S]*background: var\(--et-green\) !important;/, 'Cloudflare usage progress must use a distinct green metric color');
+assert.match(injection, /body\[data-et-page="admin"\] \.card-container,[\s\S]*border-radius: var\(--et-radius-card\) !important;/, 'KL settings page modules must retain rounded corners');
+assert.match(injection, /\.card-container \.module-title > svg,[\s\S]*display: none !important;/, 'decorative colored module SVG icons must be removed from the main page');
 assert.match(injection, /data-et-usage-oci-node/, 'OCI node facts must be contained within the usage panel');
 assert.match(injection, /<details class="et-usage-panel__config">/, 'Cloudflare statistics configuration must be collapsed by default');
 assert.match(injection, /#cfUsageModule\s*\{\s*display: none !important;/, 'the standalone upstream Cloudflare progress module must be hidden');

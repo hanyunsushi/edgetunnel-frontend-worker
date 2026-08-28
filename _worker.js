@@ -7081,8 +7081,19 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	height: 40px !important;
 	shape-rendering: geometricPrecision;
 }
-.sidebar-brand-motion__lottie svg path {
+.sidebar-brand-motion__lottie svg path[fill="rgb(0,0,0)"],
+.sidebar-brand-motion__lottie svg path[fill="rgb(0, 0, 0)"],
+.sidebar-brand-motion__lottie svg path[fill="rgb(24,24,24)"],
+.sidebar-brand-motion__lottie svg path[fill="rgb(24, 24, 24)"],
+.sidebar-brand-motion__lottie svg path[fill="rgb(25,25,25)"],
+.sidebar-brand-motion__lottie svg path[fill="rgb(25, 25, 25)"] {
 	fill: currentColor !important;
+}
+.sidebar-brand-motion:hover,
+.sidebar-brand-motion:focus-visible {
+	background: transparent !important;
+	color: var(--et-ink) !important;
+	text-decoration: none !important;
 }
 .sidebar-brand-motion__fallback {
 	display: none;
@@ -7566,6 +7577,14 @@ h6 {
 	display: none !important;
 }
 .page-icon svg {
+	display: none !important;
+}
+body[data-et-page="admin"] .card-container .module-title > svg,
+body[data-et-page="admin"] .card-container .module-title svg,
+body[data-et-page="admin"] .card-container .header svg,
+body[data-et-page="admin"] .card-container .brand-icon svg,
+body[data-et-page="admin"] .card-container .feature-icon svg,
+body[data-et-page="admin"] .card-container .icon-circle svg {
 	display: none !important;
 }
 .page-title {
@@ -8384,11 +8403,11 @@ html.dark-mode ::selection {
 	width: 0;
 	height: 100%;
 	border-radius: inherit;
-	background: var(--et-accent);
+	background: var(--et-accent) !important;
 	transition: width .28s var(--et-ease);
 }
 .et-usage-panel__progress-bar--cf {
-	background: var(--et-ink);
+	background: var(--et-green) !important;
 }
 .et-usage-panel__oci-node {
 	margin-top: 16px;
@@ -8529,7 +8548,7 @@ body[data-et-page="admin"] .stats-card,
 body[data-et-page="admin"] .et-usage-panel,
 body[data-et-page="admin"] .et-oci-node-panel {
 	border-color: var(--et-line) !important;
-	border-radius: 0 !important;
+	border-radius: var(--et-radius-card) !important;
 }
 body[data-et-page="admin"] .module,
 body[data-et-page="admin"] .sub-module,
@@ -8541,7 +8560,7 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 	border-width: 0 0 1px !important;
 	border-style: solid !important;
 	border-color: var(--et-line) !important;
-	border-radius: 0 !important;
+	border-radius: var(--et-radius-card) !important;
 	background: var(--et-surface) !important;
 }
 .sidebar.et-zero-rail {
@@ -8671,8 +8690,7 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 	border-color: transparent !important;
 	box-shadow: none !important;
 	transform: none !important;
-	outline: 2px solid color-mix(in srgb, var(--et-focus) 42%, transparent);
-	outline-offset: 1px;
+	outline: none !important;
 }
 .sidebar-version-dropdown {
 	position: absolute;
@@ -9115,7 +9133,9 @@ const 前端注入JS = `
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
 		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
-		host.prepend(panel);
+		var pageHeader = host.querySelector('.page-header');
+		if (pageHeader && pageHeader.parentElement === host) pageHeader.insertAdjacentElement('afterend', panel);
+		else host.prepend(panel);
 		attachEtCfUsageConfigForm(panel);
 		loadEtCfUsageConfig(panel);
 		loadEtUsagePanel(panel);

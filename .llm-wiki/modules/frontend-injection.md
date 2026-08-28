@@ -19,12 +19,12 @@ sources:
 - Group generated section links into Admin interface, Settings and Other; expanded links are text-only while collapsed links expose the `sidebar-initial` marker and hide `sidebar-label`.
 - The generated markup keeps all navigation links as direct children of the shared `.sidebar-section`, with Settings and Other represented only by the source subsection title nodes. The brand mark is the source logo container with a runtime data-URI image, and the version badge uses the source `relative` wrapper and expandable button contract.
 - Sidebar state colors follow the Sub2API source variables: page background `#faf9f5`, hover/active surface `#f0eee6`, active text `#141413`, regular text `#5e5d59`, and section-title text `#87867f`. A rail-specific override prevents legacy global active styles from changing the selected-link color.
-- The Sub2API-style version badge uses an 8px raised surface (`--et-line`) with muted text and the source `rounded-lg px-2 py-1 text-xs` spacing; sidebar controls override the global terracotta button rule and pseudo-dot. Admin right-side content shares `--et-surface`; module borders provide separators instead of white card surfaces or shadows.
+- The Sub2API-style version badge uses an 8px raised surface (`--et-line`) with muted text and the source `rounded-lg px-2 py-1 text-xs` spacing; sidebar controls override the global terracotta button rule and pseudo-dot. Admin right-side content shares `--et-surface`; module borders provide separators instead of white card surfaces or shadows. KL settings modules retain rounded corners, decorative colored module SVGs are hidden, and the website Lottie wordmark preserves its source terracotta accent without brand hover highlighting.
 - Provide a mobile drawer with `.et-zero-mobile-toggle` and `.et-zero-mobile-overlay`; the drawer is hidden off-canvas until `et-zero-mobile-open` is set.
 - Load Lenis ESM and provide a native fallback adapter.
 - Restore the shell after upstream DOM replacement.
 - Expose runtime health markers on `html` for browser verification.
-- On `/admin`, prepend a self-healing usage card backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests each have an independent progress bar, the read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
+- On `/admin`, insert a self-healing usage card after the KL settings page header and before the module list, backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests each have distinct terracotta/green progress bars, the read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
 
 ## Ownership Boundary
 
