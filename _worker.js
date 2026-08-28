@@ -7894,6 +7894,36 @@ button:active,
 	--button-fg-hover: var(--et-surface);
 	--button-border-hover: var(--et-accent-deep);
 }
+.header-buttons .btn-mode-toggle {
+	--button-bg: transparent;
+	--button-fg: var(--et-fg);
+	--button-border: var(--et-fg);
+	--button-bg-hover: var(--et-fg);
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: var(--et-fg);
+	--button-spacer-hover: 0px;
+	--button-border-width-hover: 1px;
+}
+.header-buttons .btn-reset {
+	--button-bg: transparent;
+	--button-fg: var(--et-accent-deep);
+	--button-border: var(--et-accent-deep);
+	--button-bg-hover: var(--et-accent-deep);
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: var(--et-accent-deep);
+	--button-spacer-hover: 0px;
+	--button-border-width-hover: 1px;
+}
+.header-buttons .btn-primary:not(.btn-reset) {
+	--button-bg: transparent;
+	--button-fg: var(--et-muted);
+	--button-border: var(--et-line-strong);
+	--button-bg-hover: var(--et-line);
+	--button-fg-hover: var(--et-fg);
+	--button-border-hover: var(--et-line-strong);
+	--button-spacer-hover: 0px;
+	--button-border-width-hover: 1px;
+}
 .success,
 .status-success,
 .badge-success {
@@ -9652,6 +9682,7 @@ const 前端注入JS = `
 		}
 		var icon = module.querySelector('.collapse-icon');
 		if (icon) icon.style.transform = 'rotate(0deg)';
+		module.dataset.etNetworkExpanded = 'true';
 		if (typeof window.startLatencyTest === 'function' && !module.dataset.etNetworkStarted) {
 			module.dataset.etNetworkStarted = 'true';
 			window.startLatencyTest();
@@ -9674,6 +9705,8 @@ const 前端注入JS = `
 	disableEtModuleAnimationRuntime();
 	stripEtHeaderButtonIcons();
 	expandEtNetworkModule();
+	setTimeout(expandEtNetworkModule, 0);
+	setTimeout(expandEtNetworkModule, 350);
 	document.addEventListener('click', function (event) {
 		var title = event.target && event.target.closest ? event.target.closest('.module-title') : null;
 		if (!title || !title.parentElement) return;
@@ -9753,6 +9786,8 @@ const 前端注入JS = `
 				ensureEtShell();
 				initEtSidebarLottie();
 				ensureEtOciNodePanel();
+				stripEtHeaderButtonIcons();
+				expandEtNetworkModule();
 				decorateEtElements();
 				scheduleEtRailRefresh();
 			}

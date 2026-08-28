@@ -11,7 +11,7 @@ sources:
 ## Responsibilities
 
 - Inject `edgetunnel-kreeper-co-theme` CSS.
-- Apply `Kreeper & Ladders` branding and the embedded desktop `/Users/hinaw/Desktop/ko-logo-transparent.png` logo/favicon as PNG data URIs.
+- Apply `Kreeproxy` branding and the embedded desktop `/Users/hinaw/Desktop/ko-logo-transparent.png` logo/favicon as PNG data URIs.
 - Use the website project typography contract: `Smiley Sans Body` + `Resource Han Rounded CN` for body/UI and numeric content, and `Fraunces` + `Source Han Serif SC` for display text.
 - Load those fonts through the fixed same-origin `/__kreeper-fonts/*.woff2` allowlist; the Worker proxies only the website project's known font files.
 - Load the website Open Design brand Lottie through fixed same-origin `/__kreeper-brand/lottie.min.js` and `/__kreeper-brand/kreeper-logo-lottie-black.json` routes; the sidebar renders the source animation's expanded frame 0.
