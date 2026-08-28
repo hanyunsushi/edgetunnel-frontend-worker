@@ -9474,7 +9474,7 @@ const 前端注入JS = `
 			Array.prototype.slice.call(title.childNodes).forEach(function (node) {
 				if (stripped || node.nodeType !== Node.TEXT_NODE) return;
 				var value = node.nodeValue || '';
-				var cleaned = value.replace(/^\s*[^\p{L}\p{N}]*/u, '');
+				var cleaned = value.replace(/^\\s*[^\\p{L}\\p{N}]*/u, '');
 				if (cleaned !== value) node.nodeValue = cleaned;
 				if (cleaned.trim()) stripped = true;
 			});
