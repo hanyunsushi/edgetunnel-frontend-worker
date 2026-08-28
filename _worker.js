@@ -11,6 +11,10 @@ const Website字体路径 = Object.freeze({
 	'/__kreeper-fonts/source-han-serif.woff2': '/fonts/source-han/SourceHanSerifCN-VF.woff2',
 	'/__kreeper-fonts/fraunces.woff2': '/_next/static/media/cb9f64d62d112b41-s.p.woff2'
 });
+const Website品牌资源路径 = Object.freeze({
+	'/__kreeper-brand/lottie.min.js': '/opendesign-landing/js/lottie.min.js',
+	'/__kreeper-brand/kreeper-logo-lottie-black.json': '/opendesign-landing/assets/kreeper-logo-lottie-black.json'
+});
 ///////////////////////////////////////////////////////全局常量和工具函数///////////////////////////////////////////////
 const WS早期数据最大字节 = 8 * 1024, WS早期数据最大头长度 = Math.ceil(WS早期数据最大字节 * 4 / 3) + 4;
 const 上行合包目标字节 = 20 * 1024, 上行队列最大字节 = 16 * 1024 * 1024, 上行队列最大条目 = 4096;
@@ -274,6 +278,15 @@ export default {
 			请求URL文本 = 请求URL主体部分.replace(/%3f/i, '?') + 请求URL锚点部分;
 		}
 		const url = new URL(请求URL文本);
+		if (request.method === 'GET' && Website品牌资源路径[url.pathname]) {
+			const 品牌资源响应 = await fetch(Website字体源 + Website品牌资源路径[url.pathname], { cf: { cacheEverything: true, cacheTtl: 31536000 } });
+			if (!品牌资源响应.ok) return new Response('Brand asset unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+			const 品牌资源头 = new Headers(品牌资源响应.headers);
+			品牌资源头.set('Content-Type', url.pathname.endsWith('.json') ? 'application/json; charset=utf-8' : 'application/javascript; charset=utf-8');
+			品牌资源头.set('Cache-Control', 'public, max-age=31536000, immutable');
+			品牌资源头.delete('Set-Cookie');
+			return new Response(品牌资源响应.body, { status: 200, headers: 品牌资源头 });
+		}
 		if (request.method === 'GET' && Website字体路径[url.pathname]) {
 			const 字体响应 = await fetch(Website字体源 + Website字体路径[url.pathname], { cf: { cacheEverything: true, cacheTtl: 31536000 } });
 			if (!字体响应.ok) return new Response('Font unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
@@ -7044,6 +7057,45 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	font: 500 16px/20px var(--et-font-serif);
 	text-decoration: none;
 }
+.sidebar-brand-motion {
+	position: relative;
+	display: block;
+	width: 151px;
+	height: 40px;
+	min-height: 40px;
+	overflow: visible;
+	color: var(--et-ink);
+	text-decoration: none;
+}
+.sidebar-brand-motion__lottie {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 151px;
+	height: 40px;
+	pointer-events: none;
+}
+.sidebar-brand-motion__lottie svg {
+	display: block;
+	width: 151px !important;
+	height: 40px !important;
+	shape-rendering: geometricPrecision;
+}
+.sidebar-brand-motion__lottie svg path {
+	fill: currentColor !important;
+}
+.sidebar-brand-motion__fallback {
+	display: none;
+}
+.sidebar-brand-motion__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
 .sidebar-brand-title:hover,
 .sidebar-brand-title:focus-visible {
 	color: var(--et-accent);
@@ -8451,6 +8503,47 @@ html.dark-mode .et-usage-panel__field input {
 #cfUsageModule {
 	display: none !important;
 }
+/* Admin content follows Sub2API's single page surface: hierarchy comes from rules. */
+body[data-et-page="admin"] .page-wrapper,
+body[data-et-page="admin"] .card-container,
+body[data-et-page="admin"] .header,
+body[data-et-page="admin"] .module,
+body[data-et-page="admin"] .sub-module,
+body[data-et-page="admin"] .settings-section,
+body[data-et-page="admin"] .form-section,
+body[data-et-page="admin"] .stats-card,
+body[data-et-page="admin"] .page-header,
+body[data-et-page="admin"] .footer-hint,
+body[data-et-page="admin"] .et-usage-panel,
+body[data-et-page="admin"] .et-oci-node-panel {
+	background: var(--et-surface) !important;
+	box-shadow: none !important;
+}
+body[data-et-page="admin"] .card-container,
+body[data-et-page="admin"] .header,
+body[data-et-page="admin"] .module,
+body[data-et-page="admin"] .sub-module,
+body[data-et-page="admin"] .settings-section,
+body[data-et-page="admin"] .form-section,
+body[data-et-page="admin"] .stats-card,
+body[data-et-page="admin"] .et-usage-panel,
+body[data-et-page="admin"] .et-oci-node-panel {
+	border-color: var(--et-line) !important;
+	border-radius: 0 !important;
+}
+body[data-et-page="admin"] .module,
+body[data-et-page="admin"] .sub-module,
+body[data-et-page="admin"] .settings-section,
+body[data-et-page="admin"] .form-section,
+body[data-et-page="admin"] .stats-card,
+body[data-et-page="admin"] .et-usage-panel__item,
+body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
+	border-width: 0 0 1px !important;
+	border-style: solid !important;
+	border-color: var(--et-line) !important;
+	border-radius: 0 !important;
+	background: var(--et-surface) !important;
+}
 .sidebar.et-zero-rail {
 	position: fixed;
 	inset: 0 auto 0 0;
@@ -8548,16 +8641,25 @@ html.dark-mode .et-usage-panel__field input {
 	display: block;
 }
 .sidebar-version-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 24px;
+	padding: 4px 8px;
 	border: 0;
-	background: #faf9f5 !important;
-	color: #87867f !important;
-	font: 500 11px/16px var(--et-font-sans);
+	border-radius: 8px;
+	background: var(--et-line) !important;
+	color: var(--et-muted) !important;
+	font: 500 12px/16px var(--et-font-sans);
 	cursor: pointer;
+	transition: background-color .2s ease, color .2s ease;
 }
 .sidebar-version-button:hover,
 .sidebar-version-button:focus-visible {
-	background: #faf9f5 !important;
-	color: #5e5d59 !important;
+	background: var(--et-line) !important;
+	color: var(--et-muted) !important;
+	outline: 2px solid color-mix(in srgb, var(--et-focus) 42%, transparent);
+	outline-offset: 1px;
 }
 .sidebar-version-dropdown {
 	position: absolute;
@@ -8569,7 +8671,7 @@ html.dark-mode .et-usage-panel__field input {
 	border: 1px solid var(--et-line);
 	border-radius: 8px;
 	background: var(--et-surface);
-	box-shadow: var(--et-shadow);
+	box-shadow: none;
 	color: var(--et-muted);
 	font: 500 12px/16px var(--et-font-sans);
 }
@@ -8809,7 +8911,7 @@ const 前端注入JS = `
 		document.documentElement.classList.toggle('dark-mode', savedTheme ? savedTheme === 'dark' : prefersDark);
 	} catch (err) {}
 	function fillEtShell(shell) {
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top">Kreeper &amp; Ladders</a><div class="relative sidebar-version-badge"><button class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors sidebar-version-button" data-testid="common-version-badge-button-toggle-dropdown" type="button" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-motion" data-testid="et-zero-brand-name" href="#top" aria-label="Kreeper &amp; Ladders"><span class="sidebar-brand-motion__lottie" data-et-sidebar-lottie aria-hidden="true"></span><span class="sidebar-brand-motion__label">Kreeper &amp; Ladders</span></a><div class="relative sidebar-version-badge"><button class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors sidebar-version-button" data-testid="common-version-badge-button-toggle-dropdown" type="button" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 	}
 	function ensureEtShell() {
 		if (!document.body) return null;
@@ -8825,6 +8927,49 @@ const 前端注入JS = `
 		return shell;
 	}
 	ensureEtShell();
+	function initEtSidebarLottie() {
+		var container = document.querySelector('[data-et-sidebar-lottie]');
+		if (!container) return;
+		if (container.dataset.etReady === 'true') return;
+		function mount() {
+			var bodymovin = window.bodymovin || window.lottie;
+			if (!bodymovin || typeof bodymovin.loadAnimation !== 'function') return;
+			if (window.__etSidebarLottieAnimation && window.__etSidebarLottieContainer !== container) {
+				try { window.__etSidebarLottieAnimation.destroy(); } catch (error) {}
+			}
+			container.dataset.etReady = 'true';
+			window.__etSidebarLottieContainer = container;
+			window.__etSidebarLottieAnimation = bodymovin.loadAnimation({
+				container: container,
+				renderer: 'svg',
+				loop: false,
+				autoplay: false,
+				path: '/__kreeper-brand/kreeper-logo-lottie-black.json',
+				rendererSettings: { preserveAspectRatio: 'xMinYMid meet' }
+			});
+			window.__etSidebarLottieAnimation.addEventListener('DOMLoaded', function () {
+				/* Website expanded state is frame zero; keep it static in the sidebar. */
+				window.__etSidebarLottieAnimation.goToAndStop(0, true);
+				container.classList.add('is-ready');
+			});
+		}
+		if (window.bodymovin || window.lottie) {
+			mount();
+			return;
+		}
+		if (window.__etSidebarLottieLoading) return;
+		window.__etSidebarLottieLoading = true;
+		var script = document.createElement('script');
+		script.src = '/__kreeper-brand/lottie.min.js';
+		script.async = true;
+		script.onload = function () {
+			window.__etSidebarLottieLoading = false;
+			mount();
+		};
+		script.onerror = function () { window.__etSidebarLottieLoading = false; };
+		document.head.appendChild(script);
+	}
+	initEtSidebarLottie();
 	syncBrandText(document.body);
 	function setEtOciPanelText(panel, name, value) {
 		var target = panel.querySelector('[data-et-oci-value="' + name + '"]');
@@ -9248,6 +9393,7 @@ const 前端注入JS = `
 		if (!document.body) return;
 		observeEtCurrentBody();
 		ensureEtShell();
+		initEtSidebarLottie();
 		syncBrandText(document.body);
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
@@ -9304,6 +9450,7 @@ const 前端注入JS = `
 			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
 			if (shouldRefreshRail) {
 				ensureEtShell();
+				initEtSidebarLottie();
 				ensureEtOciNodePanel();
 				decorateEtElements();
 				scheduleEtRailRefresh();

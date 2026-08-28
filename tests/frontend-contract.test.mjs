@@ -79,6 +79,12 @@ assert.match(injection, /<img src="' \+ brandLogoDataUri \+ '"/, 'desktop logo i
 assert.doesNotMatch(injection, /<img src="\\\\\$\{brandLogoDataUri\}"/, 'desktop logo image must not ship the unresolved template placeholder');
 assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
 assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must be marked as brand logo links');
+assert.match(source, /Website品牌资源路径[\s\S]*__kreeper-brand\/lottie\.min\.js/, 'website Lottie runtime must be served through a fixed Worker asset route');
+assert.match(source, /Website品牌资源路径[\s\S]*kreeper-logo-lottie-black\.json/, 'website expanded brand animation JSON must be served through a fixed Worker asset route');
+assert.match(injection, /data-et-sidebar-lottie/, 'sidebar brand must expose a stable Lottie container');
+assert.match(injection, /path: '\/__kreeper-brand\/kreeper-logo-lottie-black\.json'/, 'sidebar must use the website brand Lottie JSON');
+assert.match(injection, /goToAndStop\(0, true\)/, 'sidebar brand must render the website expanded frame');
+assert.match(injection, /class="sidebar-brand-motion"/, 'sidebar brand must use the expanded motion wordmark structure');
 assert.match(injection, /link\.type = 'image\/png'/, 'favicon and touch icon links must declare the PNG MIME type');
 assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
 assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatable after remote page re-renders');
@@ -88,6 +94,7 @@ assert.match(injection, /<aside class="sidebar et-zero-rail w-\[220px\](?: [^"]+
 assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'injected rail must use the AppSidebar header structure');
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
 assert.match(injection, /class="relative sidebar-version-badge"[\s\S]*data-testid="common-version-badge-button-toggle-dropdown"/, 'version badge must retain the AppSidebar VersionBadge button structure');
+assert.match(injection, /\.sidebar-version-button\s*\{[\s\S]*border-radius: 8px;[\s\S]*background: var\(--et-line\) !important;[\s\S]*color: var\(--et-muted\) !important;/, 'version badge must match Sub2API raised/muted styling');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
 assert.match(injection, /class="sidebar-footer(?: mt-auto p-3)?"/, 'injected rail must use the AppSidebar footer structure');
 assert.match(injection, /\.sidebar-link:hover,[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'sidebar hover and active colors must match Sub2API anthropic-section/fg tokens');
@@ -142,6 +149,8 @@ assert.match(injection, /host\.prepend\(panel\)/, 'usage panel must be placed be
 assert.match(injection, /data-et-usage-oci-node/, 'OCI node facts must be contained within the usage panel');
 assert.match(injection, /<details class="et-usage-panel__config">/, 'Cloudflare statistics configuration must be collapsed by default');
 assert.match(injection, /#cfUsageModule\s*\{\s*display: none !important;/, 'the standalone upstream Cloudflare progress module must be hidden');
+assert.match(injection, /body\[data-et-page="admin"\] \.page-wrapper,[\s\S]*background: var\(--et-surface\) !important;[\s\S]*box-shadow: none !important;/, 'admin right-side components must share one Sub2API-like surface');
+assert.match(injection, /body\[data-et-page="admin"\] \.module,[\s\S]*border-width: 0 0 1px !important;/, 'admin component hierarchy must be separated by rules instead of white cards');
 assert.doesNotMatch(injection, /et-zero-rail-index' \+ String\(index \+ 1\)/, 'sidebar navigation must not prepend numbered icon-like markers');
 assert.match(injection, /fetch\('\/admin\/cf-usage-config\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must read only the masked Cloudflare usage configuration');
 assert.match(injection, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'usage panel must save Cloudflare usage credentials through the authenticated endpoint');
