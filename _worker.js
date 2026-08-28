@@ -6827,6 +6827,7 @@ async function 注入前端页面(response, 页面类型 = 'admin') {
 ${注入标记}
 <style id="edgetunnel-kreeper-co-theme">
 :root {
+	font-synthesis-weight: none;
 	--et-bg: #f5f4ed;
 	--et-surface: #faf9f5;
 	--et-white: #ffffff;
@@ -6864,9 +6865,9 @@ ${注入标记}
 	--et-radius: 12px;
 	--et-radius-card: 18px;
 	--et-radius-panel: 24px;
-	--et-font-serif: Georgia, "Times New Roman", serif;
-	--et-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-	--et-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--et-font-serif: "Anthropic Serif", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+	--et-font-sans: "Anthropic Sans", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+	--et-font-mono: "Anthropic Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	--et-reveal-distance: 8px;
 	--et-ease: cubic-bezier(.22, 1, .36, 1);
 }
@@ -8171,6 +8172,7 @@ html.dark-mode ::selection {
 	margin: 0;
 	color: var(--et-ink);
 	font-family: var(--et-font-mono);
+	font-variant-numeric: tabular-nums;
 	font-size: 12px;
 	line-height: 1.45;
 	overflow-wrap: anywhere;
@@ -8247,6 +8249,7 @@ html.dark-mode ::selection {
 	margin: 8px 0 4px;
 	color: var(--et-ink);
 	font-family: var(--et-font-mono);
+	font-variant-numeric: tabular-nums;
 	font-size: 16px;
 	font-weight: 600;
 	line-height: 1.35;
