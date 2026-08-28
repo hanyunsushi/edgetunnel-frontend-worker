@@ -756,9 +756,10 @@ export default {
 								完整优选IP = 完整优选IP.concat(优选生成器IP数组);
 								其他节点LINK += 优选生成器其他节点;
 							}
-							// Shadowrocket's VLESS parser does not reliably consume the upstream ECH URI hint.
-							// Keep ECH in Clash/Sing-box patches, but omit it from direct mixed links for this client.
-							const ECHLINK参数 = config_JSON.ECH && !ua.includes('shadowrocket') ? `&ech=${encodeURIComponent((config_JSON.ECHConfig.SNI ? config_JSON.ECHConfig.SNI + '+' : '') + config_JSON.ECHConfig.DNS)}` : '';
+							// Direct mixed nodes target arbitrary optimized/reverse-proxy IPs, which are not
+							// guaranteed to advertise Cloudflare ECH. Keep ECH in Clash/Sing-box patches,
+							// but omit the URI hint from direct links so Shadowrocket and other clients can connect.
+							const ECHLINK参数 = '';
 							const isLoonOrSurge = ua.includes('loon') || ua.includes('surge');
 							const { type: 传输协议, 路径字段名, 域名字段名 } = 获取传输协议配置(config_JSON);
 							订阅内容 = 其他节点LINK + 完整优选IP.map(原始地址 => {

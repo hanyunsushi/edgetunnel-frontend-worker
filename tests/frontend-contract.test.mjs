@@ -190,4 +190,4 @@ assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must b
 assert.match(injection, /function patchEtOnlineOptimizeLibrary\(\)/, 'online optimizer must patch the upstream IP library list');
 assert.match(injection, /反代优选列表 v4/, 'online optimizer must expose the restored reverse-proxy IP library');
 assert.match(injection, /https:\/\/raw\.githubusercontent\.com\/cmliu\/ACL4SSR\/main\/baipiao\.txt/, 'reverse-proxy IP library must use the baipiao source');
-assert.match(source, /const ECHLINK参数 = config_JSON\.ECH && !ua\.includes\('shadowrocket'\)/, 'Shadowrocket mixed links must omit the incompatible ECH URI hint');
+assert.match(source, /const ECHLINK参数 = '';/, 'direct mixed links must omit the incompatible ECH URI hint for optimized IPs');
