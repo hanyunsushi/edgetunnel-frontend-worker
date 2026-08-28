@@ -149,6 +149,16 @@ assert.match(injection, /function setEtUsageProgress\(panel, name, used, limit\)
 assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must include a dedicated OCI progress bar');
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
 assert.match(injection, /pageHeader\.insertAdjacentElement\('afterend', panel\)/, 'usage panel must be placed below the KL settings page header');
+assert.match(injection, /host\.querySelector\('\.page-header, \.header'\)/, 'usage panel must recognize the upstream KL settings header');
+assert.match(injection, /var klHeader = document\.querySelector\('\.card-container > \.header, \.card-container > \.page-header/, 'KL settings header must be identified as the first sidebar section');
+assert.match(injection, /var usagePanel = document\.getElementById\('kreeper-usage-panel'\)/, 'usage panel must be available as the second sidebar section');
+assert.match(injection, /\[klHeader, usagePanel\]\.forEach\(function \(section\)/, 'sidebar section order must start with KL settings then usage');
+assert.match(injection, /section\.classList\.contains\('header'\).*'KL 设置'/, 'first sidebar item must be labeled KL settings');
+assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*display: inline-block !important;/, 'module collapse controls must remain visible after decorative SVG removal');
+assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*fill: currentColor !important;/, 'module collapse controls must retain a visible fill after decorative SVG removal');
+assert.match(injection, /body\[data-et-page="admin"\] \.module,\nbody\[data-et-page="admin"\] \.module \*[,\s\S]*animation: none !important;/, 'admin modules must not animate on expand or reveal content with a delay');
+assert.match(injection, /function stripEtModuleTitleIcons\(\)/, 'module title icon cleanup must be applied to every upstream module');
+assert.match(injection, /function disableEtModuleAnimationRuntime\(\)[\s\S]*window\.animateSectionHeight = function \(content, expand\)/, 'upstream height animation must be replaced with immediate module visibility changes');
 assert.match(injection, /\.et-usage-panel__progress-bar \{[\s\S]*background: var\(--et-accent\) !important;/, 'OCI usage progress must use the terracotta metric color');
 assert.match(injection, /\.et-usage-panel__progress-bar--cf \{[\s\S]*background: var\(--et-green\) !important;/, 'Cloudflare usage progress must use a distinct green metric color');
 assert.match(injection, /body\[data-et-page="admin"\] \.card-container,[\s\S]*border-radius: var\(--et-radius-card\) !important;/, 'KL settings page modules must retain rounded corners');

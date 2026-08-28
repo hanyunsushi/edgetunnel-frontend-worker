@@ -7588,6 +7588,17 @@ body[data-et-page="admin"] .card-container .icon-circle svg,
 body[data-et-page="admin"] .card-container > svg {
 	display: none !important;
 }
+body[data-et-page="admin"] .card-container .module-title .collapse-icon {
+	display: inline-block !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	width: 18px !important;
+	height: 18px !important;
+	margin-left: auto !important;
+	flex: 0 0 auto !important;
+	fill: currentColor !important;
+	pointer-events: none !important;
+}
 .page-title {
 	background: none !important;
 	-webkit-text-fill-color: currentColor !important;
@@ -8564,6 +8575,14 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 	border-radius: var(--et-radius-card) !important;
 	background: var(--et-surface) !important;
 }
+body[data-et-page="admin"] .module,
+body[data-et-page="admin"] .module *,
+body[data-et-page="admin"] .sub-module,
+body[data-et-page="admin"] .sub-module * {
+	animation: none !important;
+	transition: none !important;
+	animation-delay: 0s !important;
+}
 .sidebar.et-zero-rail {
 	position: fixed;
 	inset: 0 auto 0 0;
@@ -9148,7 +9167,7 @@ const 前端注入JS = `
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
 		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
-		var pageHeader = host.querySelector('.page-header');
+		var pageHeader = host.querySelector('.page-header, .header');
 		if (pageHeader && pageHeader.parentElement === host) pageHeader.insertAdjacentElement('afterend', panel);
 		else host.prepend(panel);
 		attachEtCfUsageConfigForm(panel);
@@ -9192,9 +9211,21 @@ const 前端注入JS = `
 		return !!section && (section.offsetParent !== null || section.getClientRects().length);
 	}
 	function collectEtSections() {
-		var sections = Array.prototype.slice.call(document.querySelectorAll('.header, .page-header, .module, .settings-section, .form-section')).filter(visibleEtSection);
+		var sections = Array.prototype.slice.call(document.querySelectorAll('.header, .page-header, .module, .settings-section, .form-section')).filter(function (section) {
+			return section.id !== 'cfUsageModule' && visibleEtSection(section);
+		});
 		if (!sections.length) sections = Array.prototype.slice.call(document.querySelectorAll('.card-container')).filter(visibleEtSection);
-		return sections.slice(0, ${页面类型 === 'login' ? '1' : '9'});
+		if ('${页面类型}' !== 'admin') return sections.slice(0, 1);
+		var klHeader = document.querySelector('.card-container > .header, .card-container > .page-header, .page-wrapper > .header, .page-wrapper > .page-header');
+		var usagePanel = document.getElementById('kreeper-usage-panel');
+		var ordered = [];
+		[klHeader, usagePanel].forEach(function (section) {
+			if (section && visibleEtSection(section) && ordered.indexOf(section) === -1) ordered.push(section);
+		});
+		sections.forEach(function (section) {
+			if (ordered.indexOf(section) === -1) ordered.push(section);
+		});
+		return ordered.slice(0, 9);
 	}
 	function etSectionSignature(sections) {
 		return sections.map(function (section, index) {
@@ -9377,7 +9408,7 @@ const 前端注入JS = `
 			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
 			link.href = '#' + section.id;
 			link.innerHTML = '<span class="sidebar-initial' + (linkGroup === 'primary' ? '' : ' sidebar-child-initial') + '" aria-hidden="true"></span><span class="sidebar-label et-zero-rail-label"></span>';
-			var linkLabel = index === 0 ? brandText : navLabelFromSection(section, 'Section ' + (index + 1));
+			var linkLabel = section.classList.contains('header') || section.classList.contains('page-header') ? 'KL 设置' : navLabelFromSection(section, 'Section ' + (index + 1));
 			link.querySelector('.et-zero-rail-label').textContent = linkLabel;
 			link.querySelector('.sidebar-initial').textContent = linkLabel.trim().slice(0, 1).toUpperCase();
 			link.title = linkLabel;
@@ -9425,7 +9456,9 @@ const 前端注入JS = `
 		});
 	});
 	function decorateEtElements() {
+		stripEtModuleTitleIcons();
 		document.querySelectorAll('.card-container, .header, .module, .sub-module, .settings-section, .form-section, .stats-card, .page-header, .form-group, .footer-hint').forEach(function (el, index) {
+			if (el.closest('.module, .sub-module')) return;
 			el.style.setProperty('--et-reveal-index', Math.min(index, 14));
 			if (el.dataset.etDecorated === 'true') return;
 			el.dataset.etDecorated = 'true';
@@ -9435,7 +9468,33 @@ const 前端注入JS = `
 			el.style.animationFillMode = 'both';
 		});
 	}
+	function stripEtModuleTitleIcons() {
+		document.querySelectorAll('.module-title').forEach(function (title) {
+			var stripped = false;
+			Array.prototype.slice.call(title.childNodes).forEach(function (node) {
+				if (stripped || node.nodeType !== Node.TEXT_NODE) return;
+				var value = node.nodeValue || '';
+				var cleaned = value.replace(/^\s*[^\p{L}\p{N}]*/u, '');
+				if (cleaned !== value) node.nodeValue = cleaned;
+				if (cleaned.trim()) stripped = true;
+			});
+		});
+	}
+	function disableEtModuleAnimationRuntime() {
+		window.animateSectionHeight = function (content, expand) {
+			if (!content) return;
+			if (content._transitionHandler) {
+				content.removeEventListener('transitionend', content._transitionHandler);
+				content._transitionHandler = null;
+			}
+			content.style.transition = 'none';
+			content.style.display = expand ? 'block' : 'none';
+			content.style.height = expand ? 'auto' : '0px';
+			content.style.overflow = expand ? 'visible' : 'hidden';
+		};
+	}
 	decorateEtElements();
+	disableEtModuleAnimationRuntime();
 	var observeEtCurrentBody = function () {};
 	function refreshEtShellLife() {
 		if (!document.body) return;
