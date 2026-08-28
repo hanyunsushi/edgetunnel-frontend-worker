@@ -28,7 +28,7 @@ sources:
 
 ## Ownership Boundary
 
-This module may change injected markup, classes, labels and presentation. The OCI status panel reads only its dedicated endpoint, never renders credentials and never writes to KV. The usage panel shows OCI byte/month and Cloudflare request/day values separately, with each metric constrained to its own limit and visual progress bar. The Cloudflare form sends the token only over the authenticated HTTPS session, clears the token field after saving and reads only masked status from `GET /admin/cf-usage-config.json`. This module must not take ownership of proxy selection, subscription saving, KV payloads or upstream form state.
+This module may change injected markup, classes, labels and presentation. The OCI status panel reads only its dedicated endpoint, never renders credentials and never writes to KV. The usage panel shows OCI byte/month and Cloudflare request/day values separately, with each metric constrained to its own limit and visual progress bar. The Cloudflare form sends the token only over the authenticated HTTPS session, clears the token field after saving and reads only masked status from `GET /admin/cf-usage-config.json`. Subscription injection adds the OCI AnyTLS node to mixed/Shadowrocket, Sing-box and Clash/Mihomo using each format's native representation; unsupported target formats remain unchanged. This module must not take ownership of proxy selection, subscription saving, KV payloads or upstream form state.
 
 ## Stable Locators
 

@@ -183,6 +183,58 @@ function YAML字符串(值) {
 	return JSON.stringify(String(值));
 }
 
+function 构造OCIAnyTLS链接(OCI节点) {
+	if (!OCI节点?.enabled || !OCI节点.server || !OCI节点.password || !OCI节点.sni) return '';
+	const 参数 = new URLSearchParams({
+		sni: OCI节点.sni,
+		insecure: OCI节点.skipCertVerify ? '1' : '0',
+		fp: OCI节点.clientFingerprint || 'chrome'
+	});
+	return `anytls://${encodeURIComponent(OCI节点.password)}@${OCI节点.server}:${OCI节点.port}?${参数.toString()}#${encodeURIComponent(OCI节点名称)}`;
+}
+
+function 添加OCI节点到Mixed订阅(Mixed原始订阅内容, OCI节点) {
+	if (!OCI节点?.enabled) return Mixed原始订阅内容;
+	const 链接 = 构造OCIAnyTLS链接(OCI节点);
+	if (!链接) return Mixed原始订阅内容;
+	const 行 = String(Mixed原始订阅内容 || '').split(/\r?\n/);
+	if (行.some(当前行 => 当前行.trim().endsWith('#' + encodeURIComponent(OCI节点名称)))) return 行.join('\n');
+	while (行.length && !行[行.length - 1].trim()) 行.pop();
+	行.push(链接);
+	return 行.join('\n');
+}
+
+function 添加OCI节点到Singbox订阅(Singbox原始订阅内容, OCI节点) {
+	if (!OCI节点?.enabled) return Singbox原始订阅内容;
+	try {
+		const config = JSON.parse(String(Singbox原始订阅内容 || ''));
+		if (!Array.isArray(config.outbounds)) return Singbox原始订阅内容;
+		const tag = OCI节点名称;
+		if (!config.outbounds.some(outbound => outbound?.tag === tag)) config.outbounds.push({
+			type: 'anytls',
+			tag,
+			server: OCI节点.server,
+			server_port: OCI节点.port,
+			password: OCI节点.password,
+			tls: {
+				enabled: true,
+				server_name: OCI节点.sni,
+				...(OCI节点.skipCertVerify ? { insecure: true } : {}),
+				...(OCI节点.clientFingerprint ? { utls: { enabled: true, fingerprint: OCI节点.clientFingerprint } } : {})
+			}
+		});
+		const selectors = config.outbounds.filter(outbound => ['selector', 'urltest', 'fallback', 'loadbalance'].includes(outbound?.type) && Array.isArray(outbound.outbounds));
+		const preferred = selectors.filter(outbound => /节点选择|proxy|select/i.test(String(outbound.tag || '')));
+		(preferred.length ? preferred : selectors.slice(0, 1)).forEach(outbound => {
+			if (!outbound.outbounds.includes(tag)) outbound.outbounds.unshift(tag);
+		});
+		return JSON.stringify(config, null, 2);
+	} catch (error) {
+		console.error('Singbox OCI 节点注入失败:', error);
+		return Singbox原始订阅内容;
+	}
+}
+
 function 添加OCI节点到Clash订阅(Clash原始订阅内容, OCI节点) {
 	if (!OCI节点?.enabled) return Clash原始订阅内容;
 	let yaml = String(Clash原始订阅内容 || '')
@@ -802,10 +854,14 @@ export default {
 								});
 						}
 
-						if (订阅类型 === 'mixed' && (!ua.includes('mozilla') || url.searchParams.has('b64') || url.searchParams.has('base64'))) 订阅内容 = btoa(订阅内容);
+						if (订阅类型 === 'mixed') {
+							订阅内容 = 添加OCI节点到Mixed订阅(订阅内容, OCI节点配置);
+							if (!ua.includes('mozilla') || url.searchParams.has('b64') || url.searchParams.has('base64')) 订阅内容 = btoa(订阅内容);
+						}
 
 						if (订阅类型 === 'singbox') {
 							订阅内容 = await Singbox订阅配置文件热补丁(订阅内容, config_JSON);
+							订阅内容 = 添加OCI节点到Singbox订阅(订阅内容, OCI节点配置);
 							responseHeaders["content-type"] = 'application/json; charset=utf-8';
 						} else if (订阅类型 === 'clash') {
 							订阅内容 = Clash订阅配置文件热补丁(订阅内容, config_JSON);
@@ -6914,6 +6970,7 @@ ${注入标记}
 	--et-dark: #30302e;
 	--et-accent: #c96442;
 	--et-accent-2: #d97757;
+	--et-accent-deep: #c6613f;
 	--et-focus: #c96442;
 	--et-ring-color: #d1cfc5;
 	--et-paper: #f5f4ed;
@@ -7486,7 +7543,7 @@ body[data-et-page="login"] .page-wrapper {
 	box-shadow: none !important;
 }
 .card-container::after {
-	content: "Kreeper & Ladders" !important;
+	content: "Kreeproxy" !important;
 	position: absolute !important;
 	right: 18px !important;
 	bottom: 14px !important;
@@ -7713,47 +7770,56 @@ button,
 .btn-version-changelog,
 #accept-suggestion,
 .uuid-snippet-buttons button {
-	border-radius: var(--et-radius) !important;
-	border: 1px solid var(--et-accent) !important;
-	background: var(--et-accent) !important;
-	color: var(--et-surface) !important;
-	box-shadow: none !important;
+	--button-bg: var(--et-fg);
+	--button-fg: var(--et-surface);
+	--button-border: var(--et-muted);
+	--button-bg-hover: var(--et-fg);
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: var(--et-muted);
+	--button-spacer: 0px;
+	--button-spacer-hover: 1px;
+	--button-border-width: 1px;
+	--button-border-width-hover: 2px;
+	min-height: 38px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 8px !important;
+	padding: 8px 16px !important;
+	border: 0 !important;
+	border-radius: 8px !important;
+	background: var(--button-bg) !important;
+	color: var(--button-fg) !important;
+	box-shadow: 0 0 0 var(--button-spacer) var(--button-bg), 0 0 0 var(--button-border-width) var(--button-border) !important;
 	font-family: var(--et-font-sans) !important;
-	font-size: 13px !important;
-	font-weight: 600 !important;
+	font-size: 14px !important;
+	font-weight: 500 !important;
 	letter-spacing: 0 !important;
 	text-transform: none !important;
-	transition: transform .2s var(--et-ease), background .2s var(--et-ease), border-color .2s var(--et-ease), color .2s var(--et-ease) !important;
+	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out, opacity .2s ease-in-out !important;
 }
 button::before,
-.btn::before,
-.btn-primary::before {
-	display: none !important;
-}
 button::after,
+.btn::before,
 .btn::after,
+.btn-primary::before,
 .btn-primary::after {
-	content: "" !important;
-	display: inline-block !important;
-	width: 7px !important;
-	height: 7px !important;
-	margin-left: 10px !important;
-	border-radius: 50% !important;
-	background: currentColor !important;
-	opacity: .75 !important;
-	vertical-align: middle !important;
+	display: none !important;
+	content: none !important;
 }
 button:hover,
+button:focus-visible,
 .btn:hover,
+.btn:focus-visible,
 .modal button:hover,
 .btn-primary:hover,
 .btn-version-changelog:hover,
 #accept-suggestion:hover,
 .uuid-snippet-buttons button:hover {
-	background: color-mix(in srgb, var(--et-accent) 88%, var(--et-fg)) !important;
-	border-color: color-mix(in srgb, var(--et-accent) 78%, var(--et-fg)) !important;
-	box-shadow: 0 0 0 3px rgba(201, 100, 66, .12) !important;
-	transform: translateY(-1px) !important;
+	background: var(--button-bg-hover) !important;
+	color: var(--button-fg-hover) !important;
+	box-shadow: 0 0 0 var(--button-spacer-hover) var(--button-bg), 0 0 0 var(--button-border-width-hover) var(--button-border-hover) !important;
+	transform: none !important;
 }
 button:active,
 .btn:active,
@@ -7762,25 +7828,71 @@ button:active,
 .btn-version-changelog:active,
 #accept-suggestion:active,
 .uuid-snippet-buttons button:active {
-	transform: translateY(0) scale(.99) !important;
+	transform: none !important;
+}
+.btn-primary,
+.btn.btn-primary {
+	--button-bg: var(--et-fg);
+	--button-fg: var(--et-surface);
+	--button-border: var(--et-muted);
+	--button-bg-hover: #3d3d3a;
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: var(--et-muted);
 }
 .btn-secondary,
+.btn.btn-secondary,
 .secondary,
 #stay-current,
 .modal-close,
-.btn-cancel {
-	background: var(--et-sand) !important;
-	color: var(--et-text) !important;
-	border-color: color-mix(in srgb, var(--et-line-strong) 72%, transparent) !important;
-	box-shadow: var(--et-ring) !important;
+.btn-cancel,
+.btn-qrcode,
+.btn-mode-toggle {
+	--button-bg: transparent;
+	--button-fg: var(--et-fg);
+	--button-border: var(--et-fg);
+	--button-bg-hover: var(--et-fg);
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: var(--et-fg);
+	--button-spacer-hover: 0px;
+	--button-border-width-hover: 1px;
 }
-.btn-secondary:hover,
-.secondary:hover,
-#stay-current:hover,
-.modal-close:hover,
-.btn-cancel:hover {
-	background: color-mix(in srgb, var(--et-sand) 72%, var(--et-white)) !important;
-	color: var(--et-ink) !important;
+.btn-brand,
+.btn-online-optimize,
+.btn-api-optimize,
+.btn-chain-proxy,
+.btn-ech-help,
+.btn-proxyip-help,
+.btn-search-proxy,
+.btn-notification-config {
+	--button-bg: var(--et-accent-2);
+	--button-fg: var(--et-surface);
+	--button-border: var(--et-accent-2);
+	--button-bg-hover: var(--et-accent-2);
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: var(--et-accent-2);
+	font-weight: 600 !important;
+}
+.btn-tiny,
+.btn-clear-config,
+.inline-hint-btn {
+	--button-bg: transparent;
+	--button-fg: var(--et-muted);
+	--button-border: var(--et-line);
+	--button-bg-hover: transparent;
+	--button-fg-hover: var(--et-fg);
+	--button-border-hover: var(--et-line-strong);
+	min-height: 28px !important;
+	padding: 8px !important;
+	font-size: 12px !important;
+}
+.btn-danger,
+.btn-reset {
+	--button-bg: transparent;
+	--button-fg: var(--et-accent-deep);
+	--button-border: var(--et-accent-deep);
+	--button-bg-hover: var(--et-accent-deep);
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: var(--et-accent-deep);
 }
 .success,
 .status-success,
@@ -8239,6 +8351,30 @@ html.dark-mode ::-webkit-scrollbar-thumb:hover {
 html.dark-mode ::selection {
 	background: rgba(201, 100, 66, .42);
 	color: var(--et-white);
+}
+html.dark-mode button,
+html.dark-mode .btn,
+html.dark-mode .modal button,
+html.dark-mode .btn-primary,
+html.dark-mode .btn-version-changelog,
+html.dark-mode #accept-suggestion,
+html.dark-mode .uuid-snippet-buttons button {
+	background: var(--button-bg, var(--et-fg)) !important;
+	border-color: var(--button-border, var(--et-muted)) !important;
+	color: var(--button-fg, var(--et-surface)) !important;
+}
+html.dark-mode button:hover,
+html.dark-mode button:focus-visible,
+html.dark-mode .btn:hover,
+html.dark-mode .btn:focus-visible,
+html.dark-mode .modal button:hover,
+html.dark-mode .btn-primary:hover,
+html.dark-mode .btn-version-changelog:hover,
+html.dark-mode #accept-suggestion:hover,
+html.dark-mode .uuid-snippet-buttons button:hover {
+	background: var(--button-bg-hover, var(--et-fg)) !important;
+	border-color: var(--button-border-hover, var(--et-muted)) !important;
+	color: var(--button-fg-hover, var(--et-surface)) !important;
 }
 .et-oci-node-panel {
 	margin-top: 22px;
@@ -8936,13 +9072,13 @@ const 前端注入JS = `
 	}
 	syncLogoLink('link[rel~="icon"]', 'icon');
 	syncLogoLink('link[rel="apple-touch-icon"]', 'apple-touch-icon');
-	var brandText = 'Kreeper & Ladders';
+	var brandText = 'Kreeproxy';
 	var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	function normalizeBrandNode(node) {
 		var text = node.nodeValue || '';
-		if (!/edgetunnel|Edge Tunnel|加载中/i.test(text)) return;
+		if (!/edgetunnel|Edge Tunnel|Kreeper\s*&\s*Ladders|加载中/i.test(text)) return;
 		if (/加载中/.test(text)) node.nodeValue = brandText;
-		else node.nodeValue = text.replace(/edgetunnel|Edge Tunnel/gi, brandText);
+		else node.nodeValue = text.replace(/edgetunnel|Edge Tunnel|Kreeper\s*&\s*Ladders/gi, brandText);
 	}
 	function syncBrandText(root) {
 		document.title = brandText;
@@ -8950,11 +9086,20 @@ const 前端注入JS = `
 			acceptNode: function (node) {
 				var parent = node.parentElement;
 				if (!parent || /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE)$/i.test(parent.tagName)) return NodeFilter.FILTER_REJECT;
-				return /edgetunnel|Edge Tunnel|加载中/i.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+				return /edgetunnel|Edge Tunnel|Kreeper\s*&\s*Ladders|加载中/i.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
 			}
 		});
 		var node;
 		while ((node = walker.nextNode())) normalizeBrandNode(node);
+		Array.prototype.slice.call((root || document.body).querySelectorAll ? (root || document.body).querySelectorAll('input, textarea, [title], [aria-label], [placeholder]') : []).forEach(function (element) {
+			['value', 'title', 'aria-label', 'placeholder'].forEach(function (attribute) {
+				var value = attribute === 'value' ? element.value : element.getAttribute(attribute);
+				if (!value || !/Kreeper\s*&\s*Ladders/i.test(value)) return;
+				var next = value.replace(/Kreeper\s*&\s*Ladders/gi, brandText);
+				if (attribute === 'value') element.value = next;
+				else element.setAttribute(attribute, next);
+			});
+		});
 	}
 	try {
 		var savedTheme = window.localStorage && localStorage.getItem('theme');
@@ -8962,7 +9107,7 @@ const 前端注入JS = `
 		document.documentElement.classList.toggle('dark-mode', savedTheme ? savedTheme === 'dark' : prefersDark);
 	} catch (err) {}
 	function fillEtShell(shell) {
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-motion" data-testid="et-zero-brand-name" href="#top" aria-label="Kreeper &amp; Ladders"><span class="sidebar-brand-motion__lottie" data-et-sidebar-lottie aria-hidden="true"></span><span class="sidebar-brand-motion__label">Kreeper &amp; Ladders</span></a><div class="relative sidebar-version-badge"><button class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors sidebar-version-button" data-testid="common-version-badge-button-toggle-dropdown" type="button" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-motion" data-testid="et-zero-brand-name" href="#top" aria-label="Kreeproxy"><span class="sidebar-brand-motion__lottie" data-et-sidebar-lottie aria-hidden="true"></span><span class="sidebar-brand-motion__label">Kreeproxy</span></a><div class="relative sidebar-version-badge"><button class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors sidebar-version-button" data-testid="common-version-badge-button-toggle-dropdown" type="button" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 	}
 	function ensureEtShell() {
 		if (!document.body) return null;
@@ -9480,6 +9625,38 @@ const 前端注入JS = `
 			});
 		});
 	}
+	function stripEtHeaderButtonIcons() {
+		document.querySelectorAll('.header-buttons button, #modeToggleBtn, .btn-reset').forEach(function (button) {
+			var stripped = false;
+			Array.prototype.slice.call(button.childNodes).forEach(function (node) {
+				if (stripped || node.nodeType !== Node.TEXT_NODE) return;
+				var value = node.nodeValue || '';
+				var cleaned = value.replace(/^\\s*[^\\p{L}\\p{N}]*/u, '');
+				if (cleaned !== value) node.nodeValue = cleaned;
+				if (cleaned.trim()) stripped = true;
+			});
+		});
+	}
+	function expandEtNetworkModule() {
+		if ('${页面类型}' !== 'admin') return;
+		var module = Array.prototype.slice.call(document.querySelectorAll('.module')).find(function (item) {
+			return item.querySelector('.network-cards-container');
+		});
+		if (!module) return;
+		module.classList.remove('network-detail-collapsed');
+		var content = document.getElementById('network-module-content');
+		if (content) {
+			content.style.display = 'block';
+			content.style.height = 'auto';
+			content.style.overflow = 'visible';
+		}
+		var icon = module.querySelector('.collapse-icon');
+		if (icon) icon.style.transform = 'rotate(0deg)';
+		if (typeof window.startLatencyTest === 'function' && !module.dataset.etNetworkStarted) {
+			module.dataset.etNetworkStarted = 'true';
+			window.startLatencyTest();
+		}
+	}
 	function disableEtModuleAnimationRuntime() {
 		window.animateSectionHeight = function (content, expand) {
 			if (!content) return;
@@ -9495,6 +9672,21 @@ const 前端注入JS = `
 	}
 	decorateEtElements();
 	disableEtModuleAnimationRuntime();
+	stripEtHeaderButtonIcons();
+	expandEtNetworkModule();
+	document.addEventListener('click', function (event) {
+		var title = event.target && event.target.closest ? event.target.closest('.module-title') : null;
+		if (!title || !title.parentElement) return;
+		var module = title.parentElement;
+		var content = module.querySelector('.module-content');
+		if (!content || !module.querySelector('.collapse-icon')) return;
+		setTimeout(function () {
+			if (module.classList.contains('collapsed') || module.classList.contains('network-detail-collapsed')) return;
+			content.style.display = 'block';
+			content.style.height = 'auto';
+			content.style.overflow = 'visible';
+		}, 0);
+	}, true);
 	var observeEtCurrentBody = function () {};
 	function refreshEtShellLife() {
 		if (!document.body) return;
@@ -9504,6 +9696,8 @@ const 前端注入JS = `
 		syncBrandText(document.body);
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
+		stripEtHeaderButtonIcons();
+		expandEtNetworkModule();
 		decorateEtElements();
 		scheduleEtRailRefresh();
 		markEtRuntimeState('shell-refresh-count', Number(document.documentElement.getAttribute('data-et-shell-refresh-count') || 0) + 1);

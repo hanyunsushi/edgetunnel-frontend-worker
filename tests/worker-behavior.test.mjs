@@ -22,7 +22,7 @@ async function loadWorkerSource() {
 const source = await loadWorkerSource();
 const runnableSource = source
 	.replace('export default {', 'globalThis.__workerDefault = {')
-	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面, 标准化OCI节点, 添加OCI节点到Clash订阅, 标准化OCI用量, 读取OCI用量 };\n');
+	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面, 标准化OCI节点, 构造OCIAnyTLS链接, 添加OCI节点到Mixed订阅, 添加OCI节点到Singbox订阅, 添加OCI节点到Clash订阅, 标准化OCI用量, 读取OCI用量 };\n');
 
 const context = {
 	console,
@@ -218,6 +218,14 @@ const ociNode = {
 	skipCertVerify: false
 };
 assert.equal(context.__testAPI.标准化OCI节点(ociNode).value.server, ociNode.server, 'OCI node validation should preserve the server');
+const ociMixed = context.__testAPI.添加OCI节点到Mixed订阅('vless://existing@edge.example:443?security=tls#Existing\n', ociNode);
+assert.match(ociMixed, /anytls:\/\/oci-secret@140\.245\.43\.76:8881\?sni=addons\.mozilla\.org&insecure=0&fp=chrome#%F0%9F%92%8E%20OCI-/i, 'mixed subscription should include a Shadowrocket AnyTLS URI');
+assert.equal(context.__testAPI.添加OCI节点到Mixed订阅(ociMixed, ociNode).match(/anytls:\/\//g).length, 1, 'mixed AnyTLS insertion should be idempotent');
+const ociSingbox = context.__testAPI.添加OCI节点到Singbox订阅(JSON.stringify({ outbounds: [{ type: 'selector', tag: '🚀 节点选择', outbounds: ['DIRECT'] }] }), ociNode);
+const ociSingboxJSON = JSON.parse(ociSingbox);
+assert.equal(ociSingboxJSON.outbounds.filter(outbound => outbound.tag === '💎 OCI-🇸🇬Singapore').length, 1, 'sing-box subscription should include OCI exactly once');
+assert.ok(ociSingboxJSON.outbounds.find(outbound => outbound.tag === '🚀 节点选择').outbounds.includes('💎 OCI-🇸🇬Singapore'), 'sing-box selector should include OCI');
+assert.equal(JSON.parse(context.__testAPI.添加OCI节点到Singbox订阅(ociSingbox, ociNode)).outbounds.filter(outbound => outbound.tag === '💎 OCI-🇸🇬Singapore').length, 1, 'sing-box AnyTLS insertion should be idempotent');
 const ociClash = context.__testAPI.添加OCI节点到Clash订阅('proxies:\nproxy-groups:\n  - name: 🚀 节点选择\n    type: select\n    proxies:\n      - DIRECT\nrules: []\n', ociNode);
 assert.match(ociClash, /name: "💎 OCI-🇸🇬Singapore"/);
 assert.match(ociClash, /type: anytls/);
@@ -449,7 +457,7 @@ const injectedResponse = await context.__testAPI.注入前端页面(new Response
 	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
 ), 'admin');
 const injectedHtml = await injectedResponse.text();
-assert.match(injectedHtml, /Kreeper &amp; Ladders|Kreeper & Ladders/);
+assert.match(injectedHtml, /Kreeproxy|Kreeper &amp; Ladders|Kreeper & Ladders/);
 assert.match(injectedHtml, /et-zero-rail/);
 assert.match(injectedHtml, /panel\.id = 'kreeper-usage-panel'/, 'admin injection must provide the independent usage panel');
 assert.match(injectedHtml, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must use the authenticated, uncached endpoint');

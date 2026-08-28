@@ -71,7 +71,8 @@ for (const forbiddenThemeToken of [
 }
 assert.match(injection, /id="edgetunnel-kreeper-co-theme"/, 'theme style id must remain stable');
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
-assert.match(injection, /Kreeper &amp; Ladders|Kreeper & Ladders/, 'brand text must remain present');
+assert.match(injection, /brandText = 'Kreeproxy'/, 'brand text must use Kreeproxy');
+assert.doesNotMatch(injection, /brandText = 'Kreeper & Ladders'/, 'old brand text must not remain in the injected runtime');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
 assert.match(injection, /data:image\/png;base64,/, 'desktop logo must use the desktop PNG data URI');
 assert.match(injection, /iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAYAAAB\/HSuDAAAQAElEQVR4nOzdCZxdZX0/, 'desktop logo must embed the desktop ko-logo-transparent.png source');
@@ -160,6 +161,13 @@ assert.match(injection, /body\[data-et-page="admin"\] \.module,\nbody\[data-et-p
 assert.match(injection, /function stripEtModuleTitleIcons\(\)/, 'module title icon cleanup must be applied to every upstream module');
 assert.match(injection, /value\.replace\(\/\^\\\\s\*\[\^\\\\p\{L\}\\\\p\{N\}\]\*\/u, ''\)/, 'module title icon cleanup must preserve Unicode title text after template escaping');
 assert.match(injection, /function disableEtModuleAnimationRuntime\(\)[\s\S]*window\.animateSectionHeight = function \(content, expand\)/, 'upstream height animation must be replaced with immediate module visibility changes');
+assert.match(injection, /function stripEtHeaderButtonIcons\(\)/, 'header action labels must remove decorative emoji icons');
+assert.match(injection, /function expandEtNetworkModule\(\)/, 'network information module must have an explicit expanded default state');
+assert.match(injection, /document\.addEventListener\('click', function \(event\) \{[\s\S]*closest\('\.module-title'\)/, 'module title clicks must settle expanded content immediately');
+assert.match(injection, /--button-bg: var\(--et-fg\)/, 'buttons must use the design-system ink primary base');
+assert.match(injection, /\.btn-secondary,[\s\S]*--button-bg: transparent/, 'secondary buttons must use the design-system transparent base');
+assert.match(injection, /\.btn-brand,[\s\S]*--button-bg: var\(--et-accent-2\)/, 'Clay must be limited to explicit brand actions');
+assert.match(injection, /button::before,[\s\S]*button::after,[\s\S]*display: none !important;/, 'button pseudo-dot decorations must be removed');
 assert.match(injection, /\.et-usage-panel__progress-bar \{[\s\S]*background: var\(--et-accent\) !important;/, 'OCI usage progress must use the terracotta metric color');
 assert.match(injection, /\.et-usage-panel__progress-bar--cf \{[\s\S]*background: var\(--et-green\) !important;/, 'Cloudflare usage progress must use a distinct green metric color');
 assert.match(injection, /body\[data-et-page="admin"\] \.card-container,[\s\S]*border-radius: var\(--et-radius-card\) !important;/, 'KL settings page modules must retain rounded corners');

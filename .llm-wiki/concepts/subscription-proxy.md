@@ -24,8 +24,8 @@ sources:
 
 - `oci-node.json` is independent from `config.json` and is available only through authenticated `GET`/`POST /admin/oci-node.json`.
 - `GET` masks the password and uses `Cache-Control: no-store`; `POST` validates fields before saving.
-- When enabled, the final Clash/Mihomo YAML includes one `💎 OCI-🇸🇬Singapore` proxy and places it in the existing `🚀 节点选择` group. The generated ACL4SSR rules remain the client-side routing source; no OCI-specific client rule set is created.
-- This injection intentionally applies only to Clash/Mihomo output because AnyTLS format support is not portable across every subscription target.
+- When enabled, mixed output receives one `anytls://` URI for Shadowrocket-compatible clients, Sing-box JSON receives one `anytls` outbound and selector reference, and final Clash/Mihomo YAML receives one `💎 OCI-🇸🇬Singapore` proxy in the existing `🚀 节点选择` group. The generated ACL4SSR rules remain the client-side routing source; no OCI-specific client rule set is created.
+- Surge, Quantumult X and Loon outputs are left unchanged because their native AnyTLS serialization is not reliable here; emitting incompatible syntax would invalidate the whole subscription.
 - Production validation uses the custom-domain subscription ingress; the Pages default host may serve an unrelated Nginx page and must not be used as the subscription URL.
 - The production custom-domain subscription ingress is `https://proxy.kreeper.cc`.
 
