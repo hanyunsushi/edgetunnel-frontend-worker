@@ -19,7 +19,7 @@ sources:
 - Group generated section links into Admin interface, Settings and Other; expanded links are text-only while collapsed links expose the `sidebar-initial` marker and hide `sidebar-label`.
 - The generated markup keeps all navigation links as direct children of the shared `.sidebar-section`, with Settings and Other represented only by the source subsection title nodes. The brand mark is the source logo container with a runtime data-URI image, and the version badge uses the source `relative` wrapper and expandable button contract.
 - Sidebar state colors follow the Sub2API source variables: page background `#faf9f5`, hover/active surface `#f0eee6`, active text `#141413`, regular text `#5e5d59`, and section-title text `#87867f`. A rail-specific override prevents legacy global active styles from changing the selected-link color.
-- The Sub2API-style version badge uses an 8px raised surface (`--et-line`) with muted text and the source `rounded-lg px-2 py-1 text-xs` spacing. Admin right-side content shares `--et-surface`; module borders provide separators instead of white card surfaces or shadows.
+- The Sub2API-style version badge uses an 8px raised surface (`--et-line`) with muted text and the source `rounded-lg px-2 py-1 text-xs` spacing; sidebar controls override the global terracotta button rule and pseudo-dot. Admin right-side content shares `--et-surface`; module borders provide separators instead of white card surfaces or shadows.
 - Provide a mobile drawer with `.et-zero-mobile-toggle` and `.et-zero-mobile-overlay`; the drawer is hidden off-canvas until `et-zero-mobile-open` is set.
 - Load Lenis ESM and provide a native fallback adapter.
 - Restore the shell after upstream DOM replacement.

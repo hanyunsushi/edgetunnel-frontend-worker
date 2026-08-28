@@ -7254,8 +7254,8 @@ body.et-zero-sidebar-collapsed .sidebar-footer .sidebar-link {
 	width: 36px;
 	height: 36px;
 	flex: 0 0 36px;
-	border: 0;
-	border-radius: 8px;
+	border: 0 !important;
+	border-radius: 8px !important;
 	display: block;
 	background:
 		var(--et-brand-logo-url, none) center / 86% no-repeat,
@@ -8621,12 +8621,19 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
-	border: 1px solid transparent;
-	border-radius: 8px;
-	background: transparent;
+	border: 1px solid transparent !important;
+	border-radius: 8px !important;
+	background: transparent !important;
 	color: #5e5d59 !important;
 	font: 500 14px/20px var(--et-font-sans);
 	text-align: left;
+}
+.sidebar .et-zero-rail-toggle::before,
+.sidebar .et-zero-rail-toggle::after,
+.sidebar .sidebar-version-button::before,
+.sidebar .sidebar-version-button::after {
+	display: none !important;
+	content: none !important;
 }
 .sidebar .et-zero-rail-toggle:hover,
 .sidebar .et-zero-rail-toggle:focus-visible {
@@ -8650,7 +8657,7 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 	border-radius: 8px;
 	background: var(--et-line) !important;
 	color: var(--et-muted) !important;
-	font: 500 12px/16px var(--et-font-sans);
+	font: 500 12px/16px var(--et-font-sans) !important;
 	cursor: pointer;
 	transition: background-color .2s ease, color .2s ease;
 }
