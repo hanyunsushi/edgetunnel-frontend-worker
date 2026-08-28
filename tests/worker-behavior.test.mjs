@@ -220,6 +220,7 @@ const ociNode = {
 assert.equal(context.__testAPI.标准化OCI节点(ociNode).value.server, ociNode.server, 'OCI node validation should preserve the server');
 const ociMixed = context.__testAPI.添加OCI节点到Mixed订阅('vless://existing@edge.example:443?security=tls#Existing\n', ociNode);
 assert.match(ociMixed, /anytls:\/\/oci-secret@140\.245\.43\.76:8881\?peer=addons\.mozilla\.org&udp=1&hpkp=23%3A5B%3A51#%F0%9F%92%8E%20OCI-/i, 'mixed subscription should include a Shadowrocket-compatible AnyTLS URI with certificate pinning');
+assert.doesNotMatch(ociMixed, /(?:^|[?&])(?:sni|fp|insecure)=/i, 'mixed AnyTLS URI should not use non-Shadowrocket TLS parameter names');
 assert.equal(context.__testAPI.添加OCI节点到Mixed订阅(ociMixed, ociNode).match(/anytls:\/\//g).length, 1, 'mixed AnyTLS insertion should be idempotent');
 const ociSingbox = context.__testAPI.添加OCI节点到Singbox订阅(JSON.stringify({ outbounds: [{ type: 'selector', tag: '🚀 节点选择', outbounds: ['DIRECT'] }] }), ociNode);
 const ociSingboxJSON = JSON.parse(ociSingbox);
