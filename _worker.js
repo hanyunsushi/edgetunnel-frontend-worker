@@ -7104,72 +7104,21 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	min-width: 0;
 	flex: 1 1 auto;
 	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 2px;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
 }
 .sidebar-brand-title {
+	display: block;
 	min-width: 0;
 	max-width: 100%;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	color: var(--et-ink);
-	font: 500 16px/20px var(--et-font-serif);
+	font: 500 20px/21.6px var(--et-font-serif);
+	letter-spacing: 0;
 	text-decoration: none;
-}
-.sidebar-brand-motion {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	width: auto;
-	height: 24px;
-	min-height: 24px;
-	overflow: visible;
-	color: var(--et-ink);
-	text-decoration: none;
-}
-.sidebar-brand-motion__lottie {
-	position: absolute;
-	inset: 0;
-	display: none;
-	width: 151px;
-	height: 40px;
-	pointer-events: none;
-}
-.sidebar-brand-motion__lottie svg {
-	display: block;
-	width: 151px !important;
-	height: 40px !important;
-	shape-rendering: geometricPrecision;
-}
-.sidebar-brand-motion__lottie svg path[fill="rgb(0,0,0)"],
-.sidebar-brand-motion__lottie svg path[fill="rgb(0, 0, 0)"],
-.sidebar-brand-motion__lottie svg path[fill="rgb(24,24,24)"],
-.sidebar-brand-motion__lottie svg path[fill="rgb(24, 24, 24)"],
-.sidebar-brand-motion__lottie svg path[fill="rgb(25,25,25)"],
-.sidebar-brand-motion__lottie svg path[fill="rgb(25, 25, 25)"] {
-	fill: currentColor !important;
-}
-.sidebar-brand-motion:hover,
-.sidebar-brand-motion:focus-visible {
-	background: transparent !important;
-	color: var(--et-ink) !important;
-	text-decoration: none !important;
-}
-.sidebar-brand-motion__fallback {
-	display: none;
-}
-.sidebar-brand-motion__label {
-	position: static;
-	width: auto;
-	height: auto;
-	overflow: visible;
-	clip: auto;
-	clip-path: none;
-	white-space: nowrap;
-	color: var(--et-ink);
-	font: 500 16px/20px var(--et-font-serif);
 }
 .sidebar-brand-title:hover,
 .sidebar-brand-title:focus-visible {
@@ -8901,9 +8850,7 @@ body[data-et-page="admin"] [role="button"] {
 	text-align: left;
 }
 .sidebar .et-zero-rail-toggle::before,
-.sidebar .et-zero-rail-toggle::after,
-.sidebar .sidebar-version-button::before,
-.sidebar .sidebar-version-button::after {
+.sidebar .et-zero-rail-toggle::after {
 	display: none !important;
 	content: none !important;
 }
@@ -8916,54 +8863,10 @@ body[data-et-page="admin"] [role="button"] {
 	transform: none !important;
 }
 .sidebar-version {
+	display: inline-block;
+	flex: 0 0 auto;
 	color: var(--et-faint);
 	font: 500 11px/16px var(--et-font-sans);
-}
-.sidebar-version-badge {
-	display: contents;
-}
-.sidebar-version-button {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	min-height: 0;
-	padding: 0;
-	border: 0 !important;
-	border-radius: 0 !important;
-	background: transparent !important;
-	color: var(--et-faint) !important;
-	font: 500 11px/16px var(--et-font-sans) !important;
-	cursor: pointer;
-	transition: background-color .2s ease, color .2s ease;
-}
-.sidebar-version-button:hover,
-.sidebar-version-button:focus-visible {
-	background: transparent !important;
-	color: var(--et-faint) !important;
-	border-color: transparent !important;
-	box-shadow: none !important;
-	transform: none !important;
-	outline: none !important;
-}
-.sidebar-version-dropdown {
-	position: absolute;
-	top: calc(100% + 8px);
-	left: 0;
-	z-index: 5;
-	width: 168px;
-	padding: 12px;
-	border: 1px solid var(--et-line);
-	border-radius: 8px;
-	background: var(--et-surface);
-	box-shadow: none;
-	color: var(--et-muted);
-	font: 500 12px/16px var(--et-font-sans);
-}
-.sidebar-version-dropdown__head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
 }
 .sidebar-logo-link {
 	width: 36px;
@@ -9204,7 +9107,7 @@ const 前端注入JS = `
 		document.documentElement.classList.toggle('dark-mode', savedTheme ? savedTheme === 'dark' : prefersDark);
 	} catch (err) {}
 	function fillEtShell(shell) {
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-motion" data-testid="et-zero-brand-name" href="#top" aria-label="Kreeproxy"><span class="sidebar-brand-motion__lottie" data-et-sidebar-lottie aria-hidden="true"></span><span class="sidebar-brand-motion__label">Kreeproxy</span></a><div class="relative sidebar-version-badge"><button class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors sidebar-version-button" data-testid="common-version-badge-button-toggle-dropdown" type="button" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top" aria-label="Kreeproxy">Kreeproxy</a><span class="sidebar-version" data-testid="et-zero-version">v${Version.split(' ')[0]}</span></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 	}
 	function ensureEtShell() {
 		if (!document.body) return null;
@@ -9220,49 +9123,6 @@ const 前端注入JS = `
 		return shell;
 	}
 	ensureEtShell();
-	function initEtSidebarLottie() {
-		var container = document.querySelector('[data-et-sidebar-lottie]');
-		if (!container) return;
-		if (container.dataset.etReady === 'true') return;
-		function mount() {
-			var bodymovin = window.bodymovin || window.lottie;
-			if (!bodymovin || typeof bodymovin.loadAnimation !== 'function') return;
-			if (window.__etSidebarLottieAnimation && window.__etSidebarLottieContainer !== container) {
-				try { window.__etSidebarLottieAnimation.destroy(); } catch (error) {}
-			}
-			container.dataset.etReady = 'true';
-			window.__etSidebarLottieContainer = container;
-			window.__etSidebarLottieAnimation = bodymovin.loadAnimation({
-				container: container,
-				renderer: 'svg',
-				loop: false,
-				autoplay: false,
-				path: '/__kreeper-brand/kreeper-logo-lottie-black.json',
-				rendererSettings: { preserveAspectRatio: 'xMinYMid meet' }
-			});
-			window.__etSidebarLottieAnimation.addEventListener('DOMLoaded', function () {
-				/* Website expanded state is frame zero; keep it static in the sidebar. */
-				window.__etSidebarLottieAnimation.goToAndStop(0, true);
-				container.classList.add('is-ready');
-			});
-		}
-		if (window.bodymovin || window.lottie) {
-			mount();
-			return;
-		}
-		if (window.__etSidebarLottieLoading) return;
-		window.__etSidebarLottieLoading = true;
-		var script = document.createElement('script');
-		script.src = '/__kreeper-brand/lottie.min.js';
-		script.async = true;
-		script.onload = function () {
-			window.__etSidebarLottieLoading = false;
-			mount();
-		};
-		script.onerror = function () { window.__etSidebarLottieLoading = false; };
-		document.head.appendChild(script);
-	}
-	initEtSidebarLottie();
 	syncBrandText(document.body);
 	function patchEtOnlineOptimizeLibrary() {
 		if ('${页面类型}' !== 'admin' || !document.body) return;
@@ -9554,22 +9414,6 @@ const 前端注入JS = `
 			syncEtRailCollapsedState();
 		});
 	}
-	function attachEtVersionBadge() {
-		var button = document.querySelector('[data-testid="common-version-badge-button-toggle-dropdown"]');
-		var dropdown = document.querySelector('[data-testid="common-version-badge-dropdown"]');
-		if (!button || !dropdown || button.dataset.etReady === 'true') return;
-		button.dataset.etReady = 'true';
-		button.addEventListener('click', function (event) {
-			event.stopPropagation();
-			var open = dropdown.hidden;
-			dropdown.hidden = !open;
-			button.setAttribute('aria-expanded', open ? 'true' : 'false');
-		});
-		document.addEventListener('click', function () {
-			dropdown.hidden = true;
-			button.setAttribute('aria-expanded', 'false');
-		});
-	}
 	function syncEtRailCollapsedState() {
 		var collapsed = document.body.classList.contains('et-zero-sidebar-collapsed');
 		var rail = document.querySelector('.sidebar.et-zero-rail');
@@ -9627,7 +9471,6 @@ const 前端注入JS = `
 		var mobileOverlay = document.querySelector('.et-zero-mobile-overlay');
 		if (!list) return;
 		attachEtRailToggle(toggle);
-		attachEtVersionBadge();
 		attachEtMobileToggle(mobileToggle, mobileOverlay);
 		syncEtRailCollapsedState();
 		var sections = collectEtSections();
@@ -9793,7 +9636,6 @@ const 前端注入JS = `
 		if (!document.body) return;
 		observeEtCurrentBody();
 		ensureEtShell();
-		initEtSidebarLottie();
 		syncBrandText(document.body);
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
@@ -9852,7 +9694,6 @@ const 前端注入JS = `
 			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
 			if (shouldRefreshRail) {
 				ensureEtShell();
-				initEtSidebarLottie();
 				ensureEtOciNodePanel();
 				stripEtHeaderButtonIcons();
 				expandEtNetworkModule();

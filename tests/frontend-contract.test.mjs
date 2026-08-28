@@ -82,12 +82,7 @@ assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be expo
 assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must be marked as brand logo links');
 assert.match(source, /Website品牌资源路径[\s\S]*__kreeper-brand\/lottie\.min\.js/, 'website Lottie runtime must be served through a fixed Worker asset route');
 assert.match(source, /Website品牌资源路径[\s\S]*kreeper-logo-lottie-black\.json/, 'website expanded brand animation JSON must be served through a fixed Worker asset route');
-assert.match(injection, /data-et-sidebar-lottie/, 'sidebar brand must expose a stable Lottie container');
-assert.match(injection, /path: '\/__kreeper-brand\/kreeper-logo-lottie-black\.json'/, 'sidebar must use the website brand Lottie JSON');
-assert.match(injection, /goToAndStop\(0, true\)/, 'sidebar brand must render the website expanded frame');
-assert.match(injection, /class="sidebar-brand-motion"/, 'sidebar brand must use the expanded motion wordmark structure');
-assert.match(injection, /\.sidebar-brand-motion:hover,[\s\S]*background: transparent !important;[\s\S]*text-decoration: none !important;/, 'expanded sidebar brand must not receive a hover highlight');
-assert.doesNotMatch(injection, /\.sidebar-brand-motion__lottie svg path \{/, 'sidebar Lottie must preserve the source accent color instead of recoloring every path');
+assert.doesNotMatch(injection, /data-et-sidebar-lottie|sidebar-brand-motion|kreeper-logo-lottie-black\.json/, 'sidebar brand must not mount the legacy Lottie wordmark');
 assert.match(injection, /link\.type = 'image\/png'/, 'favicon and touch icon links must declare the PNG MIME type');
 assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
 assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatable after remote page re-renders');
@@ -96,8 +91,10 @@ assert.match(injection, /<aside class="sidebar et-zero-rail(?: [^"]+)?" data-tes
 assert.match(injection, /<aside class="sidebar et-zero-rail w-\[220px\](?: [^"]+)?"/, 'desktop rail must expose the AppSidebar width utility state');
 assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'injected rail must use the AppSidebar header structure');
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
-assert.match(injection, /class="sidebar-brand-motion__label">Kreeproxy<\/span>/, 'sidebar header must show the website name directly');
-assert.match(injection, /\.sidebar-version-button\s*\{[\s\S]*min-height: 0;[\s\S]*padding: 0;[\s\S]*border-radius: 0 !important;[\s\S]*background: transparent !important;[\s\S]*font: 500 11px\/16px var\(--et-font-sans\) !important;/, 'version must be compact metadata without its own visual container');
+assert.match(injection, /class="sidebar-brand-title" data-testid="et-zero-brand-name"[^>]*>Kreeproxy<\/a>/, 'sidebar header must show the website name as a direct title link');
+assert.match(injection, /class="sidebar-version" data-testid="et-zero-version">v\$\{Version\.split\(' '\)\[0\]\}<\/span>/, 'version must be plain metadata text without a button or wrapper');
+assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
+assert.doesNotMatch(injection, /common-version-badge-button-toggle-dropdown|common-version-badge-dropdown|sidebar-version-badge|sidebar-version-button|sidebar-version-dropdown/, 'sidebar version must not render an independent container or dropdown');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
 assert.match(injection, /class="sidebar-footer(?: mt-auto p-3)?"/, 'injected rail must use the AppSidebar footer structure');
 assert.match(injection, /\.sidebar-link:hover,[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'sidebar hover and active colors must match Sub2API anthropic-section/fg tokens');
