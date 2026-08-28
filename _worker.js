@@ -7855,6 +7855,19 @@ button:active,
 	--button-border-hover: var(--et-fg);
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
+	min-height: 40px !important;
+}
+.btn-tertiary,
+.btn.btn-tertiary,
+.tertiary {
+	--button-bg: transparent;
+	--button-fg: var(--et-muted);
+	--button-border: var(--et-line);
+	--button-bg-hover: transparent;
+	--button-fg-hover: var(--et-fg);
+	--button-border-hover: var(--et-line-strong);
+	--button-spacer-hover: 0px;
+	--button-border-width-hover: 1px;
 }
 .btn-brand,
 .btn-online-optimize,
@@ -7923,6 +7936,13 @@ button:active,
 	--button-border-hover: var(--et-line-strong);
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
+}
+body[data-et-page="admin"] .header-buttons button.btn {
+	box-shadow: 0 0 0 var(--button-spacer) var(--button-bg), 0 0 0 var(--button-border-width) var(--button-border) !important;
+}
+body[data-et-page="admin"] .header-buttons button.btn:hover,
+body[data-et-page="admin"] .header-buttons button.btn:focus-visible {
+	box-shadow: 0 0 0 var(--button-spacer-hover) var(--button-bg), 0 0 0 var(--button-border-width-hover) var(--button-border-hover) !important;
 }
 .success,
 .status-success,

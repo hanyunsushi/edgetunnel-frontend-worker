@@ -167,6 +167,8 @@ assert.match(injection, /function expandEtNetworkModule\(\)/, 'network informati
 assert.match(injection, /document\.addEventListener\('click', function \(event\) \{[\s\S]*closest\('\.module-title'\)/, 'module title clicks must settle expanded content immediately');
 assert.match(injection, /--button-bg: var\(--et-fg\)/, 'buttons must use the design-system ink primary base');
 assert.match(injection, /\.btn-secondary,[\s\S]*--button-bg: transparent/, 'secondary buttons must use the design-system transparent base');
+assert.match(injection, /\.btn-tertiary,[\s\S]*--button-bg: transparent[\s\S]*--button-fg: var\(--et-muted\)/, 'tertiary buttons must use the design-system quiet treatment');
+assert.match(injection, /body\[data-et-page="admin"\] \.header-buttons button\.btn[\s\S]*box-shadow: 0 0 0 var\(--button-spacer\)/, 'header buttons must retain the visible design-system ring over upstream rules');
 assert.match(injection, /\.btn-brand,[\s\S]*--button-bg: var\(--et-accent-2\)/, 'Clay must be limited to explicit brand actions');
 assert.match(injection, /button::before,[\s\S]*button::after,[\s\S]*display: none !important;/, 'button pseudo-dot decorations must be removed');
 assert.match(injection, /\.header-buttons \.btn-mode-toggle[\s\S]*--button-bg: transparent/, 'mode toggle must use the secondary outlined button treatment');
