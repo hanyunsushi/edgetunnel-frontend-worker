@@ -6865,9 +6865,9 @@ ${注入标记}
 	--et-radius: 12px;
 	--et-radius-card: 18px;
 	--et-radius-panel: 24px;
-	--et-font-serif: "Anthropic Serif", "Source Han Serif SC", Georgia, "Times New Roman", serif;
-	--et-font-sans: "Anthropic Sans", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-	--et-font-mono: "Anthropic Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--et-font-serif: "Fraunces", "Source Han Serif SC", serif;
+	--et-font-sans: "Smiley Sans Body", "Resource Han Rounded CN", sans-serif;
+	--et-font-mono: "Smiley Sans Body", "Resource Han Rounded CN", sans-serif;
 	--et-reveal-distance: 8px;
 	--et-ease: cubic-bezier(.22, 1, .36, 1);
 }

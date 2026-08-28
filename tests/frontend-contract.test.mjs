@@ -50,9 +50,10 @@ assert.match(injection, /--et-surface:\s*#faf9f5/, 'Anthropic ivory surface toke
 assert.match(injection, /--et-accent:\s*#c96442/, 'Anthropic terracotta action token must be present');
 assert.match(injection, /--et-focus:\s*#c96442/, 'Anthropic focus token must be present');
 assert.match(injection, /font-synthesis-weight:\s*none/, 'font synthesis must be disabled for design-system typography');
-assert.match(injection, /--et-font-serif:\s*"Anthropic Serif", "Source Han Serif SC", Georgia, "Times New Roman", serif/, 'display font stack must follow the design system');
-assert.match(injection, /--et-font-sans:\s*"Anthropic Sans", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif/, 'body font stack must follow the design system');
-assert.match(injection, /--et-font-mono:\s*"Anthropic Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace/, 'numeric font stack must follow the design system');
+assert.match(injection, /--et-font-serif:\s*"Fraunces", "Source Han Serif SC", serif/, 'display font stack must match the website project');
+assert.match(injection, /--et-font-sans:\s*"Smiley Sans Body", "Resource Han Rounded CN", sans-serif/, 'body font stack must match the website project');
+assert.match(injection, /--et-font-mono:\s*"Smiley Sans Body", "Resource Han Rounded CN", sans-serif/, 'numeric font stack must match the website project');
+assert.doesNotMatch(injection, /Anthropic Sans|Anthropic Serif|Anthropic Mono/, 'obsolete Anthropic font stacks must not remain in the injected frontend');
 assert.match(injection, /\.et-oci-node-panel__fact dd \{[\s\S]*font-variant-numeric:\s*tabular-nums/, 'OCI facts must use tabular numeric figures');
 assert.match(injection, /\.et-usage-panel__value \{[\s\S]*font-variant-numeric:\s*tabular-nums/, 'usage values must use tabular numeric figures');
 assert.doesNotMatch(injection, /PingFang|Microsoft YaHei|Songti|SimSun|Noto Sans CJK|Noto Serif CJK/, 'platform and network CJK fallback fonts must not be in the final injected stacks');
