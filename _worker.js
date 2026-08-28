@@ -6975,7 +6975,7 @@ ${注入标记}
 	--et-accent: #c96442;
 	--et-accent-2: #d97757;
 	--et-accent-deep: #c6613f;
-	--et-focus: #c96442;
+	--et-focus: #2c84db;
 	--et-ring-color: #d1cfc5;
 	--et-paper: #f5f4ed;
 	--et-paper-2: #faf9f5;
@@ -7010,6 +7010,7 @@ ${注入标记}
 	--et-font-mono: "Smiley Sans Body", "Resource Han Rounded CN", sans-serif;
 	--et-reveal-distance: 8px;
 	--et-ease: cubic-bezier(.22, 1, .36, 1);
+	--et-control-ease: cubic-bezier(.215, .61, .355, 1);
 }
 @keyframes etZeroReveal {
 	from {
@@ -7120,10 +7121,11 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 }
 .sidebar-brand-motion {
 	position: relative;
-	display: block;
-	width: 151px;
-	height: 40px;
-	min-height: 40px;
+	display: inline-flex;
+	align-items: center;
+	width: auto;
+	height: 24px;
+	min-height: 24px;
 	overflow: visible;
 	color: var(--et-ink);
 	text-decoration: none;
@@ -7131,7 +7133,7 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 .sidebar-brand-motion__lottie {
 	position: absolute;
 	inset: 0;
-	display: block;
+	display: none;
 	width: 151px;
 	height: 40px;
 	pointer-events: none;
@@ -7160,13 +7162,15 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	display: none;
 }
 .sidebar-brand-motion__label {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip: rect(0 0 0 0);
-	clip-path: inset(50%);
+	position: static;
+	width: auto;
+	height: auto;
+	overflow: visible;
+	clip: auto;
+	clip-path: none;
 	white-space: nowrap;
+	color: var(--et-ink);
+	font: 500 16px/20px var(--et-font-serif);
 }
 .sidebar-brand-title:hover,
 .sidebar-brand-title:focus-visible {
@@ -7750,7 +7754,7 @@ textarea:focus,
 .form-group select:focus,
 .form-group textarea:focus {
 	border-color: var(--et-focus) !important;
-	box-shadow: 0 0 0 3px rgba(201, 100, 66, .18) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--et-focus) 22%, transparent) !important;
 	outline: none !important;
 }
 input:disabled,
@@ -7800,7 +7804,7 @@ button,
 	font-weight: 500 !important;
 	letter-spacing: 0 !important;
 	text-transform: none !important;
-	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out, opacity .2s ease-in-out !important;
+	transition: color .2s var(--et-control-ease), background-color .2s var(--et-control-ease), box-shadow .2s var(--et-control-ease), opacity .2s var(--et-control-ease) !important;
 }
 button::before,
 button::after,
@@ -8470,9 +8474,9 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	font-weight: 600;
 }
 .et-oci-node-panel[data-et-oci-state="enabled"] .et-oci-node-panel__status {
-	border-color: rgba(100, 115, 91, .28);
-	background: rgba(100, 115, 91, .13);
-	color: var(--et-green);
+	border-color: var(--et-green);
+	background: var(--et-green);
+	color: var(--et-surface);
 }
 .et-oci-node-panel[data-et-oci-state="error"] .et-oci-node-panel__status {
 	border-color: rgba(181, 51, 51, .28);
@@ -8556,9 +8560,9 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	font-weight: 600;
 }
 .et-usage-panel[data-et-usage-state="ready"] .et-usage-panel__status {
-	border-color: rgba(100, 115, 91, .28);
-	background: rgba(100, 115, 91, .13);
-	color: var(--et-green);
+	border-color: var(--et-green);
+	background: var(--et-green);
+	color: var(--et-surface);
 }
 .et-usage-panel[data-et-usage-state="error"] .et-usage-panel__status {
 	border-color: rgba(181, 51, 51, .28);
@@ -8602,11 +8606,15 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	background: var(--et-sand);
 }
 .et-usage-panel__progress-bar {
+	display: block;
 	width: 0;
 	height: 100%;
 	border-radius: inherit;
 	background: var(--et-accent) !important;
 	transition: width .28s var(--et-ease);
+}
+.et-usage-panel__progress-bar[data-et-usage-active="true"] {
+	min-width: 2px;
 }
 .et-usage-panel__progress-bar--cf {
 	background: var(--et-green) !important;
@@ -8679,7 +8687,9 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	font: 12px var(--et-font-mono);
 }
 .et-usage-panel__field input:focus {
-	outline: 2px solid color-mix(in srgb, var(--et-focus) 42%, transparent);
+	border-color: var(--et-focus) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--et-focus) 22%, transparent) !important;
+	outline: none;
 	outline-offset: 1px;
 }
 .et-usage-panel__button {
@@ -8772,6 +8782,25 @@ body[data-et-page="admin"] .sub-module * {
 	animation: none !important;
 	transition: none !important;
 	animation-delay: 0s !important;
+}
+body[data-et-page="admin"] button,
+body[data-et-page="admin"] .btn,
+body[data-et-page="admin"] [role="button"] {
+	transition: color .2s var(--et-control-ease), background-color .2s var(--et-control-ease), border-color .2s var(--et-control-ease), box-shadow .2s var(--et-control-ease), opacity .2s var(--et-control-ease) !important;
+}
+.network-cards-container .network-card {
+	border-color: var(--et-line) !important;
+	background: var(--et-surface) !important;
+	box-shadow: none !important;
+	transform: none !important;
+	transition: box-shadow .25s ease !important;
+}
+.network-cards-container .network-card:hover,
+.network-cards-container .network-card:focus-within {
+	border-color: var(--et-line) !important;
+	background: var(--et-surface) !important;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, .08) !important;
+	transform: none !important;
 }
 .sidebar.et-zero-rail {
 	position: fixed;
@@ -8877,26 +8906,26 @@ body[data-et-page="admin"] .sub-module * {
 	font: 500 11px/16px var(--et-font-sans);
 }
 .sidebar-version-badge {
-	display: block;
+	display: contents;
 }
 .sidebar-version-button {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	min-height: 24px;
-	padding: 4px 8px;
+	min-height: 0;
+	padding: 0;
 	border: 0 !important;
-	border-radius: 8px !important;
-	background: var(--et-line) !important;
-	color: var(--et-muted) !important;
-	font: 500 12px/16px var(--et-font-sans) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	color: var(--et-faint) !important;
+	font: 500 11px/16px var(--et-font-sans) !important;
 	cursor: pointer;
 	transition: background-color .2s ease, color .2s ease;
 }
 .sidebar-version-button:hover,
 .sidebar-version-button:focus-visible {
-	background: var(--et-line) !important;
-	color: var(--et-muted) !important;
+	background: transparent !important;
+	color: var(--et-faint) !important;
 	border-color: transparent !important;
 	box-shadow: none !important;
 	transform: none !important;
@@ -9269,9 +9298,10 @@ const 前端注入JS = `
 		var safeUsed = Number(used || 0);
 		var percentage = safeLimit > 0 && isFinite(safeUsed) ? Math.max(0, Math.min(100, (safeUsed / safeLimit) * 100)) : 0;
 		if (!bar) return;
-		bar.style.width = percentage.toFixed(2) + '%';
+		bar.style.width = percentage.toFixed(6).replace(/0+$/, '').replace(/\.$/, '') + '%';
+		bar.dataset.etUsageActive = safeUsed > 0 && percentage > 0 ? 'true' : 'false';
 		bar.parentElement.setAttribute('aria-valuenow', String(Math.round(percentage)));
-		bar.parentElement.setAttribute('aria-valuetext', Math.round(percentage) + '%');
+		bar.parentElement.setAttribute('aria-valuetext', (percentage > 0 && percentage < .01 ? '<0.01' : percentage.toFixed(2).replace(/\.00$/, '')) + '%');
 	}
 	function renderEtUsagePanel(panel, usage, failed) {
 		var oci = usage && usage.oci;

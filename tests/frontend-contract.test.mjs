@@ -48,7 +48,7 @@ for (const token of [
 assert.match(injection, /--et-bg:\s*#f5f4ed/, 'Anthropic parchment background token must be present');
 assert.match(injection, /--et-surface:\s*#faf9f5/, 'Anthropic ivory surface token must be present');
 assert.match(injection, /--et-accent:\s*#c96442/, 'Anthropic terracotta action token must be present');
-assert.match(injection, /--et-focus:\s*#c96442/, 'Anthropic focus token must be present');
+assert.match(injection, /--et-focus:\s*#2c84db/, 'design-system keyboard focus token must be present');
 assert.match(injection, /font-synthesis-weight:\s*none/, 'font synthesis must be disabled for design-system typography');
 assert.match(injection, /@font-face\s*\{[\s\S]*font-family:\s*"Smiley Sans Body"[\s\S]*url\("\/__kreeper-fonts\/smiley\.woff2"\)/, 'website Latin body font must be loaded through the Worker font endpoint');
 assert.match(injection, /font-family:\s*"Resource Han Rounded CN"[\s\S]*url\("\/__kreeper-fonts\/resource-(?:regular|medium|bold)\.woff2"\)/, 'website Chinese body font must be loaded through the Worker font endpoint');
@@ -96,9 +96,8 @@ assert.match(injection, /<aside class="sidebar et-zero-rail(?: [^"]+)?" data-tes
 assert.match(injection, /<aside class="sidebar et-zero-rail w-\[220px\](?: [^"]+)?"/, 'desktop rail must expose the AppSidebar width utility state');
 assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'injected rail must use the AppSidebar header structure');
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
-assert.match(injection, /class="relative sidebar-version-badge"[\s\S]*data-testid="common-version-badge-button-toggle-dropdown"/, 'version badge must retain the AppSidebar VersionBadge button structure');
-assert.match(injection, /\.sidebar-version-button\s*\{[\s\S]*border-radius: 8px(?: !important)?;[\s\S]*background: var\(--et-line\) !important;[\s\S]*color: var\(--et-muted\) !important;/, 'version badge must match Sub2API raised/muted styling');
-assert.match(injection, /\.sidebar-version-button:hover,[\s\S]*background: var\(--et-line\) !important;[\s\S]*outline: none !important;/, 'version badge hover must remain the same raised surface without a focus halo');
+assert.match(injection, /class="sidebar-brand-motion__label">Kreeproxy<\/span>/, 'sidebar header must show the website name directly');
+assert.match(injection, /\.sidebar-version-button\s*\{[\s\S]*min-height: 0;[\s\S]*padding: 0;[\s\S]*border-radius: 0 !important;[\s\S]*background: transparent !important;[\s\S]*font: 500 11px\/16px var\(--et-font-sans\) !important;/, 'version must be compact metadata without its own visual container');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
 assert.match(injection, /class="sidebar-footer(?: mt-auto p-3)?"/, 'injected rail must use the AppSidebar footer structure');
 assert.match(injection, /\.sidebar-link:hover,[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'sidebar hover and active colors must match Sub2API anthropic-section/fg tokens');
@@ -147,6 +146,9 @@ assert.match(injection, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-or
 assert.match(injection, /OCI 出站/, 'usage panel must distinguish OCI byte usage');
 assert.match(injection, /Cloudflare Worker/, 'usage panel must distinguish Cloudflare request usage');
 assert.match(injection, /function setEtUsageProgress\(panel, name, used, limit\)/, 'usage panel must render each metric through an independent progress update');
+assert.match(injection, /\.et-usage-panel__progress-bar \{[\s\S]*display: block;[\s\S]*transition: width \.28s var\(--et-ease\);/, 'usage progress fills must accept dynamic widths');
+assert.match(injection, /percentage\.toFixed\(6\)/, 'usage progress must preserve small non-zero percentages');
+assert.match(injection, /data-et-usage-active="true"/, 'small non-zero usage must retain a visible progress marker');
 assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must include a dedicated OCI progress bar');
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
 assert.match(injection, /pageHeader\.insertAdjacentElement\('afterend', panel\)/, 'usage panel must be placed below the KL settings page header');
@@ -170,6 +172,10 @@ assert.match(injection, /\.btn-secondary,[\s\S]*--button-bg: transparent/, 'seco
 assert.match(injection, /\.btn-tertiary,[\s\S]*--button-bg: transparent[\s\S]*--button-fg: var\(--et-muted\)/, 'tertiary buttons must use the design-system quiet treatment');
 assert.match(injection, /body\[data-et-page="admin"\] \.header-buttons button\.btn[\s\S]*box-shadow: 0 0 0 var\(--button-spacer\)/, 'header buttons must retain the visible design-system ring over upstream rules');
 assert.match(injection, /\.btn-brand,[\s\S]*--button-bg: var\(--et-accent-2\)/, 'Clay must be limited to explicit brand actions');
+assert.match(injection, /transition: color \.2s var\(--et-control-ease\), background-color \.2s var\(--et-control-ease\), box-shadow \.2s var\(--et-control-ease\), opacity \.2s var\(--et-control-ease\) !important;/, 'buttons must release through one consistent control easing');
+assert.match(injection, /\.network-cards-container \.network-card \{[\s\S]*transition: box-shadow \.25s ease !important;[\s\S]*\.network-cards-container \.network-card:hover,[\s\S]*box-shadow: 0 8px 28px rgba\(0, 0, 0, \.08\) !important;[\s\S]*transform: none !important;/, 'network cards must match the Sub2 channel-monitor hover treatment');
+assert.match(injection, /\.et-usage-panel\[data-et-usage-state="ready"\] \.et-usage-panel__status[\s\S]*background: var\(--et-green\);[\s\S]*color: var\(--et-surface\);/, 'updated usage status must use the reversed green treatment');
+assert.match(injection, /\.et-oci-node-panel\[data-et-oci-state="enabled"\] \.et-oci-node-panel__status[\s\S]*background: var\(--et-green\);[\s\S]*color: var\(--et-surface\);/, 'enabled OCI status must use the reversed green treatment');
 assert.match(injection, /button::before,[\s\S]*button::after,[\s\S]*display: none !important;/, 'button pseudo-dot decorations must be removed');
 assert.match(injection, /\.header-buttons \.btn-mode-toggle[\s\S]*--button-bg: transparent/, 'mode toggle must use the secondary outlined button treatment');
 assert.match(injection, /\.header-buttons \.btn-reset[\s\S]*--button-fg: var\(--et-accent-deep\)/, 'reset action must use the semantic danger outline treatment');
