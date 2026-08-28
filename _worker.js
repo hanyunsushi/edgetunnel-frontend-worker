@@ -7010,7 +7010,6 @@ ${注入标记}
 	--et-font-mono: "Smiley Sans Body", "Resource Han Rounded CN", sans-serif;
 	--et-reveal-distance: 8px;
 	--et-ease: cubic-bezier(.22, 1, .36, 1);
-	--et-control-ease: cubic-bezier(.215, .61, .355, 1);
 }
 @keyframes etZeroReveal {
 	from {
@@ -7804,7 +7803,7 @@ button,
 	font-weight: 500 !important;
 	letter-spacing: 0 !important;
 	text-transform: none !important;
-	transition: color .2s var(--et-control-ease), background-color .2s var(--et-control-ease), box-shadow .2s var(--et-control-ease), opacity .2s var(--et-control-ease) !important;
+	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out, opacity .2s ease-in-out !important;
 }
 button::before,
 button::after,
@@ -8786,21 +8785,36 @@ body[data-et-page="admin"] .sub-module * {
 body[data-et-page="admin"] button,
 body[data-et-page="admin"] .btn,
 body[data-et-page="admin"] [role="button"] {
-	transition: color .2s var(--et-control-ease), background-color .2s var(--et-control-ease), border-color .2s var(--et-control-ease), box-shadow .2s var(--et-control-ease), opacity .2s var(--et-control-ease) !important;
+	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out, opacity .2s ease-in-out !important;
 }
-.network-cards-container .network-card {
+.network-cards-container .network-card,
+.latency-cards .latency-card {
 	border-color: var(--et-line) !important;
 	background: var(--et-surface) !important;
 	box-shadow: none !important;
 	transform: none !important;
-	transition: box-shadow .25s ease !important;
+	transition: box-shadow 0.25s ease !important;
 }
 .network-cards-container .network-card:hover,
-.network-cards-container .network-card:focus-within {
+.network-cards-container .network-card:focus-visible,
+.network-cards-container .network-card:focus-within,
+.latency-cards .latency-card:hover,
+.latency-cards .latency-card:focus-visible,
+.latency-cards .latency-card:focus-within {
 	border-color: var(--et-line) !important;
 	background: var(--et-surface) !important;
 	box-shadow: 0 8px 28px rgba(0, 0, 0, .08) !important;
 	transform: none !important;
+	text-decoration: none !important;
+}
+.latency-cards .latency-card .latency-card-icon-wrapper,
+.latency-cards .latency-card:hover .latency-card-icon-wrapper,
+.latency-cards .latency-card:focus-visible .latency-card-icon-wrapper,
+.latency-cards .latency-card:focus-within .latency-card-icon-wrapper {
+	background: var(--et-surface) !important;
+	border-color: var(--et-line) !important;
+	transform: none !important;
+	transition: none !important;
 }
 .sidebar.et-zero-rail {
 	position: fixed;

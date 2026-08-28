@@ -42,6 +42,8 @@ The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero
 
 ## Interaction Notes
 
+- Button motion follows the exact design-system source timing: color 0.1s ease-in-out, background-color/box-shadow/opacity 0.2s ease-in-out, with no custom control easing.
+- The network information module covers four network-card and four latency-card elements with the Sub2API channel-monitor shadow transition, no translate, and no latency-icon rotation.
 - Sidebar branding is direct Kreeproxy text with a compact, container-free version label; Lottie routes remain compatibility assets.
 - Network information cards use the Sub2API channel-monitor hover treatment with no translate or layout change and a restrained 0 8px 28px shadow.
 - Buttons use a symmetric 200ms control easing, form focus uses #2c84db, and updated/enabled status badges reverse semantic colors to green background with ivory text.
