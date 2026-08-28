@@ -13,6 +13,7 @@ sources:
 - Inject `edgetunnel-kreeper-co-theme` CSS.
 - Apply `Kreeper & Ladders` branding and the embedded desktop `/Users/hinaw/Desktop/ko-logo-transparent.png` logo/favicon as PNG data URIs.
 - Use the website project typography contract: `Smiley Sans Body` + `Resource Han Rounded CN` for body/UI and numeric content, and `Fraunces` + `Source Han Serif SC` for display text.
+- Load those fonts through the fixed same-origin `/__kreeper-fonts/*.woff2` allowlist; the Worker proxies only the website project's known font files.
 - Build a Sub2API `AppSidebar.vue`-compatible navigation shell: `.sidebar`, `.sidebar-header`, `.sidebar-nav`, `.sidebar-section`, `.sidebar-link`, `.sidebar-footer`, desktop 220px/72px collapse states, and the injected desktop brand logo.
 - Group generated section links into Admin interface, Settings and Other; expanded links are text-only while collapsed links expose the `sidebar-initial` marker and hide `sidebar-label`.
 - The generated markup keeps all navigation links as direct children of the shared `.sidebar-section`, with Settings and Other represented only by the source subsection title nodes. The brand mark is the source logo container with a runtime data-URI image, and the version badge uses the source `relative` wrapper and expandable button contract.
