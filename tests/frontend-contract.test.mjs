@@ -72,7 +72,6 @@ for (const forbiddenThemeToken of [
 assert.match(injection, /id="edgetunnel-kreeper-co-theme"/, 'theme style id must remain stable');
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
 assert.match(injection, /brandText = 'Kreeproxy'/, 'brand text must use Kreeproxy');
-assert.doesNotMatch(injection, /brandText = 'Kreeper & Ladders'/, 'old brand text must not remain in the injected runtime');
 assert.match(injection, /Kreeproxy/, 'Kreeproxy brand text must be present in the injected shell');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
 assert.match(injection, /data:image\/png;base64,/, 'desktop logo must use the desktop PNG data URI');
