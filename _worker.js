@@ -2,6 +2,15 @@
 let config_JSON, 缓存SOCKS5白名单 = null, 调试日志打印 = false;
 let SOCKS5白名单 = ['*tapecontent.net', '*cloudatacdn.com', '*loadshare.org', '*cdn-centaurus.com', 'scholar.google.com'];
 const Pages静态页面 = 'https://edt-pages.github.io';
+const Website字体源 = 'https://www.kreeper.cc';
+const Website字体路径 = Object.freeze({
+	'/__kreeper-fonts/smiley.woff2': '/fonts/brand/SmileySans-Oblique.woff2',
+	'/__kreeper-fonts/resource-regular.woff2': '/fonts/brand/ResourceHanRoundedCN-Regular.woff2',
+	'/__kreeper-fonts/resource-medium.woff2': '/fonts/brand/ResourceHanRoundedCN-Medium.woff2',
+	'/__kreeper-fonts/resource-bold.woff2': '/fonts/brand/ResourceHanRoundedCN-Bold.woff2',
+	'/__kreeper-fonts/source-han-serif.woff2': '/fonts/source-han/SourceHanSerifCN-VF.woff2',
+	'/__kreeper-fonts/fraunces.woff2': '/_next/static/media/cb9f64d62d112b41-s.p.woff2'
+});
 ///////////////////////////////////////////////////////全局常量和工具函数///////////////////////////////////////////////
 const WS早期数据最大字节 = 8 * 1024, WS早期数据最大头长度 = Math.ceil(WS早期数据最大字节 * 4 / 3) + 4;
 const 上行合包目标字节 = 20 * 1024, 上行队列最大字节 = 16 * 1024 * 1024, 上行队列最大条目 = 4096;
@@ -265,6 +274,15 @@ export default {
 			请求URL文本 = 请求URL主体部分.replace(/%3f/i, '?') + 请求URL锚点部分;
 		}
 		const url = new URL(请求URL文本);
+		if (request.method === 'GET' && Website字体路径[url.pathname]) {
+			const 字体响应 = await fetch(Website字体源 + Website字体路径[url.pathname], { cf: { cacheEverything: true, cacheTtl: 31536000 } });
+			if (!字体响应.ok) return new Response('Font unavailable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+			const 字体头 = new Headers(字体响应.headers);
+			字体头.set('Content-Type', 'font/woff2');
+			字体头.set('Cache-Control', 'public, max-age=31536000, immutable');
+			字体头.delete('Set-Cookie');
+			return new Response(字体响应.body, { status: 200, headers: 字体头 });
+		}
 		const UA = request.headers.get('User-Agent') || 'null';
 		const upgradeHeader = (request.headers.get('Upgrade') || '').toLowerCase(), contentType = (request.headers.get('content-type') || '').toLowerCase();
 		const 管理员密码 = 读取管理员密码(env);
@@ -6826,6 +6844,54 @@ async function 注入前端页面(response, 页面类型 = 'admin') {
 	const 前端注入CSS = `
 ${注入标记}
 <style id="edgetunnel-kreeper-co-theme">
+@font-face {
+	font-family: "Smiley Sans Body";
+	src: url("/__kreeper-fonts/smiley.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F;
+}
+@font-face {
+	font-family: "Resource Han Rounded CN";
+	src: url("/__kreeper-fonts/resource-regular.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 200 449;
+	font-display: swap;
+	unicode-range: U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+20000-2EBEF;
+}
+@font-face {
+	font-family: "Resource Han Rounded CN";
+	src: url("/__kreeper-fonts/resource-medium.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 450 649;
+	font-display: swap;
+	unicode-range: U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+20000-2EBEF;
+}
+@font-face {
+	font-family: "Resource Han Rounded CN";
+	src: url("/__kreeper-fonts/resource-bold.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 650 900;
+	font-display: swap;
+	unicode-range: U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+20000-2EBEF;
+}
+@font-face {
+	font-family: "Source Han Serif SC";
+	src: url("/__kreeper-fonts/source-han-serif.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 200 900;
+	font-display: block;
+	unicode-range: U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF, U+20000-2EBEF;
+}
+@font-face {
+	font-family: "Fraunces";
+	src: url("/__kreeper-fonts/fraunces.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF, U+2100-214F;
+}
 :root {
 	font-synthesis-weight: none;
 	--et-bg: #f5f4ed;

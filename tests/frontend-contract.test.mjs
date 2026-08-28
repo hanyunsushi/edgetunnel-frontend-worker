@@ -50,6 +50,9 @@ assert.match(injection, /--et-surface:\s*#faf9f5/, 'Anthropic ivory surface toke
 assert.match(injection, /--et-accent:\s*#c96442/, 'Anthropic terracotta action token must be present');
 assert.match(injection, /--et-focus:\s*#c96442/, 'Anthropic focus token must be present');
 assert.match(injection, /font-synthesis-weight:\s*none/, 'font synthesis must be disabled for design-system typography');
+assert.match(injection, /@font-face\s*\{[\s\S]*font-family:\s*"Smiley Sans Body"[\s\S]*url\("\/__kreeper-fonts\/smiley\.woff2"\)/, 'website Latin body font must be loaded through the Worker font endpoint');
+assert.match(injection, /font-family:\s*"Resource Han Rounded CN"[\s\S]*url\("\/__kreeper-fonts\/resource-(?:regular|medium|bold)\.woff2"\)/, 'website Chinese body font must be loaded through the Worker font endpoint');
+assert.match(injection, /font-family:\s*"Fraunces"[\s\S]*url\("\/__kreeper-fonts\/fraunces\.woff2"\)/, 'website display font must be loaded through the Worker font endpoint');
 assert.match(injection, /--et-font-serif:\s*"Fraunces", "Source Han Serif SC", serif/, 'display font stack must match the website project');
 assert.match(injection, /--et-font-sans:\s*"Smiley Sans Body", "Resource Han Rounded CN", sans-serif/, 'body font stack must match the website project');
 assert.match(injection, /--et-font-mono:\s*"Smiley Sans Body", "Resource Han Rounded CN", sans-serif/, 'numeric font stack must match the website project');
