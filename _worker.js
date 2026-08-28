@@ -7584,7 +7584,8 @@ body[data-et-page="admin"] .card-container .module-title svg,
 body[data-et-page="admin"] .card-container .header svg,
 body[data-et-page="admin"] .card-container .brand-icon svg,
 body[data-et-page="admin"] .card-container .feature-icon svg,
-body[data-et-page="admin"] .card-container .icon-circle svg {
+body[data-et-page="admin"] .card-container .icon-circle svg,
+body[data-et-page="admin"] .card-container > svg {
 	display: none !important;
 }
 .page-title {
