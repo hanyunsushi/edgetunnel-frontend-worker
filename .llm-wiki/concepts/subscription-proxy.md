@@ -14,7 +14,7 @@ sources:
 
 ## Subscription Paths
 
-- `b64` returns the Worker's direct mixed/base64 subscription.
+- `b64` returns the Worker's direct mixed/base64 subscription. Shadowrocket user agents receive the same mixed VLESS nodes without the non-standard `ech=` URI hint; Clash and Sing-box retain their native ECH configuration patches.
 - Clash/Mihomo/Sing-box requests may delegate to `SUBAPI` and then call back to the direct subscription.
 - `edgetunnelConfigVersion` changes when relevant config, proxy paths, HOSTS or local `ADD.txt` changes.
 - `edgetunnelConfigVersion` also changes when the independent OCI-node record changes, preventing the converter from reusing old Clash/Mihomo output.
