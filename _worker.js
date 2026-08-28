@@ -9106,9 +9106,9 @@ const 前端注入JS = `
 	var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	function normalizeBrandNode(node) {
 		var text = node.nodeValue || '';
-		if (!/edgetunnel|Edge Tunnel|Kreeper\s*&\s*Ladders|加载中/i.test(text)) return;
+		if (!/edgetunnel|Edge Tunnel|Kreeper\\s*&\\s*Ladders|加载中/i.test(text)) return;
 		if (/加载中/.test(text)) node.nodeValue = brandText;
-		else node.nodeValue = text.replace(/edgetunnel|Edge Tunnel|Kreeper\s*&\s*Ladders/gi, brandText);
+		else node.nodeValue = text.replace(/edgetunnel|Edge Tunnel|Kreeper\\s*&\\s*Ladders/gi, brandText);
 	}
 	function syncBrandText(root) {
 		document.title = brandText;
@@ -9116,7 +9116,7 @@ const 前端注入JS = `
 			acceptNode: function (node) {
 				var parent = node.parentElement;
 				if (!parent || /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE)$/i.test(parent.tagName)) return NodeFilter.FILTER_REJECT;
-				return /edgetunnel|Edge Tunnel|Kreeper\s*&\s*Ladders|加载中/i.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+				return /edgetunnel|Edge Tunnel|Kreeper\\s*&\\s*Ladders|加载中/i.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
 			}
 		});
 		var node;
@@ -9124,8 +9124,8 @@ const 前端注入JS = `
 		Array.prototype.slice.call((root || document.body).querySelectorAll ? (root || document.body).querySelectorAll('input, textarea, [title], [aria-label], [placeholder]') : []).forEach(function (element) {
 			['value', 'title', 'aria-label', 'placeholder'].forEach(function (attribute) {
 				var value = attribute === 'value' ? element.value : element.getAttribute(attribute);
-				if (!value || !/Kreeper\s*&\s*Ladders/i.test(value)) return;
-				var next = value.replace(/Kreeper\s*&\s*Ladders/gi, brandText);
+				if (!value || !/Kreeper\\s*&\\s*Ladders/i.test(value)) return;
+				var next = value.replace(/Kreeper\\s*&\\s*Ladders/gi, brandText);
 				if (attribute === 'value') element.value = next;
 				else element.setAttribute(attribute, next);
 			});
