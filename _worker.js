@@ -186,9 +186,10 @@ function YAML字符串(值) {
 function 构造OCIAnyTLS链接(OCI节点) {
 	if (!OCI节点?.enabled || !OCI节点.server || !OCI节点.password || !OCI节点.sni) return '';
 	const 参数 = new URLSearchParams({
-		sni: OCI节点.sni,
-		insecure: OCI节点.skipCertVerify ? '1' : '0',
-		fp: OCI节点.clientFingerprint || 'chrome'
+		peer: OCI节点.sni,
+		...(OCI节点.skipCertVerify ? { insecure: '1' } : {}),
+		...(OCI节点.udp ? { udp: '1' } : {}),
+		...(OCI节点.fingerprint ? { hpkp: OCI节点.fingerprint } : {})
 	});
 	return `anytls://${encodeURIComponent(OCI节点.password)}@${OCI节点.server}:${OCI节点.port}?${参数.toString()}#${encodeURIComponent(OCI节点名称)}`;
 }
