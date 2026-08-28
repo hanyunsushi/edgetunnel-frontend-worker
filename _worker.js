@@ -8639,6 +8639,9 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 .sidebar .et-zero-rail-toggle:focus-visible {
 	background: #f0eee6 !important;
 	color: #141413 !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	transform: none !important;
 }
 .sidebar-version {
 	color: var(--et-faint);
@@ -8653,8 +8656,8 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 	gap: 6px;
 	min-height: 24px;
 	padding: 4px 8px;
-	border: 0;
-	border-radius: 8px;
+	border: 0 !important;
+	border-radius: 8px !important;
 	background: var(--et-line) !important;
 	color: var(--et-muted) !important;
 	font: 500 12px/16px var(--et-font-sans) !important;
@@ -8665,6 +8668,9 @@ body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
 .sidebar-version-button:focus-visible {
 	background: var(--et-line) !important;
 	color: var(--et-muted) !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	transform: none !important;
 	outline: 2px solid color-mix(in srgb, var(--et-focus) 42%, transparent);
 	outline-offset: 1px;
 }
