@@ -9298,10 +9298,10 @@ const 前端注入JS = `
 		var safeUsed = Number(used || 0);
 		var percentage = safeLimit > 0 && isFinite(safeUsed) ? Math.max(0, Math.min(100, (safeUsed / safeLimit) * 100)) : 0;
 		if (!bar) return;
-		bar.style.width = percentage.toFixed(6).replace(/0+$/, '').replace(/\.$/, '') + '%';
+		bar.style.width = percentage.toFixed(6).replace(/0+$/, '').replace(/\\.$/, '') + '%';
 		bar.dataset.etUsageActive = safeUsed > 0 && percentage > 0 ? 'true' : 'false';
 		bar.parentElement.setAttribute('aria-valuenow', String(Math.round(percentage)));
-		bar.parentElement.setAttribute('aria-valuetext', (percentage > 0 && percentage < .01 ? '<0.01' : percentage.toFixed(2).replace(/\.00$/, '')) + '%');
+		bar.parentElement.setAttribute('aria-valuetext', (percentage > 0 && percentage < .01 ? '<0.01' : percentage.toFixed(2).replace(/\\.00$/, '')) + '%');
 	}
 	function renderEtUsagePanel(panel, usage, failed) {
 		var oci = usage && usage.oci;
