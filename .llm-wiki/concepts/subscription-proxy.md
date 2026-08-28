@@ -42,6 +42,8 @@ sources:
 
 Online optimization writes candidate values into the custom-address field and marks the subscription section modified. The user must still invoke the subscription save action to persist `/admin/ADD.txt`.
 
+The injected admin page restores the `反代优选列表 v4` online-optimization library from `https://raw.githubusercontent.com/cmliu/ACL4SSR/main/baipiao.txt`; it is added to the upstream iframe template before initialization and uses the existing import, latency, speed, selection, and save flow.
+
 ## See Also
 
 - [Request and Injection Flow](../architecture/data-flow.md)

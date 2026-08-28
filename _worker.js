@@ -9003,6 +9003,20 @@ const 前端注入JS = `
 	}
 	initEtSidebarLottie();
 	syncBrandText(document.body);
+	function patchEtOnlineOptimizeLibrary() {
+		if ('${页面类型}' !== 'admin' || !document.body) return;
+		var template = document.getElementById('onlineOptimizeTemplate');
+		if (!template || template.dataset.etProxyLibraryPatched === 'true') return;
+		var marker = 'const IP_LIBRARIES = [';
+		if (template.innerHTML.indexOf(marker) === -1) return;
+		template.innerHTML = template.innerHTML.replace(marker, marker + '\\n\t\t\t\t\t{ label: "反代优选列表 v4", family: "ipv4", url: "https://raw.githubusercontent.com/cmliu/ACL4SSR/main/baipiao.txt" },');
+		template.dataset.etProxyLibraryPatched = 'true';
+	}
+	patchEtOnlineOptimizeLibrary();
+	document.addEventListener('click', function (event) {
+		var target = event.target && event.target.closest ? event.target.closest('#onlineOptimizeBtn, .optimize-card-online') : null;
+		if (target) patchEtOnlineOptimizeLibrary();
+	}, true);
 	function setEtOciPanelText(panel, name, value) {
 		var target = panel.querySelector('[data-et-oci-value="' + name + '"]');
 		if (target) target.textContent = value;

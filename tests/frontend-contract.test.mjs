@@ -162,3 +162,6 @@ assert.doesNotMatch(injection, /et-zero-rail-index' \+ String\(index \+ 1\)/, 's
 assert.match(injection, /fetch\('\/admin\/cf-usage-config\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must read only the masked Cloudflare usage configuration');
 assert.match(injection, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'usage panel must save Cloudflare usage credentials through the authenticated endpoint');
 assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must be cleared from the form after saving');
+assert.match(injection, /function patchEtOnlineOptimizeLibrary\(\)/, 'online optimizer must patch the upstream IP library list');
+assert.match(injection, /反代优选列表 v4/, 'online optimizer must expose the restored reverse-proxy IP library');
+assert.match(injection, /https:\/\/raw\.githubusercontent\.com\/cmliu\/ACL4SSR\/main\/baipiao\.txt/, 'reverse-proxy IP library must use the baipiao source');
