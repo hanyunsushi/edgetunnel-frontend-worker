@@ -26,7 +26,7 @@ sources:
 - Restore the shell after upstream DOM replacement.
 - Expose runtime health markers on `html` for browser verification.
 - On `/admin`, insert a self-healing balance card after the KL settings page header and before the module list, backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests show remaining balance values and percentages on one shared green-to-red gradient, the read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
-- The custom optimized-node editor is enhanced with a responsive Clash-style card grid (`et-node-card-view`) while retaining the original textarea inside a disclosure. Each card exposes latency and speed probe buttons; probes are no-store, no-credential favicon requests and report elapsed time or timeout without taking ownership of upstream save actions.
+- The custom optimized-node editor remains the upstream line editor and test surface; the injection layer does not replace or wrap its node display, latency testing, or save controls.
 
 ## Ownership Boundary
 

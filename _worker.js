@@ -7901,6 +7901,21 @@ button:active,
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
 }
+.header-buttons button.btn,
+.btn-online-optimize,
+.btn-api-optimize,
+.btn-chain-proxy {
+	min-height: 38px !important;
+	box-sizing: border-box !important;
+	padding: 8px 16px !important;
+	border: 0 !important;
+	border-radius: 8px !important;
+	font: 500 14px/20px var(--et-font-sans) !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+	cursor: pointer !important;
+	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out, opacity .2s ease-in-out !important;
+}
 body[data-et-page="admin"] .header-buttons button.btn {
 	box-shadow: 0 0 0 var(--button-spacer) var(--button-bg), 0 0 0 var(--button-border-width) var(--button-border) !important;
 }
@@ -8585,82 +8600,6 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	font: 600 11px/1 var(--et-font-mono);
 	font-variant-numeric: tabular-nums;
 }
-.et-node-card-view {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-	gap: 10px;
-	margin-top: 12px;
-}
-.et-node-card {
-	min-width: 0;
-	padding: 14px;
-	border: 1px solid var(--et-line-strong);
-	border-radius: var(--et-radius);
-	background: var(--et-surface);
-	box-shadow: none;
-	transition: box-shadow .25s ease, border-color .2s ease;
-}
-.et-node-card:hover,
-.et-node-card:focus-within {
-	border-color: var(--et-ink);
-	box-shadow: 0 8px 28px rgba(0, 0, 0, .08);
-}
-.et-node-card__head {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 8px;
-}
-.et-node-card__name {
-	margin: 0;
-	color: var(--et-ink);
-	font-size: 14px;
-	font-weight: 600;
-	line-height: 1.35;
-	word-break: break-word;
-}
-.et-node-card__endpoint,
-.et-node-card__result {
-	margin: 8px 0 0;
-	color: var(--et-muted);
-	font: 11px/1.4 var(--et-font-mono);
-	font-variant-numeric: tabular-nums;
-	word-break: break-all;
-}
-.et-node-card__actions {
-	display: flex;
-	gap: 6px;
-	margin-top: 12px;
-}
-.et-node-card__button {
-	min-height: 30px;
-	padding: 6px 9px;
-	border: 1px solid var(--et-line-strong);
-	border-radius: 7px;
-	background: transparent;
-	color: var(--et-ink);
-	font: 500 11px/1 var(--et-font-sans);
-	cursor: pointer;
-}
-.et-node-card__button:hover,
-.et-node-card__button:focus-visible {
-	background: var(--et-ink);
-	color: var(--et-surface);
-}
-.et-node-card__button:disabled {
-	opacity: .55;
-	cursor: wait;
-}
-.et-node-editor-details {
-	margin-top: 12px;
-	border-top: 1px solid var(--et-line);
-}
-.et-node-editor-details > summary {
-	padding: 10px 0 0;
-	color: var(--et-muted);
-	font-size: 12px;
-	cursor: pointer;
-}
 .social-links {
 	display: flex !important;
 	align-items: center !important;
@@ -8720,9 +8659,6 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	background: var(--et-ink) !important;
 	border-color: var(--et-ink) !important;
 	color: var(--et-surface) !important;
-}
-@media (max-width: 720px) {
-	.et-node-card-view { grid-template-columns: 1fr; }
 }
 .et-usage-panel__oci-node {
 	margin-top: 16px;
@@ -9074,6 +9010,9 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 	.et-zero-mobile-overlay {
 		display: none !important;
 	}
+	.sidebar.et-zero-rail .sidebar-footer {
+		display: none !important;
+	}
 }
 @media (max-width: 720px) {
 	.et-zero-topbar {
@@ -9107,17 +9046,23 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		left: 16px;
 		top: 16px;
 		z-index: 47;
-		width: 44px;
-		height: 44px;
+		width: 40px;
+		height: 40px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid var(--et-line-strong);
+		border: 1px solid var(--et-ink);
 		border-radius: 8px;
-		background: var(--et-surface);
-		color: var(--et-ink);
+		background: var(--et-ink);
+		color: var(--et-surface);
 		font: 500 18px/1 var(--et-font-sans);
 		pointer-events: auto;
+	}
+	.et-zero-mobile-toggle:hover,
+	.et-zero-mobile-toggle:focus-visible {
+		background: var(--et-accent-2);
+		border-color: var(--et-accent-2);
+		color: var(--et-surface);
 	}
 	body.et-zero-mobile-open { overflow: hidden !important; }
 	.sidebar .et-zero-rail-list {
@@ -9282,83 +9227,6 @@ const 前端注入JS = `
 	}
 	ensureEtShell();
 	syncBrandText(document.body);
-	function ensureEtNodeCards() {
-		if ('${页面类型}' !== 'admin' || !document.body) return;
-		var editor = document.getElementById('subCustomEditor');
-		if (!editor || editor.dataset.etNodeCardsReady === 'true') return;
-		editor.dataset.etNodeCardsReady = 'true';
-		var parent = editor.parentElement;
-		if (!parent) return;
-		var readLines = function () {
-			var input = /^(TEXTAREA|INPUT)$/.test(editor.tagName || '') ? editor : editor.querySelector('textarea, input');
-			var raw = input ? input.value : (editor.innerText || editor.textContent);
-			var lines = String(raw || '').split(/\\r?\\n/).map(function (line) { return line.trim(); }).filter(Boolean);
-			if (lines.length <= 1 && editor.children && editor.children.length > 1) lines = Array.prototype.slice.call(editor.children).map(function (child) { return (child.innerText || child.textContent || '').trim(); }).filter(Boolean);
-			return lines.slice(0, 300);
-		};
-		var view = document.createElement('div');
-		view.className = 'et-node-card-view';
-		view.setAttribute('data-testid', 'et-node-card-view');
-		var details = document.createElement('details');
-		details.className = 'et-node-editor-details';
-		var summary = document.createElement('summary');
-		summary.textContent = '查看原始节点列表';
-		details.appendChild(summary);
-		parent.insertBefore(view, editor);
-		parent.insertBefore(details, editor);
-		details.appendChild(editor);
-		editor.style.display = '';
-		var testNode = function (card, line, mode) {
-			var result = card.querySelector('[data-et-node-result]');
-			var button = card.querySelector('[data-et-node-action="' + mode + '"]');
-			if (button) button.disabled = true;
-			if (result) result.textContent = mode === 'speed' ? '测速中…' : '测试中…';
-			if (mode === 'latency' && typeof window.startLatencyTest === 'function') {
-				try { window.startLatencyTest(); } catch (error) {}
-			}
-			var match = line.match(/(?:@|\\/\\/)([^/:?#]+)(?::(\\d+))?/);
-			var host = match ? match[1] : '';
-			var port = match && match[2] ? match[2] : '443';
-			if (!host) {
-				if (result) result.textContent = '未识别地址';
-				if (button) button.disabled = false;
-				return;
-			}
-			var started = performance.now();
-			var controller = typeof AbortController === 'function' ? new AbortController() : null;
-			var timeout = setTimeout(function () { if (controller) controller.abort(); }, mode === 'speed' ? 7000 : 4500);
-			fetch('https://' + host + ':' + port + '/favicon.ico?et_probe=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: controller ? controller.signal : undefined }).then(function () {
-				var elapsed = Math.max(1, Math.round(performance.now() - started));
-				if (result) result.textContent = mode === 'speed' ? '连接可用 · ' + elapsed + 'ms' : elapsed + 'ms';
-			}).catch(function () {
-				if (result) result.textContent = '超时或不可达';
-			}).finally(function () { clearTimeout(timeout); if (button) button.disabled = false; });
-		};
-		var render = function () {
-			view.innerHTML = '';
-			readLines().forEach(function (line, index) {
-				var card = document.createElement('article');
-				card.className = 'et-node-card';
-				card.innerHTML = '<div class="et-node-card__head"><p class="et-node-card__name"></p><span class="et-node-card__index"></span></div><p class="et-node-card__endpoint"></p><p class="et-node-card__result" data-et-node-result>未测试</p><div class="et-node-card__actions"><button type="button" class="et-node-card__button" data-et-node-action="latency" data-testid="et-node-latency-' + (index + 1) + '">测延迟</button><button type="button" class="et-node-card__button" data-et-node-action="speed" data-testid="et-node-speed-' + (index + 1) + '">测速度</button></div>';
-				var name = line.split(/[\\s#]/)[0] || '节点 ' + (index + 1);
-				card.querySelector('.et-node-card__name').textContent = name;
-				card.querySelector('.et-node-card__endpoint').textContent = line;
-				card.querySelector('.et-node-card__index').textContent = String(index + 1).padStart(2, '0');
-				card.querySelectorAll('[data-et-node-action]').forEach(function (button) { button.addEventListener('click', function () { testNode(card, line, button.dataset.etNodeAction); }); });
-				view.appendChild(card);
-			});
-		};
-		render();
-		if (editor.addEventListener) editor.addEventListener('input', render);
-		[120, 600, 1400, 2800].forEach(function (delay) { setTimeout(render, delay); });
-		var syncTicks = 0;
-		var syncTimer = setInterval(function () {
-			render();
-			syncTicks += 1;
-			if (syncTicks >= 20) clearInterval(syncTimer);
-		}, 500);
-	}
-	ensureEtNodeCards();
 	function patchEtOnlineOptimizeLibrary() {
 		if ('${页面类型}' !== 'admin' || !document.body) return;
 		var template = document.getElementById('onlineOptimizeTemplate');
@@ -9898,7 +9766,6 @@ const 前端注入JS = `
 		syncBrandText(document.body);
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
-		ensureEtNodeCards();
 		stripEtHeaderButtonIcons();
 		expandEtNetworkModule();
 		decorateEtElements();
@@ -9955,7 +9822,6 @@ const 前端注入JS = `
 			if (shouldRefreshRail) {
 					ensureEtShell();
 					ensureEtOciNodePanel();
-					ensureEtNodeCards();
 				stripEtHeaderButtonIcons();
 				expandEtNetworkModule();
 				decorateEtElements();

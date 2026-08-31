@@ -194,10 +194,9 @@ assert.match(injection, /fetch\('\/admin\/cf-usage-config\.json', \{ credentials
 assert.match(injection, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'usage panel must save Cloudflare usage credentials through the authenticated endpoint');
 assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must be cleared from the form after saving');
 assert.match(injection, /function patchEtOnlineOptimizeLibrary\(\)/, 'online optimizer must patch the upstream IP library list');
-assert.match(injection, /function ensureEtNodeCards\(\)/, 'admin injection must provide a card view for custom nodes');
-assert.match(injection, /data-testid', 'et-node-card-view'/, 'node card view must expose a stable locator');
-assert.match(injection, /data-et-node-action/, 'node cards must expose latency and speed test actions');
-assert.match(injection, /favicon\.ico\?et_probe=/, 'node tests must use an explicit no-store probe request');
+assert.doesNotMatch(injection, /ensureEtNodeCards|et-node-card-view|data-et-node-action/, 'custom node editor must remain the upstream display and test surface');
+assert.match(injection, /\.sidebar\.et-zero-rail \.sidebar-footer\s*\{\s*display: none !important;/, 'desktop rail footer collapse control must be hidden');
+assert.match(injection, /\.et-zero-mobile-toggle\s*\{[\s\S]*background: var\(--et-ink\);[\s\S]*color: var\(--et-surface\);/, 'mobile rail toggle must use the dark Sub2API control treatment');
 assert.match(injection, /反代优选列表 v4/, 'online optimizer must expose the restored reverse-proxy IP library');
 assert.match(injection, /https:\/\/raw\.githubusercontent\.com\/cmliu\/ACL4SSR\/main\/baipiao\.txt/, 'reverse-proxy IP library must use the baipiao source');
 assert.match(source, /const ECHLINK参数 = '';/, 'direct mixed links must omit the incompatible ECH URI hint for optimized IPs');
