@@ -9232,7 +9232,8 @@ const 前端注入JS = `
 		var parent = editor.parentElement;
 		if (!parent) return;
 		var readLines = function () {
-			var raw = 'value' in editor ? editor.value : (editor.innerText || editor.textContent);
+			var input = 'value' in editor ? editor : editor.querySelector('textarea, input');
+			var raw = input && 'value' in input ? input.value : (editor.innerText || editor.textContent);
 			var lines = String(raw || '').split(/\\r?\\n/).map(function (line) { return line.trim(); }).filter(Boolean);
 			if (lines.length <= 1 && editor.children && editor.children.length > 1) lines = Array.prototype.slice.call(editor.children).map(function (child) { return (child.innerText || child.textContent || '').trim(); }).filter(Boolean);
 			return lines.slice(0, 300);
