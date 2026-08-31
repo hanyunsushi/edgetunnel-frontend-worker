@@ -148,6 +148,10 @@ assert.match(injection, /percentage\.toFixed\(6\)/, 'usage progress must preserv
 assert.match(injection, /data-et-usage-active="true"/, 'small non-zero usage must retain a visible progress marker');
 assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must include a dedicated OCI progress bar');
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
+assert.match(injection, /data-et-usage-percent/, 'usage panel must expose a visible percentage label for each metric');
+assert.match(injection, /background: var\(--et-accent\) !important;/, 'OCI usage progress must use the AWS orange metric color token');
+assert.match(injection, /--et-accent: #ff9900/, 'OCI usage progress must map to AWS orange');
+assert.match(injection, /--et-green: #1f77b4/, 'Cloudflare usage progress must map to AWS blue');
 assert.match(injection, /pageHeader\.insertAdjacentElement\('afterend', panel\)/, 'usage panel must be placed below the KL settings page header');
 assert.match(injection, /host\.querySelector\('\.page-header, \.header'\)/, 'usage panel must recognize the upstream KL settings header');
 assert.match(injection, /var klHeader = document\.querySelector\('\.card-container > \.header, \.card-container > \.page-header/, 'KL settings header must be identified as the first sidebar section');
@@ -176,8 +180,8 @@ assert.match(injection, /\.latency-cards \.latency-card \.latency-card-icon-wrap
 assert.match(injection, /\.et-usage-panel\[data-et-usage-state="ready"\] \.et-usage-panel__status[\s\S]*background: var\(--et-green\);[\s\S]*color: var\(--et-surface\);/, 'updated usage status must use the reversed green treatment');
 assert.match(injection, /\.et-oci-node-panel\[data-et-oci-state="enabled"\] \.et-oci-node-panel__status[\s\S]*background: var\(--et-green\);[\s\S]*color: var\(--et-surface\);/, 'enabled OCI status must use the reversed green treatment');
 assert.match(injection, /button::before,[\s\S]*button::after,[\s\S]*display: none !important;/, 'button pseudo-dot decorations must be removed');
-assert.match(injection, /\.header-buttons \.btn-mode-toggle[\s\S]*--button-bg: transparent/, 'mode toggle must use the secondary outlined button treatment');
-assert.match(injection, /\.header-buttons \.btn-reset[\s\S]*--button-fg: var\(--et-accent-deep\)/, 'reset action must use the semantic danger outline treatment');
+assert.match(injection, /\.header-buttons \.btn-mode-toggle[\s\S]*--button-bg: var\(--et-accent-2\)/, 'mode toggle must use the Clay filled treatment');
+assert.match(injection, /\.header-buttons \.btn-reset[\s\S]*--button-bg: transparent[\s\S]*--button-fg: var\(--et-muted\)/, 'reset action must use the quiet outlined treatment');
 assert.match(injection, /\.header-buttons \.btn-primary:not\(\.btn-reset\)[\s\S]*--button-bg: transparent/, 'logout must use the quiet tertiary treatment');
 assert.match(injection, /\.et-usage-panel__progress-bar \{[\s\S]*background: var\(--et-accent\) !important;/, 'OCI usage progress must use the terracotta metric color');
 assert.match(injection, /\.et-usage-panel__progress-bar--cf \{[\s\S]*background: var\(--et-green\) !important;/, 'Cloudflare usage progress must use a distinct green metric color');
@@ -193,6 +197,10 @@ assert.match(injection, /fetch\('\/admin\/cf-usage-config\.json', \{ credentials
 assert.match(injection, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'usage panel must save Cloudflare usage credentials through the authenticated endpoint');
 assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must be cleared from the form after saving');
 assert.match(injection, /function patchEtOnlineOptimizeLibrary\(\)/, 'online optimizer must patch the upstream IP library list');
+assert.match(injection, /function ensureEtNodeCards\(\)/, 'admin injection must provide a card view for custom nodes');
+assert.match(injection, /data-testid', 'et-node-card-view'/, 'node card view must expose a stable locator');
+assert.match(injection, /data-et-node-action/, 'node cards must expose latency and speed test actions');
+assert.match(injection, /favicon\.ico\?et_probe=/, 'node tests must use an explicit no-store probe request');
 assert.match(injection, /反代优选列表 v4/, 'online optimizer must expose the restored reverse-proxy IP library');
 assert.match(injection, /https:\/\/raw\.githubusercontent\.com\/cmliu\/ACL4SSR\/main\/baipiao\.txt/, 'reverse-proxy IP library must use the baipiao source');
 assert.match(source, /const ECHLINK参数 = '';/, 'direct mixed links must omit the incompatible ECH URI hint for optimized IPs');

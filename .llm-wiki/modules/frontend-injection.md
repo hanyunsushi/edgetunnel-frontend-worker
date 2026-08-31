@@ -25,7 +25,8 @@ sources:
 - Load Lenis ESM and provide a native fallback adapter.
 - Restore the shell after upstream DOM replacement.
 - Expose runtime health markers on `html` for browser verification.
-- On `/admin`, insert a self-healing usage card after the KL settings page header and before the module list, backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests each have distinct terracotta/green progress bars, the read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
+- On `/admin`, insert a self-healing usage card after the KL settings page header and before the module list, backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests each have distinct AWS chart colors (orange `#ff9900` and blue `#1f77b4`) plus visible percentage labels, the read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
+- The custom optimized-node editor is enhanced with a responsive Clash-style card grid (`et-node-card-view`) while retaining the original textarea inside a disclosure. Each card exposes latency and speed probe buttons; probes are no-store, no-credential favicon requests and report elapsed time or timeout without taking ownership of upstream save actions.
 
 ## Ownership Boundary
 
@@ -48,3 +49,4 @@ The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero
 - Network information cards use the Sub2API channel-monitor hover treatment with no translate or layout change and a restrained 0 8px 28px shadow.
 - Buttons use a symmetric 200ms control easing, form focus uses #2c84db, and updated/enabled status badges reverse semantic colors to green background with ivory text.
 - Usage bars preserve precise non-zero percentages and render a 2px minimum marker for tiny values.
+- Header mode toggle uses a Clay filled action, reset matches the quiet outlined logout treatment, and the three optimization actions use ink-black primary buttons. Decorative QR-code emoji are stripped from QR controls.

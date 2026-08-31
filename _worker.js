@@ -7826,9 +7826,6 @@ button:active,
 	--button-border-width-hover: 1px;
 }
 .btn-brand,
-.btn-online-optimize,
-.btn-api-optimize,
-.btn-chain-proxy,
 .btn-ech-help,
 .btn-proxyip-help,
 .btn-search-proxy,
@@ -7839,6 +7836,17 @@ button:active,
 	--button-bg-hover: var(--et-accent-2);
 	--button-fg-hover: var(--et-surface);
 	--button-border-hover: var(--et-accent-2);
+	font-weight: 600 !important;
+}
+.btn-online-optimize,
+.btn-api-optimize,
+.btn-chain-proxy {
+	--button-bg: var(--et-fg);
+	--button-fg: var(--et-surface);
+	--button-border: var(--et-fg);
+	--button-bg-hover: #3d3d3a;
+	--button-fg-hover: var(--et-surface);
+	--button-border-hover: #3d3d3a;
 	font-weight: 600 !important;
 }
 .btn-tiny,
@@ -7864,22 +7872,22 @@ button:active,
 	--button-border-hover: var(--et-accent-deep);
 }
 .header-buttons .btn-mode-toggle {
-	--button-bg: transparent;
-	--button-fg: var(--et-fg);
-	--button-border: var(--et-fg);
-	--button-bg-hover: var(--et-fg);
+	--button-bg: var(--et-accent-2);
+	--button-fg: var(--et-surface);
+	--button-border: var(--et-accent-2);
+	--button-bg-hover: var(--et-accent);
 	--button-fg-hover: var(--et-surface);
-	--button-border-hover: var(--et-fg);
+	--button-border-hover: var(--et-accent);
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
 }
 .header-buttons .btn-reset {
 	--button-bg: transparent;
-	--button-fg: var(--et-accent-deep);
-	--button-border: var(--et-accent-deep);
-	--button-bg-hover: var(--et-accent-deep);
-	--button-fg-hover: var(--et-surface);
-	--button-border-hover: var(--et-accent-deep);
+	--button-fg: var(--et-muted);
+	--button-border: var(--et-line-strong);
+	--button-bg-hover: var(--et-line);
+	--button-fg-hover: var(--et-fg);
+	--button-border-hover: var(--et-line-strong);
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
 }
@@ -8523,6 +8531,7 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	gap: 14px;
 }
 .et-usage-panel__item {
+	position: relative;
 	min-width: 0;
 	padding: 14px;
 	border: 1px solid var(--et-line);
@@ -8547,6 +8556,7 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	overflow-wrap: anywhere;
 }
 .et-usage-panel__progress {
+	position: relative;
 	height: 6px;
 	margin: 12px 0 9px;
 	overflow: hidden;
@@ -8554,6 +8564,7 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	background: var(--et-sand);
 }
 .et-usage-panel__progress-bar {
+	--et-accent: #ff9900;
 	display: block;
 	width: 0;
 	height: 100%;
@@ -8565,7 +8576,95 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	min-width: 2px;
 }
 .et-usage-panel__progress-bar--cf {
+	--et-green: #1f77b4;
 	background: var(--et-green) !important;
+}
+.et-usage-panel__percent {
+	display: block;
+	margin: 8px 0 0;
+	text-align: right;
+	color: var(--et-muted);
+	font: 600 11px/1 var(--et-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+.et-node-card-view {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 10px;
+	margin-top: 12px;
+}
+.et-node-card {
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid var(--et-line-strong);
+	border-radius: var(--et-radius);
+	background: var(--et-surface);
+	box-shadow: none;
+	transition: box-shadow .25s ease, border-color .2s ease;
+}
+.et-node-card:hover,
+.et-node-card:focus-within {
+	border-color: var(--et-ink);
+	box-shadow: 0 8px 28px rgba(0, 0, 0, .08);
+}
+.et-node-card__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+}
+.et-node-card__name {
+	margin: 0;
+	color: var(--et-ink);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	word-break: break-word;
+}
+.et-node-card__endpoint,
+.et-node-card__result {
+	margin: 8px 0 0;
+	color: var(--et-muted);
+	font: 11px/1.4 var(--et-font-mono);
+	font-variant-numeric: tabular-nums;
+	word-break: break-all;
+}
+.et-node-card__actions {
+	display: flex;
+	gap: 6px;
+	margin-top: 12px;
+}
+.et-node-card__button {
+	min-height: 30px;
+	padding: 6px 9px;
+	border: 1px solid var(--et-line-strong);
+	border-radius: 7px;
+	background: transparent;
+	color: var(--et-ink);
+	font: 500 11px/1 var(--et-font-sans);
+	cursor: pointer;
+}
+.et-node-card__button:hover,
+.et-node-card__button:focus-visible {
+	background: var(--et-ink);
+	color: var(--et-surface);
+}
+.et-node-card__button:disabled {
+	opacity: .55;
+	cursor: wait;
+}
+.et-node-editor-details {
+	margin-top: 12px;
+	border-top: 1px solid var(--et-line);
+}
+.et-node-editor-details > summary {
+	padding: 10px 0 0;
+	color: var(--et-muted);
+	font-size: 12px;
+	cursor: pointer;
+}
+@media (max-width: 720px) {
+	.et-node-card-view { grid-template-columns: 1fr; }
 }
 .et-usage-panel__oci-node {
 	margin-top: 16px;
@@ -8950,8 +9049,8 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		left: 16px;
 		top: 16px;
 		z-index: 47;
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -8962,6 +9061,7 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		font: 500 18px/1 var(--et-font-sans);
 		pointer-events: auto;
 	}
+	body.et-zero-mobile-open { overflow: hidden !important; }
 	.sidebar .et-zero-rail-list {
 		display: grid;
 		gap: 4px;
@@ -9124,6 +9224,70 @@ const 前端注入JS = `
 	}
 	ensureEtShell();
 	syncBrandText(document.body);
+	function ensureEtNodeCards() {
+		if ('${页面类型}' !== 'admin' || !document.body) return;
+		var editor = document.getElementById('subCustomEditor');
+		if (!editor || editor.dataset.etNodeCardsReady === 'true') return;
+		editor.dataset.etNodeCardsReady = 'true';
+		var parent = editor.parentElement;
+		if (!parent) return;
+		var readLines = function () {
+			var raw = 'value' in editor ? editor.value : editor.textContent;
+			return String(raw || '').split(/\\r?\\n/).map(function (line) { return line.trim(); }).filter(Boolean).slice(0, 300);
+		};
+		var view = document.createElement('div');
+		view.className = 'et-node-card-view';
+		view.setAttribute('data-testid', 'et-node-card-view');
+		var details = document.createElement('details');
+		details.className = 'et-node-editor-details';
+		var summary = document.createElement('summary');
+		summary.textContent = '查看原始节点列表';
+		details.appendChild(summary);
+		parent.insertBefore(view, editor);
+		parent.insertBefore(details, editor);
+		details.appendChild(editor);
+		editor.style.display = '';
+		var testNode = function (card, line, mode) {
+			var result = card.querySelector('[data-et-node-result]');
+			var button = card.querySelector('[data-et-node-action="' + mode + '"]');
+			if (button) button.disabled = true;
+			if (result) result.textContent = mode === 'speed' ? '测速中…' : '测试中…';
+			var match = line.match(/(?:@|\\/\\/)([^/:?#]+)(?::(\\d+))?/);
+			var host = match ? match[1] : '';
+			var port = match && match[2] ? match[2] : '443';
+			if (!host) {
+				if (result) result.textContent = '未识别地址';
+				if (button) button.disabled = false;
+				return;
+			}
+			var started = performance.now();
+			var controller = typeof AbortController === 'function' ? new AbortController() : null;
+			var timeout = setTimeout(function () { if (controller) controller.abort(); }, mode === 'speed' ? 7000 : 4500);
+			fetch('https://' + host + ':' + port + '/favicon.ico?et_probe=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: controller ? controller.signal : undefined }).then(function () {
+				var elapsed = Math.max(1, Math.round(performance.now() - started));
+				if (result) result.textContent = mode === 'speed' ? '连接可用 · ' + elapsed + 'ms' : elapsed + 'ms';
+			}).catch(function () {
+				if (result) result.textContent = '超时或不可达';
+			}).finally(function () { clearTimeout(timeout); if (button) button.disabled = false; });
+		};
+		var render = function () {
+			view.innerHTML = '';
+			readLines().forEach(function (line, index) {
+				var card = document.createElement('article');
+				card.className = 'et-node-card';
+				card.innerHTML = '<div class="et-node-card__head"><p class="et-node-card__name"></p><span class="et-node-card__index"></span></div><p class="et-node-card__endpoint"></p><p class="et-node-card__result" data-et-node-result>未测试</p><div class="et-node-card__actions"><button type="button" class="et-node-card__button" data-et-node-action="latency" data-testid="et-node-latency-' + (index + 1) + '">测延迟</button><button type="button" class="et-node-card__button" data-et-node-action="speed" data-testid="et-node-speed-' + (index + 1) + '">测速度</button></div>';
+				var name = line.split(/[\\s#]/)[0] || '节点 ' + (index + 1);
+				card.querySelector('.et-node-card__name').textContent = name;
+				card.querySelector('.et-node-card__endpoint').textContent = line;
+				card.querySelector('.et-node-card__index').textContent = String(index + 1).padStart(2, '0');
+				card.querySelectorAll('[data-et-node-action]').forEach(function (button) { button.addEventListener('click', function () { testNode(card, line, button.dataset.etNodeAction); }); });
+				view.appendChild(card);
+			});
+		};
+		render();
+		if (editor.addEventListener) editor.addEventListener('input', render);
+	}
+	ensureEtNodeCards();
 	function patchEtOnlineOptimizeLibrary() {
 		if ('${页面类型}' !== 'admin' || !document.body) return;
 		var template = document.getElementById('onlineOptimizeTemplate');
@@ -9175,7 +9339,16 @@ const 前端注入JS = `
 		bar.style.width = percentage.toFixed(6).replace(/0+$/, '').replace(/\\.$/, '') + '%';
 		bar.dataset.etUsageActive = safeUsed > 0 && percentage > 0 ? 'true' : 'false';
 		bar.parentElement.setAttribute('aria-valuenow', String(Math.round(percentage)));
-		bar.parentElement.setAttribute('aria-valuetext', (percentage > 0 && percentage < .01 ? '<0.01' : percentage.toFixed(2).replace(/\\.00$/, '')) + '%');
+		var displayPercentage = percentage > 0 && percentage < .01 ? '<0.01' : percentage.toFixed(2).replace(/\\.00$/, '');
+		bar.parentElement.setAttribute('aria-valuetext', displayPercentage + '%');
+		var percent = panel.querySelector('[data-et-usage-percent="' + name + '"]');
+		if (!percent && bar.parentElement) {
+			percent = document.createElement('span');
+			percent.className = 'et-usage-panel__percent';
+			percent.dataset.etUsagePercent = name;
+			bar.parentElement.insertAdjacentElement('afterend', percent);
+		}
+		if (percent) percent.textContent = displayPercentage + '%';
 	}
 	function renderEtUsagePanel(panel, usage, failed) {
 		var oci = usage && usage.oci;
@@ -9269,6 +9442,7 @@ const 前端注入JS = `
 		panel.className = 'et-usage-panel';
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
+		panel.dataset.etUsagePercentReady = 'false';
 		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
 		var pageHeader = host.querySelector('.page-header, .header');
 		if (pageHeader && pageHeader.parentElement === host) pageHeader.insertAdjacentElement('afterend', panel);
@@ -9567,7 +9741,7 @@ const 前端注入JS = `
 		});
 	}
 	function stripEtHeaderButtonIcons() {
-		document.querySelectorAll('.header-buttons button, #modeToggleBtn, .btn-reset').forEach(function (button) {
+		document.querySelectorAll('.header-buttons button, #modeToggleBtn, .btn-reset, .btn-qrcode').forEach(function (button) {
 			var stripped = false;
 			Array.prototype.slice.call(button.childNodes).forEach(function (node) {
 				if (stripped || node.nodeType !== Node.TEXT_NODE) return;
@@ -9639,6 +9813,7 @@ const 前端注入JS = `
 		syncBrandText(document.body);
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
+		ensureEtNodeCards();
 		stripEtHeaderButtonIcons();
 		expandEtNetworkModule();
 		decorateEtElements();
@@ -9693,8 +9868,9 @@ const 前端注入JS = `
 			document.title = brandText;
 			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
 			if (shouldRefreshRail) {
-				ensureEtShell();
-				ensureEtOciNodePanel();
+					ensureEtShell();
+					ensureEtOciNodePanel();
+					ensureEtNodeCards();
 				stripEtHeaderButtonIcons();
 				expandEtNetworkModule();
 				decorateEtElements();
