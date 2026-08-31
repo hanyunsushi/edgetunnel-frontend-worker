@@ -162,6 +162,7 @@ assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*display: inline
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*fill: currentColor !important;/, 'module collapse controls must retain a visible fill after decorative SVG removal');
 assert.match(injection, /body\[data-et-page="admin"\] \.module,\nbody\[data-et-page="admin"\] \.module \*[,\s\S]*animation: none !important;/, 'admin modules must not animate on expand or reveal content with a delay');
 assert.match(injection, /body\[data-et-page="admin"\] \.card-container\.simple-mode \.advanced-module\s*\{[\s\S]*max-height: none !important;[\s\S]*padding-top: 16px !important;[\s\S]*padding-bottom: 16px !important;/, 'advanced admin modules must remain reachable in simple mode instead of collapsing to zero height');
+assert.match(injection, /body\[data-et-page="admin"\] #echModule\s*\{\s*display: block !important;/, 'ECH module must remain visible when upstream markup supplies an inline display:none');
 assert.match(injection, /return ordered;\s*\}/, 'sidebar section collection must retain all downstream admin modules');
 assert.match(injection, /function stripEtModuleTitleIcons\(\)/, 'module title icon cleanup must be applied to every upstream module');
 assert.match(injection, /value\.replace\(\/\^\\\\s\*\[\^\\\\p\{L\}\\\\p\{N\}\]\*\/u, ''\)/, 'module title icon cleanup must preserve Unicode title text after template escaping');
