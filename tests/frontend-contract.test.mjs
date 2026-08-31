@@ -149,9 +149,8 @@ assert.match(injection, /data-et-usage-active="true"/, 'small non-zero usage mus
 assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must include a dedicated OCI progress bar');
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
 assert.match(injection, /data-et-usage-percent/, 'usage panel must expose a visible percentage label for each metric');
-assert.match(injection, /background: var\(--et-accent\) !important;/, 'OCI usage progress must use the AWS orange metric color token');
-assert.match(injection, /--et-accent: #ff9900/, 'OCI usage progress must map to AWS orange');
-assert.match(injection, /--et-green: #1f77b4/, 'Cloudflare usage progress must map to AWS blue');
+assert.match(injection, /linear-gradient\(90deg, #2e7d32 0%, #9e9d24 52%, #d97724 76%, #c62828 100%\)/, 'usage progress bars must share a green-to-red balance gradient');
+assert.match(injection, /SUBSCRIPTION BALANCE/, 'usage panel must use balance wording');
 assert.match(injection, /pageHeader\.insertAdjacentElement\('afterend', panel\)/, 'usage panel must be placed below the KL settings page header');
 assert.match(injection, /host\.querySelector\('\.page-header, \.header'\)/, 'usage panel must recognize the upstream KL settings header');
 assert.match(injection, /var klHeader = document\.querySelector\('\.card-container > \.header, \.card-container > \.page-header/, 'KL settings header must be identified as the first sidebar section');
@@ -183,8 +182,6 @@ assert.match(injection, /button::before,[\s\S]*button::after,[\s\S]*display: non
 assert.match(injection, /\.header-buttons \.btn-mode-toggle[\s\S]*--button-bg: var\(--et-accent-2\)/, 'mode toggle must use the Clay filled treatment');
 assert.match(injection, /\.header-buttons \.btn-reset[\s\S]*--button-bg: transparent[\s\S]*--button-fg: var\(--et-muted\)/, 'reset action must use the quiet outlined treatment');
 assert.match(injection, /\.header-buttons \.btn-primary:not\(\.btn-reset\)[\s\S]*--button-bg: transparent/, 'logout must use the quiet tertiary treatment');
-assert.match(injection, /\.et-usage-panel__progress-bar \{[\s\S]*background: var\(--et-accent\) !important;/, 'OCI usage progress must use the terracotta metric color');
-assert.match(injection, /\.et-usage-panel__progress-bar--cf \{[\s\S]*background: var\(--et-green\) !important;/, 'Cloudflare usage progress must use a distinct green metric color');
 assert.match(injection, /body\[data-et-page="admin"\] \.card-container,[\s\S]*border-radius: var\(--et-radius-card\) !important;/, 'KL settings page modules must retain rounded corners');
 assert.match(injection, /\.card-container \.module-title > svg,[\s\S]*display: none !important;/, 'decorative colored module SVG icons must be removed from the main page');
 assert.match(injection, /data-et-usage-oci-node/, 'OCI node facts must be contained within the usage panel');

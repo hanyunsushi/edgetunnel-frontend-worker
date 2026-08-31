@@ -8564,20 +8564,18 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	background: var(--et-sand);
 }
 .et-usage-panel__progress-bar {
-	--et-accent: #ff9900;
 	display: block;
 	width: 0;
 	height: 100%;
 	border-radius: inherit;
-	background: var(--et-accent) !important;
+	background: linear-gradient(90deg, #2e7d32 0%, #9e9d24 52%, #d97724 76%, #c62828 100%) !important;
 	transition: width .28s var(--et-ease);
 }
 .et-usage-panel__progress-bar[data-et-usage-active="true"] {
 	min-width: 2px;
 }
 .et-usage-panel__progress-bar--cf {
-	--et-green: #1f77b4;
-	background: var(--et-green) !important;
+	background: linear-gradient(90deg, #2e7d32 0%, #9e9d24 52%, #d97724 76%, #c62828 100%) !important;
 }
 .et-usage-panel__percent {
 	display: block;
@@ -8662,6 +8660,63 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	color: var(--et-muted);
 	font-size: 12px;
 	cursor: pointer;
+}
+.social-links {
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 10px !important;
+	padding: 18px 0 4px !important;
+	border-top: 1px solid var(--et-line) !important;
+}
+.social-links .social-link {
+	width: 40px !important;
+	height: 40px !important;
+	min-height: 40px !important;
+	box-sizing: border-box !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	padding: 8px !important;
+	border: 1px solid var(--et-line-strong) !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	color: var(--et-ink) !important;
+	box-shadow: none !important;
+	text-decoration: none !important;
+	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out, opacity .2s ease-in-out !important;
+}
+.social-links .social-link:hover,
+.social-links .social-link:focus-visible {
+	background: var(--et-ink) !important;
+	border-color: var(--et-ink) !important;
+	color: var(--et-surface) !important;
+	transform: none !important;
+}
+.social-links .social-link svg {
+	width: 18px !important;
+	height: 18px !important;
+}
+.social-links .social-version {
+	width: auto !important;
+	min-width: 0 !important;
+	padding: 0 4px !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--et-muted) !important;
+	font: 500 11px/16px var(--et-font-sans) !important;
+	white-space: nowrap !important;
+}
+.social-links .social-version:hover,
+.social-links .social-version:focus-visible {
+	background: transparent !important;
+	border-color: transparent !important;
+	color: var(--et-ink) !important;
+}
+.social-links .theme-toggle {
+	background: var(--et-ink) !important;
+	border-color: var(--et-ink) !important;
+	color: var(--et-surface) !important;
 }
 @media (max-width: 720px) {
 	.et-node-card-view { grid-template-columns: 1fr; }
@@ -9255,6 +9310,9 @@ const 前端注入JS = `
 			var button = card.querySelector('[data-et-node-action="' + mode + '"]');
 			if (button) button.disabled = true;
 			if (result) result.textContent = mode === 'speed' ? '测速中…' : '测试中…';
+			if (mode === 'latency' && typeof window.startLatencyTest === 'function') {
+				try { window.startLatencyTest(); } catch (error) {}
+			}
 			var match = line.match(/(?:@|\\/\\/)([^/:?#]+)(?::(\\d+))?/);
 			var host = match ? match[1] : '';
 			var port = match && match[2] ? match[2] : '443';
@@ -9367,12 +9425,16 @@ const 前端注入JS = `
 		var cfAvailable = !!(cf && cf.success);
 		panel.dataset.etUsageState = failed ? 'error' : (ociAvailable || cfAvailable ? 'ready' : 'empty');
 		setEtUsageText(panel, 'status', failed ? '无法读取' : (ociAvailable || cfAvailable ? '已更新' : '等待数据'));
-		setEtUsageText(panel, 'oci-main', ociAvailable ? formatEtUsageBytes(oci.usedBytes) + ' / ' + formatEtUsageBytes(oci.limitBytes) : '尚未收到 OCI 上报');
-		setEtUsageText(panel, 'oci-meta', ociAvailable ? '本月 · ' + formatEtUsageTime(oci.updatedAt) + (oci.interface ? ' · ' + oci.interface : '') : '网卡出站估算，不等同于账单精确值');
-		setEtUsageProgress(panel, 'oci', ociAvailable ? oci.usedBytes : 0, ociAvailable ? oci.limitBytes : 0);
-		setEtUsageText(panel, 'cf-main', cfAvailable ? Number(cf.total || 0).toLocaleString('en-US') + ' / ' + Number(cf.limit || 100000).toLocaleString('en-US') : 'Cloudflare 用量未配置');
-		setEtUsageText(panel, 'cf-meta', cfAvailable ? '今日 · Pages Functions + Workers 请求' : 'Workers Free 账户共享每日请求数');
-		setEtUsageProgress(panel, 'cf', cfAvailable ? cf.total : 0, cfAvailable ? cf.limit : 0);
+		var ociLimit = ociAvailable ? Number(oci.limitBytes || 0) : 0;
+		var ociUsed = ociAvailable ? Number(oci.usedBytes || 0) : 0;
+		var cfLimit = cfAvailable ? Number(cf.limit || 100000) : 0;
+		var cfUsed = cfAvailable ? Number(cf.total || 0) : 0;
+		setEtUsageText(panel, 'oci-main', ociAvailable ? formatEtUsageBytes(Math.max(0, ociLimit - ociUsed)) + ' / ' + formatEtUsageBytes(ociLimit) : '尚未收到 OCI 上报');
+		setEtUsageText(panel, 'oci-meta', ociAvailable ? '本月余额 · ' + formatEtUsageTime(oci.updatedAt) + (oci.interface ? ' · ' + oci.interface : '') : '网卡出站估算，不等同于账单精确值');
+		setEtUsageProgress(panel, 'oci', Math.max(0, ociLimit - ociUsed), ociLimit);
+		setEtUsageText(panel, 'cf-main', cfAvailable ? Math.max(0, cfLimit - cfUsed).toLocaleString('en-US') + ' / ' + cfLimit.toLocaleString('en-US') : 'Cloudflare 余额未配置');
+		setEtUsageText(panel, 'cf-meta', cfAvailable ? '今日余额 · Pages Functions + Workers 请求' : 'Workers Free 账户共享每日请求数');
+		setEtUsageProgress(panel, 'cf', Math.max(0, cfLimit - cfUsed), cfLimit);
 	}
 	function loadEtUsagePanel(panel) {
 		fetch('/admin/usage.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
@@ -9454,6 +9516,16 @@ const 前端注入JS = `
 		panel.dataset.etUsageState = 'loading';
 		panel.dataset.etUsagePercentReady = 'false';
 		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
+		var balanceTitle = panel.querySelector('.et-usage-panel__kicker');
+		var balanceHeading = panel.querySelector('.et-usage-panel__head h2');
+		if (balanceTitle) balanceTitle.textContent = 'SUBSCRIPTION BALANCE';
+		if (balanceHeading) balanceHeading.textContent = '余额';
+		var labels = panel.querySelectorAll('.et-usage-panel__label');
+		if (labels[0]) labels[0].textContent = 'OCI 出站余额';
+		if (labels[1]) labels[1].textContent = 'Cloudflare Worker 余额';
+		var progressLabels = panel.querySelectorAll('.et-usage-panel__progress');
+		if (progressLabels[0]) progressLabels[0].setAttribute('aria-label', 'OCI 月度余额');
+		if (progressLabels[1]) progressLabels[1].setAttribute('aria-label', 'Cloudflare 每日余额');
 		var pageHeader = host.querySelector('.page-header, .header');
 		if (pageHeader && pageHeader.parentElement === host) pageHeader.insertAdjacentElement('afterend', panel);
 		else host.prepend(panel);
