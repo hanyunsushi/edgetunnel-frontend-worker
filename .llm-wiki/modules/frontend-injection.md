@@ -27,7 +27,6 @@ sources:
 - Expose runtime health markers on `html` for browser verification.
 - On `/admin`, insert a self-healing balance card after the KL settings page header and before the module list, backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests show remaining balance values and percentages; each bar is a single solid color selected from green to red by its balance percentage, with no internal gradient. The read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
 - The custom optimized-node editor remains the upstream line editor and test surface; the injection layer does not replace or wrap its node display, latency testing, or save controls.
-- In admin simple mode, advanced module shells remain visible and keep their normal spacing so the post-optimization sections (detailed configuration, ECH, Cloudflare CDN, subscription conversion and notifications) stay reachable; their contents still follow the upstream collapsed/expand interaction.
 
 ## Ownership Boundary
 

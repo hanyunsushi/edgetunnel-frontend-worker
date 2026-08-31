@@ -8826,19 +8826,6 @@ body[data-et-page="admin"] .sub-module * {
 	transition: none !important;
 	animation-delay: 0s !important;
 }
-/* Keep advanced module headers reachable in the upstream simple-mode shell.
- * Their contents remain collapsed until the user opens the module title. */
-body[data-et-page="admin"] .card-container.simple-mode .advanced-module {
-	overflow: visible !important;
-	opacity: 1 !important;
-	max-height: none !important;
-	transform: none !important;
-	margin-top: 0 !important;
-	margin-bottom: 14px !important;
-	padding-top: 16px !important;
-	padding-bottom: 16px !important;
-	border-width: 0 0 1px !important;
-}
 body[data-et-page="admin"] button,
 body[data-et-page="admin"] .btn,
 body[data-et-page="admin"] [role="button"] {
@@ -9473,7 +9460,7 @@ const 前端注入JS = `
 		sections.forEach(function (section) {
 			if (ordered.indexOf(section) === -1) ordered.push(section);
 		});
-		return ordered;
+		return ordered.slice(0, 9);
 	}
 	function etSectionSignature(sections) {
 		return sections.map(function (section, index) {
