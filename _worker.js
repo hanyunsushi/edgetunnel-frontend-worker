@@ -8839,9 +8839,6 @@ body[data-et-page="admin"] .card-container.simple-mode .advanced-module {
 	padding-bottom: 16px !important;
 	border-width: 0 0 1px !important;
 }
-body[data-et-page="admin"] #echModule {
-	display: block !important;
-}
 body[data-et-page="admin"] button,
 body[data-et-page="admin"] .btn,
 body[data-et-page="admin"] [role="button"] {
