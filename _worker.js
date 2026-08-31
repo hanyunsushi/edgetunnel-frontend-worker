@@ -9290,6 +9290,12 @@ const 前端注入JS = `
 		render();
 		if (editor.addEventListener) editor.addEventListener('input', render);
 		[120, 600, 1400, 2800].forEach(function (delay) { setTimeout(render, delay); });
+		var syncTicks = 0;
+		var syncTimer = setInterval(function () {
+			render();
+			syncTicks += 1;
+			if (syncTicks >= 20) clearInterval(syncTimer);
+		}, 500);
 	}
 	ensureEtNodeCards();
 	function patchEtOnlineOptimizeLibrary() {
