@@ -9289,6 +9289,7 @@ const 前端注入JS = `
 		};
 		render();
 		if (editor.addEventListener) editor.addEventListener('input', render);
+		[120, 600, 1400, 2800].forEach(function (delay) { setTimeout(render, delay); });
 	}
 	ensureEtNodeCards();
 	function patchEtOnlineOptimizeLibrary() {
