@@ -8700,8 +8700,11 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 .social-links .social-version {
 	width: auto !important;
 	min-width: 0 !important;
+	height: auto !important;
+	min-height: 0 !important;
 	padding: 0 4px !important;
 	border: 0 !important;
+	border-radius: 0 !important;
 	background: transparent !important;
 	color: var(--et-muted) !important;
 	font: 500 11px/16px var(--et-font-sans) !important;
