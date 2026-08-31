@@ -26,8 +26,8 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Current Release
 
-- Production deployment: `d867b4fa-9271-4f98-9ffb-1b0ad5307fce`.
-- Source commit: `18fac2e`.
+- Production deployment: `75ac5306-665b-4f0d-b837-40ce26841fd8`.
+- Source commit: `55c1644`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 
 ## Rollback
