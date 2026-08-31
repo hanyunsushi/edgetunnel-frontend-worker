@@ -7200,6 +7200,10 @@ body::after { right: clamp(18px, 3vw, 48px) !important; }
 	border-top: 1px solid rgba(20, 19, 19, .04);
 	background: #faf9f5 !important;
 }
+.sidebar.et-zero-rail .sidebar-footer,
+.sidebar.et-zero-rail .et-zero-rail-toggle {
+	display: none !important;
+}
 .sidebar-collapse-mark {
 	display: inline-flex;
 	width: 20px;
@@ -7609,8 +7613,45 @@ body[data-et-page="admin"] .card-container .module-title .collapse-icon {
 	height: 18px !important;
 	margin-left: auto !important;
 	flex: 0 0 auto !important;
-	fill: currentColor !important;
+	fill: none !important;
+	background-color: currentColor !important;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95072 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z'/%3E%3C/svg%3E") center / contain no-repeat !important;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95044 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z'/%3E%3C/svg%3E") center / contain no-repeat !important;
+	transition: transform .2s ease-in-out !important;
 	pointer-events: none !important;
+}
+body[data-et-page="admin"] .module:not(.collapsed) .module-title .collapse-icon {
+	transform: translateY(1px) rotate(0deg) !important;
+}
+body[data-et-page="admin"] .module.collapsed .module-title .collapse-icon {
+	transform: translateY(1px) rotate(-90deg) !important;
+}
+body[data-et-page="admin"] #subCustomEditor {
+	border: 1px solid var(--et-sand) !important;
+	border-radius: 8px !important;
+	background: var(--et-pure-white) !important;
+	overflow: hidden !important;
+}
+body[data-et-page="admin"] #subCustomEditor .gutter {
+	margin: -1px 0 -1px -1px !important;
+	min-height: calc(100% + 2px) !important;
+	border: 0 !important;
+	border-radius: 8px 0 0 8px !important;
+	background: var(--et-ink) !important;
+	color: var(--et-surface) !important;
+}
+body[data-et-page="admin"] #subCustomEditor .editor-area,
+body[data-et-page="admin"] #subCustomEditor textarea {
+	min-width: 0 !important;
+}
+body[data-et-page="admin"] #subCustomEditor textarea {
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+body[data-et-page="admin"] #subCustomEditor:focus-within {
+	border-color: var(--et-focus) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--et-focus) 22%, transparent) !important;
 }
 .page-title {
 	background: none !important;
@@ -7878,7 +7919,7 @@ button:active,
 	--button-bg-hover: var(--et-accent);
 	--button-fg-hover: var(--et-surface);
 	--button-border-hover: var(--et-accent);
-	--button-spacer-hover: 0px;
+	--button-spacer-hover: 1px;
 	--button-border-width-hover: 1px;
 }
 .header-buttons .btn-reset {
@@ -7900,6 +7941,10 @@ button:active,
 	--button-border-hover: var(--et-line-strong);
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
+}
+.header-buttons .btn-mode-toggle:hover,
+.header-buttons .btn-mode-toggle:focus-visible {
+	transform: none !important;
 }
 .header-buttons button.btn,
 .btn-online-optimize,
@@ -9053,18 +9098,40 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid var(--et-ink);
+		border: 1px solid var(--et-line-strong);
 		border-radius: 8px;
-		background: var(--et-ink);
-		color: var(--et-surface);
-		font: 500 18px/1 var(--et-font-sans);
+		background: var(--et-bg);
+		color: var(--et-ink);
+		font-size: 0;
 		pointer-events: auto;
+		transition: background-color .2s ease-in-out, box-shadow .2s ease-in-out, color .1s ease-in-out !important;
 	}
+	.et-zero-mobile-toggle span,
+	.et-zero-mobile-toggle span::before,
+	.et-zero-mobile-toggle span::after {
+		content: "";
+		display: block;
+		width: 18px;
+		height: 1.5px;
+		position: relative;
+		background: currentColor;
+		transition: transform .25s var(--et-ease), opacity .2s ease;
+	}
+	.et-zero-mobile-toggle span::before,
+	.et-zero-mobile-toggle span::after {
+		position: absolute;
+		left: 0;
+	}
+	.et-zero-mobile-toggle span::before { top: -6px; }
+	.et-zero-mobile-toggle span::after { top: 6px; }
+	.et-zero-mobile-toggle[aria-expanded="true"] span { background: transparent; }
+	.et-zero-mobile-toggle[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
+	.et-zero-mobile-toggle[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
 	.et-zero-mobile-toggle:hover,
 	.et-zero-mobile-toggle:focus-visible {
-		background: var(--et-accent-2);
-		border-color: var(--et-accent-2);
-		color: var(--et-surface);
+		background: var(--et-line);
+		border-color: var(--et-line-strong);
+		color: var(--et-ink);
 	}
 	body.et-zero-mobile-open { overflow: hidden !important; }
 	.sidebar .et-zero-rail-list {
@@ -9212,7 +9279,7 @@ const 前端注入JS = `
 		document.documentElement.classList.toggle('dark-mode', savedTheme ? savedTheme === 'dark' : prefersDark);
 	} catch (err) {}
 	function fillEtShell(shell) {
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top" aria-label="Kreeproxy">Kreeproxy</a><span class="sidebar-version" data-testid="et-zero-version">v${Version.split(' ')[0]}</span></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav><div class="sidebar-footer mt-auto p-3"><button class="sidebar-link et-zero-rail-toggle" data-testid="et-zero-rail-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true">‹</span><span class="sidebar-label">Collapse sidebar</span></button></div></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" href="#top" aria-label="Home"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain sidebar-logo-image" /></div></a><div class="sidebar-brand" aria-hidden="false"><a class="sidebar-brand-title" data-testid="et-zero-brand-name" href="#top" aria-label="Kreeproxy">Kreeproxy</a><span class="sidebar-version" data-testid="et-zero-version">v${Version.split(' ')[0]}</span></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">${页面类型 === 'login' ? 'Access' : 'Admin interface'}</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 	}
 	function ensureEtShell() {
 		if (!document.body) return null;
@@ -9224,7 +9291,7 @@ const 前端注入JS = `
 			shell.setAttribute('data-testid', 'et-zero-shell');
 			document.body.prepend(shell);
 		}
-		if (!shell.querySelector('.sidebar') || !shell.querySelector('.sidebar-nav') || !shell.querySelector('.et-zero-rail-toggle')) fillEtShell(shell);
+		if (!shell.querySelector('.sidebar') || !shell.querySelector('.sidebar-nav')) fillEtShell(shell);
 		return shell;
 	}
 	ensureEtShell();
@@ -9710,6 +9777,39 @@ const 前端注入JS = `
 			});
 		});
 	}
+	function syncEtModeLabel() {
+		if ('${页面类型}' !== 'admin') return;
+		var button = document.getElementById('modeToggleBtn');
+		var card = document.querySelector('.card-container');
+		if (!button || !card) return;
+		var simple = card.classList.contains('simple-mode');
+		button.textContent = simple ? '高级模式' : '简单模式';
+		button.setAttribute('aria-label', simple ? '切换到高级模式' : '切换到简单模式');
+	}
+	function removeEtDeprecatedControls() {
+		if ('${页面类型}' !== 'admin') return;
+		if (document.documentElement) document.documentElement.classList.remove('dark-mode');
+		document.querySelectorAll('#themeToggle, .social-links button[onclick*="toggleTheme"], .social-links button[title*="夜间"]').forEach(function (button) { button.remove(); });
+		document.querySelectorAll('.social-links button[onclick*="scrollToTop"], .social-links button[title*="返回顶部"]').forEach(function (button) { button.remove(); });
+		document.querySelectorAll('.et-zero-rail-toggle').forEach(function (button) { button.remove(); });
+	}
+	function attachEtBrandHomeLinks() {
+		if ('${页面类型}' !== 'admin') return;
+		document.querySelectorAll('.sidebar-brand-title, .sidebar-home-link').forEach(function (link) {
+			if (link.dataset.etHomeReady === 'true') return;
+			link.dataset.etHomeReady = 'true';
+			link.addEventListener('click', function (event) {
+				event.preventDefault();
+				nativeEtScrollTo(0, { root: getEtScrollRoot(), immediate: true });
+			});
+		});
+	}
+	document.addEventListener('click', function (event) {
+		var modeButton = event.target && event.target.closest ? event.target.closest('#modeToggleBtn') : null;
+		if (!modeButton) return;
+		setTimeout(syncEtModeLabel, 0);
+		setTimeout(syncEtModeLabel, 520);
+	}, true);
 	function expandEtNetworkModule() {
 		if ('${页面类型}' !== 'admin') return;
 		var module = Array.prototype.slice.call(document.querySelectorAll('.module')).find(function (item) {
@@ -9747,6 +9847,9 @@ const 前端注入JS = `
 	decorateEtElements();
 	disableEtModuleAnimationRuntime();
 	stripEtHeaderButtonIcons();
+	syncEtModeLabel();
+	removeEtDeprecatedControls();
+	attachEtBrandHomeLinks();
 	expandEtNetworkModule();
 	setTimeout(expandEtNetworkModule, 0);
 	setTimeout(expandEtNetworkModule, 350);
@@ -9772,6 +9875,9 @@ const 前端注入JS = `
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
 		stripEtHeaderButtonIcons();
+		syncEtModeLabel();
+		removeEtDeprecatedControls();
+		attachEtBrandHomeLinks();
 		expandEtNetworkModule();
 		decorateEtElements();
 		scheduleEtRailRefresh();

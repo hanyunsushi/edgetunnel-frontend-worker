@@ -27,6 +27,8 @@ sources:
 - Expose runtime health markers on `html` for browser verification.
 - On `/admin`, insert a self-healing balance card after the KL settings page header and before the module list, backed by `GET /admin/usage.json`: OCI monthly egress and Cloudflare daily requests show remaining balance values and percentages; each bar is a single solid color selected from green to red by its balance percentage, with no internal gradient. The read-only OCI node facts sit before the Cloudflare Analytics configuration, and that configuration is collapsed by default. The upstream standalone `#cfUsageModule` is hidden to avoid a duplicate Cloudflare progress display.
 - The custom optimized-node editor remains the upstream line editor and test surface; the injection layer does not replace or wrap its node display, latency testing, or save controls.
+- Admin mode switching uses concise `高级模式`/`简单模式` labels with the design-system hover ring. The bottom rail collapse control is removed; the mobile navigation trigger follows the Sub2API light 40px three-line control, and the sidebar brand title scrolls to the top.
+- The admin footer no longer exposes dark mode or a separate back-to-top control. The custom optimizer editor keeps one outer frame with a flush ink gutter, and module collapse arrows use the Sub2API caret mask and rotation timing.
 
 ## Ownership Boundary
 

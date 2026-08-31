@@ -19,7 +19,6 @@ for (const token of [
 	'data-testid="et-zero-brand"',
 	'data-testid="et-zero-brand-mark"',
 	'data-testid="et-zero-brand-name"',
-	'data-testid="et-zero-rail-toggle"',
 	'data-testid="et-zero-rail"',
 	'data-testid="et-zero-rail-list"',
 	'data-testid="et-zero-side-index"',
@@ -96,7 +95,7 @@ assert.match(injection, /class="sidebar-version" data-testid="et-zero-version">v
 assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
 assert.doesNotMatch(injection, /common-version-badge-button-toggle-dropdown|common-version-badge-dropdown|sidebar-version-badge|sidebar-version-button|sidebar-version-dropdown/, 'sidebar version must not render an independent container or dropdown');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
-assert.match(injection, /class="sidebar-footer(?: mt-auto p-3)?"/, 'injected rail must use the AppSidebar footer structure');
+assert.doesNotMatch(injection, /et-zero-rail-toggle" data-testid="et-zero-rail-toggle/, 'sidebar rail must not render a bottom collapse control');
 assert.match(injection, /\.sidebar-link:hover,[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'sidebar hover and active colors must match Sub2API anthropic-section/fg tokens');
 assert.match(injection, /\.sidebar \.et-zero-rail-link:hover,[\s\S]*\.sidebar \.et-zero-rail-link\.is-active:hover[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'rail-specific legacy active rules must not override the AppSidebar hover color');
 assert.match(injection, /\.sidebar\.et-zero-rail[\s\S]*background: #faf9f5 !important;/, 'sidebar background must match Sub2API anthropic-page token');
@@ -159,7 +158,9 @@ assert.match(injection, /var usagePanel = document\.getElementById\('kreeper-usa
 assert.match(injection, /\[klHeader, usagePanel\]\.forEach\(function \(section\)/, 'sidebar section order must start with KL settings then usage');
 assert.match(injection, /section\.classList\.contains\('header'\).*'KL 设置'/, 'first sidebar item must be labeled KL settings');
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*display: inline-block !important;/, 'module collapse controls must remain visible after decorative SVG removal');
-assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*fill: currentColor !important;/, 'module collapse controls must retain a visible fill after decorative SVG removal');
+assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*background-color: currentColor !important;[\s\S]*mask:/, 'module collapse controls must use the design-system caret mask');
+assert.match(injection, /\.module\.collapsed \.module-title \.collapse-icon \{[\s\S]*transform: translateY\(1px\) rotate\(-90deg\) !important;/, 'module collapse controls must rotate with the Sub2API caret motion');
+assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*transition: transform \.2s ease-in-out !important;/, 'module collapse controls must animate with the Sub2API timing');
 assert.match(injection, /body\[data-et-page="admin"\] \.module,\nbody\[data-et-page="admin"\] \.module \*[,\s\S]*animation: none !important;/, 'admin modules must not animate on expand or reveal content with a delay');
 assert.match(injection, /function stripEtModuleTitleIcons\(\)/, 'module title icon cleanup must be applied to every upstream module');
 assert.match(injection, /value\.replace\(\/\^\\\\s\*\[\^\\\\p\{L\}\\\\p\{N\}\]\*\/u, ''\)/, 'module title icon cleanup must preserve Unicode title text after template escaping');
@@ -172,6 +173,8 @@ assert.match(injection, /--button-bg: var\(--et-fg\)/, 'buttons must use the des
 assert.match(injection, /\.btn-secondary,[\s\S]*--button-bg: transparent/, 'secondary buttons must use the design-system transparent base');
 assert.match(injection, /\.btn-tertiary,[\s\S]*--button-bg: transparent[\s\S]*--button-fg: var\(--et-muted\)/, 'tertiary buttons must use the design-system quiet treatment');
 assert.match(injection, /body\[data-et-page="admin"\] \.header-buttons button\.btn[\s\S]*box-shadow: 0 0 0 var\(--button-spacer\)/, 'header buttons must retain the visible design-system ring over upstream rules');
+assert.match(injection, /button\.textContent = simple \? '高级模式' : '简单模式'/, 'mode toggle must use concise advanced/simple labels');
+assert.match(injection, /function syncEtModeLabel\(\)/, 'mode toggle label must resync after upstream mode transitions');
 assert.match(injection, /\.btn-brand,[\s\S]*--button-bg: var\(--et-accent-2\)/, 'Clay must be limited to explicit brand actions');
 assert.match(injection, /transition: color \.1s ease-in-out, background-color \.2s ease-in-out, box-shadow \.2s ease-in-out, opacity \.2s ease-in-out !important;/, 'buttons must use the exact design-system release timing');
 assert.doesNotMatch(injection, /--et-control-ease/, 'buttons must not use a custom easing token in place of the design-system timing');
@@ -196,8 +199,14 @@ assert.match(injection, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'usage 
 assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must be cleared from the form after saving');
 assert.match(injection, /function patchEtOnlineOptimizeLibrary\(\)/, 'online optimizer must patch the upstream IP library list');
 assert.doesNotMatch(injection, /ensureEtNodeCards|et-node-card-view|data-et-node-action/, 'custom node editor must remain the upstream display and test surface');
-assert.match(injection, /\.sidebar\.et-zero-rail \.sidebar-footer\s*\{\s*display: none !important;/, 'desktop rail footer collapse control must be hidden');
-assert.match(injection, /\.et-zero-mobile-toggle\s*\{[\s\S]*background: var\(--et-ink\);[\s\S]*color: var\(--et-surface\);/, 'mobile rail toggle must use the dark Sub2API control treatment');
+assert.match(injection, /\.sidebar\.et-zero-rail \.sidebar-footer,[\s\S]*\.sidebar\.et-zero-rail \.et-zero-rail-toggle\s*\{\s*display: none !important;/, 'sidebar footer collapse control must be removed at every viewport');
+assert.match(injection, /\.et-zero-mobile-toggle\s*\{[\s\S]*background: var\(--et-bg\);[\s\S]*color: var\(--et-ink\);/, 'mobile rail toggle must use the Sub2API light control treatment');
+assert.match(injection, /\.et-zero-mobile-toggle span::before,[\s\S]*\.et-zero-mobile-toggle\[aria-expanded="true"\] span::after/, 'mobile rail toggle must use the Sub2API three-line menu animation');
+assert.match(injection, /function removeEtDeprecatedControls\(\)[\s\S]*#themeToggle[\s\S]*scrollToTop/, 'theme and back-to-top controls must be removed from the admin footer');
+assert.match(injection, /function attachEtBrandHomeLinks\(\)[\s\S]*nativeEtScrollTo\(0, \{ root: getEtScrollRoot\(\), immediate: true \}\)/, 'sidebar brand title must provide the back-to-top action');
+assert.match(injection, /#subCustomEditor\s*\{[\s\S]*border: 1px solid var\(--et-sand\) !important;[\s\S]*border-radius: 8px !important;/, 'custom editor must use one outer frame');
+assert.match(injection, /#subCustomEditor textarea\s*\{[\s\S]*border: 0 !important;[\s\S]*border-radius: 0 !important;/, 'custom editor textarea must not add a nested border');
+assert.match(injection, /#subCustomEditor \.gutter\s*\{[\s\S]*margin: -1px 0 -1px -1px !important;[\s\S]*border-radius: 8px 0 0 8px !important;[\s\S]*background: var\(--et-ink\) !important;/, 'custom editor gutter must fill the frame with flush rounded corners');
 assert.match(injection, /反代优选列表 v4/, 'online optimizer must expose the restored reverse-proxy IP library');
 assert.match(injection, /https:\/\/raw\.githubusercontent\.com\/cmliu\/ACL4SSR\/main\/baipiao\.txt/, 'reverse-proxy IP library must use the baipiao source');
 assert.match(source, /const ECHLINK参数 = '';/, 'direct mixed links must omit the incompatible ECH URI hint for optimized IPs');
