@@ -9098,12 +9098,13 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid var(--et-line-strong);
+		border: 1px solid var(--et-line-strong) !important;
 		border-radius: 8px;
-		background: var(--et-bg);
-		color: var(--et-ink);
+		background: var(--et-bg) !important;
+		color: var(--et-ink) !important;
 		font-size: 0;
 		pointer-events: auto;
+		box-shadow: var(--et-ring) !important;
 		transition: background-color .2s ease-in-out, box-shadow .2s ease-in-out, color .1s ease-in-out !important;
 	}
 	.et-zero-mobile-toggle span,
@@ -9129,9 +9130,9 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 	.et-zero-mobile-toggle[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
 	.et-zero-mobile-toggle:hover,
 	.et-zero-mobile-toggle:focus-visible {
-		background: var(--et-line);
-		border-color: var(--et-line-strong);
-		color: var(--et-ink);
+		background: var(--et-line) !important;
+		border-color: var(--et-line-strong) !important;
+		color: var(--et-ink) !important;
 	}
 	body.et-zero-mobile-open { overflow: hidden !important; }
 	.sidebar .et-zero-rail-list {
@@ -9786,6 +9787,19 @@ const 前端注入JS = `
 		button.textContent = simple ? '高级模式' : '简单模式';
 		button.setAttribute('aria-label', simple ? '切换到高级模式' : '切换到简单模式');
 	}
+	function observeEtModeLabel() {
+		if ('${页面类型}' !== 'admin') return;
+		var button = document.getElementById('modeToggleBtn');
+		var card = document.querySelector('.card-container');
+		if (!button || !card || button.dataset.etModeObserverReady === 'true') return;
+		button.dataset.etModeObserverReady = 'true';
+		var resync = function () { syncEtModeLabel(); };
+		if ('MutationObserver' in window) {
+			new MutationObserver(resync).observe(button, { childList: true, characterData: true, subtree: true });
+			new MutationObserver(resync).observe(card, { attributes: true, attributeFilter: ['class'] });
+		}
+		resync();
+	}
 	function removeEtDeprecatedControls() {
 		if ('${页面类型}' !== 'admin') return;
 		if (document.documentElement) document.documentElement.classList.remove('dark-mode');
@@ -9848,6 +9862,7 @@ const 前端注入JS = `
 	disableEtModuleAnimationRuntime();
 	stripEtHeaderButtonIcons();
 	syncEtModeLabel();
+	observeEtModeLabel();
 	removeEtDeprecatedControls();
 	attachEtBrandHomeLinks();
 	expandEtNetworkModule();
@@ -9876,6 +9891,7 @@ const 前端注入JS = `
 		ensureEtOciNodePanel();
 		stripEtHeaderButtonIcons();
 		syncEtModeLabel();
+		observeEtModeLabel();
 		removeEtDeprecatedControls();
 		attachEtBrandHomeLinks();
 		expandEtNetworkModule();

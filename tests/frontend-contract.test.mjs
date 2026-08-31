@@ -175,6 +175,7 @@ assert.match(injection, /\.btn-tertiary,[\s\S]*--button-bg: transparent[\s\S]*--
 assert.match(injection, /body\[data-et-page="admin"\] \.header-buttons button\.btn[\s\S]*box-shadow: 0 0 0 var\(--button-spacer\)/, 'header buttons must retain the visible design-system ring over upstream rules');
 assert.match(injection, /button\.textContent = simple \? '高级模式' : '简单模式'/, 'mode toggle must use concise advanced/simple labels');
 assert.match(injection, /function syncEtModeLabel\(\)/, 'mode toggle label must resync after upstream mode transitions');
+assert.match(injection, /function observeEtModeLabel\(\)[\s\S]*MutationObserver\(resync\)\.observe\(button/, 'mode toggle label must resist upstream text replacement');
 assert.match(injection, /\.btn-brand,[\s\S]*--button-bg: var\(--et-accent-2\)/, 'Clay must be limited to explicit brand actions');
 assert.match(injection, /transition: color \.1s ease-in-out, background-color \.2s ease-in-out, box-shadow \.2s ease-in-out, opacity \.2s ease-in-out !important;/, 'buttons must use the exact design-system release timing');
 assert.doesNotMatch(injection, /--et-control-ease/, 'buttons must not use a custom easing token in place of the design-system timing');
@@ -200,7 +201,7 @@ assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must b
 assert.match(injection, /function patchEtOnlineOptimizeLibrary\(\)/, 'online optimizer must patch the upstream IP library list');
 assert.doesNotMatch(injection, /ensureEtNodeCards|et-node-card-view|data-et-node-action/, 'custom node editor must remain the upstream display and test surface');
 assert.match(injection, /\.sidebar\.et-zero-rail \.sidebar-footer,[\s\S]*\.sidebar\.et-zero-rail \.et-zero-rail-toggle\s*\{\s*display: none !important;/, 'sidebar footer collapse control must be removed at every viewport');
-assert.match(injection, /\.et-zero-mobile-toggle\s*\{[\s\S]*background: var\(--et-bg\);[\s\S]*color: var\(--et-ink\);/, 'mobile rail toggle must use the Sub2API light control treatment');
+assert.match(injection, /\.et-zero-mobile-toggle\s*\{[\s\S]*background: var\(--et-bg\) !important;[\s\S]*color: var\(--et-ink\) !important;/, 'mobile rail toggle must use the Sub2API light control treatment');
 assert.match(injection, /\.et-zero-mobile-toggle span::before,[\s\S]*\.et-zero-mobile-toggle\[aria-expanded="true"\] span::after/, 'mobile rail toggle must use the Sub2API three-line menu animation');
 assert.match(injection, /function removeEtDeprecatedControls\(\)[\s\S]*#themeToggle[\s\S]*scrollToTop/, 'theme and back-to-top controls must be removed from the admin footer');
 assert.match(injection, /function attachEtBrandHomeLinks\(\)[\s\S]*nativeEtScrollTo\(0, \{ root: getEtScrollRoot\(\), immediate: true \}\)/, 'sidebar brand title must provide the back-to-top action');
