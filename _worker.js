@@ -8583,14 +8583,16 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	width: 0;
 	height: 100%;
 	border-radius: inherit;
-	background: linear-gradient(90deg, #2e7d32 0%, #9e9d24 52%, #d97724 76%, #c62828 100%) !important;
+	background: #2e7d32 !important;
+	background-image: none !important;
 	transition: width .28s var(--et-ease);
 }
 .et-usage-panel__progress-bar[data-et-usage-active="true"] {
 	min-width: 2px;
 }
 .et-usage-panel__progress-bar--cf {
-	background: linear-gradient(90deg, #2e7d32 0%, #9e9d24 52%, #d97724 76%, #c62828 100%) !important;
+	background: #2e7d32 !important;
+	background-image: none !important;
 }
 .et-usage-panel__percent {
 	display: block;
@@ -9275,6 +9277,9 @@ const 前端注入JS = `
 		var safeUsed = Number(used || 0);
 		var percentage = safeLimit > 0 && isFinite(safeUsed) ? Math.max(0, Math.min(100, (safeUsed / safeLimit) * 100)) : 0;
 		if (!bar) return;
+		var hue = Math.round(120 - (percentage * 1.2));
+		bar.style.backgroundColor = 'hsl(' + hue + ', 62%, 38%)';
+		bar.style.backgroundImage = 'none';
 		bar.style.width = percentage.toFixed(6).replace(/0+$/, '').replace(/\\.$/, '') + '%';
 		bar.dataset.etUsageActive = safeUsed > 0 && percentage > 0 ? 'true' : 'false';
 		bar.parentElement.setAttribute('aria-valuenow', String(Math.round(percentage)));

@@ -149,7 +149,8 @@ assert.match(injection, /data-et-usage-active="true"/, 'small non-zero usage mus
 assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must include a dedicated OCI progress bar');
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
 assert.match(injection, /data-et-usage-percent/, 'usage panel must expose a visible percentage label for each metric');
-assert.match(injection, /linear-gradient\(90deg, #2e7d32 0%, #9e9d24 52%, #d97724 76%, #c62828 100%\)/, 'usage progress bars must share a green-to-red balance gradient');
+assert.match(injection, /background-image: none !important;/, 'usage progress bars must remain solid fills');
+assert.match(injection, /bar\.style\.backgroundColor = 'hsl\(' \+ hue/, 'usage progress color must be selected as one solid color by balance percentage');
 assert.match(injection, /SUBSCRIPTION BALANCE/, 'usage panel must use balance wording');
 assert.match(injection, /pageHeader\.insertAdjacentElement\('afterend', panel\)/, 'usage panel must be placed below the KL settings page header');
 assert.match(injection, /host\.querySelector\('\.page-header, \.header'\)/, 'usage panel must recognize the upstream KL settings header');
