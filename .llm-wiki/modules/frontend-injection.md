@@ -31,6 +31,7 @@ sources:
 - The admin footer no longer exposes dark mode or a separate back-to-top control. The custom optimizer editor keeps one outer frame with a flush ink gutter, and module collapse arrows use the Sub2API caret mask and rotation timing.
 - Mode-label synchronization observes only the upstream card's `simple-mode` class and writes text/ARIA values idempotently; it must never observe the button that it mutates. Shell and body lifecycle observers validate their `Node.ELEMENT_NODE` targets and fall back to the watchdog when an observation cannot be installed.
 - Shift5 route transitions are installed through an early head pending gate and a body-end runtime. First load/refresh waits for fonts, first-screen media and two paints, then fades the paper overlay over 0.3s and reveals current blocks with 1.6s clip-path/expo timing. Same-origin links, login/ logout submissions and mode changes use the same leave/enter contract. Sidebar collection excludes `.advanced-module` routes while the upstream card has `simple-mode`, and rebuilds after the mode class changes.
+- Same-origin link interception ignores only explicit non-primary pointer buttons; keyboard and programmatic clicks without a `button` value retain the Shift5 transition.
 
 ## Ownership Boundary
 

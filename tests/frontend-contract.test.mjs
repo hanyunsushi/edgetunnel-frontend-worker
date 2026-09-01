@@ -203,6 +203,7 @@ assert.match(injection, /\.shift5-route-transition\s*\{[\s\S]*z-index: 9999[\s\S
 assert.match(injection, /block\.animate\(\[\{ clipPath: 'inset\(0 0 100% 0\)' \}[\s\S]*duration: 1600[\s\S]*cubic-bezier\(\.16,1,\.3,1\)/, 'Shift5 blocks must use the website clip-path timing contract');
 assert.match(injection, /node\.animate\(\[\{ transform: 'translateY\(100%\)', opacity: 0 \}[\s\S]*delay: 280/, 'Shift5 content must rise in with the website timing contract');
 assert.match(injection, /startEtShift5Leave\(url\.href\)/, 'same-origin page links must use the Shift5 leave transition');
+assert.match(injection, /event\.button != null && event\.button !== 0/, 'route transitions must allow keyboard or programmatic clicks without a button value while ignoring non-primary pointers');
 assert.match(injection, /function runEtShift5ModeTransition\(\)/, 'mode changes must use the Shift5 transition');
 assert.match(injection, /window\.toggleUserMode = function \(\) \{ runEtShift5ModeTransition\(\); \}/, 'mode button must be wired to the Shift5 transition');
 assert.match(injection, /html\.shift5-route-transition-pending body > [*]:not\(#edgetunnel-zero-shell\):not\(\.shift5-route-transition\)/, 'pending gate must hide page content until reveal');
