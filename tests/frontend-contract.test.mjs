@@ -118,7 +118,7 @@ assert.match(injection, /function observeEtShellLife\(\)/, 'shell must be watche
 assert.match(injection, /function markEtRuntimeState\(name, value\)/, 'runtime health markers must be mirrored to DOM attributes for live verification');
 assert.match(injection, /window\.__edgetunnelLenis\.scrollTo/, 'rail clicks must route through Lenis scrollTo when available');
 assert.match(injection, /import\('https:\/\/cdn\.jsdelivr\.net\/npm\/lenis@1\.3\.13\/dist\/lenis\.mjs'\)/, 'Lenis must use the module file that exports a constructor');
-assert.match(injection, /shellLifeObserver\.observe\(document\.documentElement/, 'shell observer must survive body-level rerenders');
+assert.match(injection, /observationRoot\.nodeType === Node\.ELEMENT_NODE[\s\S]*shellLifeObserver\.observe\(observationRoot/, 'shell observer must validate and survive body-level rerenders');
 assert.match(injection, /markEtRuntimeState\('lenis-mode', 'lenis'\)/, 'live DOM must expose when Lenis is active');
 assert.match(injection, /markEtRuntimeState\('shell-life', 'ready'\)/, 'live DOM must expose that shell self-healing is active');
 assert.match(injection, /window\.setInterval\(function \(\) \{\n\s+if \(!document\.querySelector\('\.et-zero-shell'\)\) refreshEtShellLife\(\);/, 'shell watchdog must restore a missing sidebar without user action');
@@ -166,6 +166,12 @@ assert.match(injection, /function stripEtModuleTitleIcons\(\)/, 'module title ic
 assert.match(injection, /value\.replace\(\/\^\\\\s\*\[\^\\\\p\{L\}\\\\p\{N\}\]\*\/u, ''\)/, 'module title icon cleanup must preserve Unicode title text after template escaping');
 assert.match(injection, /function disableEtModuleAnimationRuntime\(\)[\s\S]*window\.animateSectionHeight = function \(content, expand\)/, 'upstream height animation must be replaced with immediate module visibility changes');
 assert.match(injection, /function stripEtHeaderButtonIcons\(\)/, 'header action labels must remove decorative emoji icons');
+assert.match(injection, /if \(button\.textContent !== nextText\) button\.textContent = nextText;/, 'mode label sync must be idempotent before writing button text');
+assert.match(injection, /if \(button\.getAttribute\('aria-label'\) !== nextLabel\) button\.setAttribute\('aria-label', nextLabel\);/, 'mode label sync must be idempotent before writing aria labels');
+assert.doesNotMatch(injection, /modeObserver[\s\S]*observe\(button,/, 'mode observer must not observe the same button it mutates');
+assert.match(injection, /modeObserver\.observe\(card, \{ attributes: true, attributeFilter: \['class'\] \}\)/, 'mode observer must follow the upstream mode class instead of button text mutations');
+assert.match(injection, /var observationRoot = document\.documentElement;[\s\S]*observationRoot\.nodeType === Node\.ELEMENT_NODE[\s\S]*shellLifeObserver\.observe\(observationRoot/, 'shell observer must validate its document root before observing');
+assert.match(injection, /var nextBody = document\.body;[\s\S]*nextBody\.nodeType !== Node\.ELEMENT_NODE[\s\S]*brandObserver\.observe\(observedEtBody/, 'body observer must validate a current body before observing');
 assert.match(injection, /stripEtHeaderButtonIcons\(\);[\s\S]*expandEtNetworkModule\(\);[\s\S]*decorateEtElements\(\);[\s\S]*scheduleEtRailRefresh\(\);/, 'brand and network cleanup must rerun after upstream DOM replacement');
 assert.match(injection, /function expandEtNetworkModule\(\)/, 'network information module must have an explicit expanded default state');
 assert.match(injection, /document\.addEventListener\('click', function \(event\) \{[\s\S]*closest\('\.module-title'\)/, 'module title clicks must settle expanded content immediately');
@@ -173,9 +179,9 @@ assert.match(injection, /--button-bg: var\(--et-fg\)/, 'buttons must use the des
 assert.match(injection, /\.btn-secondary,[\s\S]*--button-bg: transparent/, 'secondary buttons must use the design-system transparent base');
 assert.match(injection, /\.btn-tertiary,[\s\S]*--button-bg: transparent[\s\S]*--button-fg: var\(--et-muted\)/, 'tertiary buttons must use the design-system quiet treatment');
 assert.match(injection, /body\[data-et-page="admin"\] \.header-buttons button\.btn[\s\S]*box-shadow: 0 0 0 var\(--button-spacer\)/, 'header buttons must retain the visible design-system ring over upstream rules');
-assert.match(injection, /button\.textContent = simple \? '高级模式' : '简单模式'/, 'mode toggle must use concise advanced/simple labels');
+assert.match(injection, /var nextText = simple \? '高级模式' : '简单模式';/, 'mode toggle must use concise advanced/simple labels');
 assert.match(injection, /function syncEtModeLabel\(\)/, 'mode toggle label must resync after upstream mode transitions');
-assert.match(injection, /function observeEtModeLabel\(\)[\s\S]*MutationObserver\(resync\)\.observe\(button/, 'mode toggle label must resist upstream text replacement');
+assert.match(injection, /function observeEtModeLabel\(\)[\s\S]*modeObserver\.observe\(card,/, 'mode toggle label must follow upstream mode class changes');
 assert.match(injection, /\.btn-brand,[\s\S]*--button-bg: var\(--et-accent-2\)/, 'Clay must be limited to explicit brand actions');
 assert.match(injection, /transition: color \.1s ease-in-out, background-color \.2s ease-in-out, box-shadow \.2s ease-in-out, opacity \.2s ease-in-out !important;/, 'buttons must use the exact design-system release timing');
 assert.doesNotMatch(injection, /--et-control-ease/, 'buttons must not use a custom easing token in place of the design-system timing');

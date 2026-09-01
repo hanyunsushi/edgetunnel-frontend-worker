@@ -1,6 +1,6 @@
 ---
 title: EdgeTunnel Testing
-updated: 2026-08-07
+updated: 2026-09-01
 ---
 
 # Testing
@@ -19,4 +19,4 @@ git diff --check
 - `frontend-contract.test.mjs`: injection marker, design tokens, forbidden control hooks, stable locators, usage percentages/AWS colors and custom-node card probes.
 - `frontend-index.test.mjs`: route map, interaction registry and generated index.
 
-Browser verification is required for real `/login` presentation and for `/admin` changes involving the side rail, forms or save controls.
+Browser verification is required for real `/login` presentation and for `/admin` changes involving the side rail, forms or save controls. After initialization, read the DOM and confirm there are no console `error`/`warn` entries; this catches injected observer loops that do not affect the HTTP response.

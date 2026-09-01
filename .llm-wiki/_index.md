@@ -1,6 +1,6 @@
 ---
 title: EdgeTunnel Frontend Worker Wiki
-updated: 2026-08-27
+updated: 2026-09-01
 ---
 
 [Project Authority](../agent.md)

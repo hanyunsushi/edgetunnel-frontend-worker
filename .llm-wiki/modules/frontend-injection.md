@@ -1,6 +1,6 @@
 ---
 title: Frontend Injection
-updated: 2026-08-28
+updated: 2026-09-01
 sources:
   - _worker.js#注入前端页面
   - tests/frontend-contract.test.mjs
@@ -29,6 +29,7 @@ sources:
 - The custom optimized-node editor remains the upstream line editor and test surface; the injection layer does not replace or wrap its node display, latency testing, or save controls.
 - Admin mode switching uses concise `高级模式`/`简单模式` labels with the design-system hover ring. The bottom rail collapse control is removed; the mobile navigation trigger follows the Sub2API light 40px three-line control, and the sidebar brand title scrolls to the top.
 - The admin footer no longer exposes dark mode or a separate back-to-top control. The custom optimizer editor keeps one outer frame with a flush ink gutter, and module collapse arrows use the Sub2API caret mask and rotation timing.
+- Mode-label synchronization observes only the upstream card's `simple-mode` class and writes text/ARIA values idempotently; it must never observe the button that it mutates. Shell and body lifecycle observers validate their `Node.ELEMENT_NODE` targets and fall back to the watchdog when an observation cannot be installed.
 
 ## Ownership Boundary
 
@@ -52,3 +53,4 @@ The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero
 - Buttons use a symmetric 200ms control easing, form focus uses #2c84db, and updated/enabled status badges reverse semantic colors to green background with ivory text.
 - Usage bars preserve precise non-zero percentages and render a 2px minimum marker for tiny values.
 - Header mode toggle uses a Clay filled action, reset matches the quiet outlined logout treatment, and the three optimization actions use ink-black primary buttons. Decorative QR-code emoji are stripped from QR controls.
+- Browser acceptance for admin injection includes a complete DOM read and zero console `error`/`warn` entries after initialization; a successful HTTP response alone is insufficient.

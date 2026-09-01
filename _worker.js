@@ -9784,20 +9784,26 @@ const 前端注入JS = `
 		var card = document.querySelector('.card-container');
 		if (!button || !card) return;
 		var simple = card.classList.contains('simple-mode');
-		button.textContent = simple ? '高级模式' : '简单模式';
-		button.setAttribute('aria-label', simple ? '切换到高级模式' : '切换到简单模式');
+		var nextText = simple ? '高级模式' : '简单模式';
+		var nextLabel = simple ? '切换到高级模式' : '切换到简单模式';
+		if (button.textContent !== nextText) button.textContent = nextText;
+		if (button.getAttribute('aria-label') !== nextLabel) button.setAttribute('aria-label', nextLabel);
 	}
 	function observeEtModeLabel() {
 		if ('${页面类型}' !== 'admin') return;
 		var button = document.getElementById('modeToggleBtn');
 		var card = document.querySelector('.card-container');
-		if (!button || !card || button.dataset.etModeObserverReady === 'true') return;
-		button.dataset.etModeObserverReady = 'true';
+		if (!button || !card || button.nodeType !== Node.ELEMENT_NODE || card.nodeType !== Node.ELEMENT_NODE || button.dataset.etModeObserverReady === 'true') return;
 		var resync = function () { syncEtModeLabel(); };
 		if ('MutationObserver' in window) {
-			new MutationObserver(resync).observe(button, { childList: true, characterData: true, subtree: true });
-			new MutationObserver(resync).observe(card, { attributes: true, attributeFilter: ['class'] });
+			var modeObserver = new MutationObserver(resync);
+			try {
+				modeObserver.observe(card, { attributes: true, attributeFilter: ['class'] });
+			} catch (error) {
+				markEtRuntimeState('mode-observer', 'error');
+			}
 		}
+		button.dataset.etModeObserverReady = 'true';
 		resync();
 	}
 	function removeEtDeprecatedControls() {
@@ -9916,9 +9922,18 @@ const 前端注入JS = `
 				});
 				if (shouldRestore) setTimeout(refreshEtShellLife, 0);
 			});
-			shellLifeObserver.observe(document.documentElement, { childList: true });
-			window.__edgetunnelShellLifeObserver = shellLifeObserver;
-			markEtRuntimeState('shell-observer', 'mutation+interval');
+			var observationRoot = document.documentElement;
+			if (observationRoot && observationRoot.nodeType === Node.ELEMENT_NODE) {
+				try {
+					shellLifeObserver.observe(observationRoot, { childList: true });
+					window.__edgetunnelShellLifeObserver = shellLifeObserver;
+					markEtRuntimeState('shell-observer', 'mutation+interval');
+				} catch (error) {
+					markEtRuntimeState('shell-observer', 'interval');
+				}
+			} else {
+				markEtRuntimeState('shell-observer', 'interval');
+			}
 		} else {
 			markEtRuntimeState('shell-observer', 'interval');
 		}
@@ -9956,11 +9971,17 @@ const 前端注入JS = `
 			}
 		});
 		observeEtCurrentBody = function () {
-			if (!document.body || observedEtBody === document.body) return;
+			var nextBody = document.body;
+			if (!nextBody || nextBody.nodeType !== Node.ELEMENT_NODE || observedEtBody === nextBody) return;
 			brandObserver.disconnect();
-			observedEtBody = document.body;
-			brandObserver.observe(observedEtBody, { childList: true, subtree: true, characterData: true });
-			markEtRuntimeState('body-observer', 'ready');
+			observedEtBody = nextBody;
+			try {
+				brandObserver.observe(observedEtBody, { childList: true, subtree: true, characterData: true });
+				markEtRuntimeState('body-observer', 'ready');
+			} catch (error) {
+				observedEtBody = null;
+				markEtRuntimeState('body-observer', 'error');
+			}
 		};
 		observeEtCurrentBody();
 	}
