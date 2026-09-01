@@ -149,7 +149,7 @@ assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must includ
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
 assert.match(injection, /data-et-usage-percent/, 'usage panel must expose a visible percentage label for each metric');
 assert.match(injection, /background-image: none !important;/, 'usage progress bars must remain solid fills');
-assert.match(injection, /bar\.style\.backgroundColor = 'hsl\(' \+ hue/, 'usage progress color must be selected as one solid color by balance percentage');
+assert.match(injection, /var hue = Math\.round\(percentage \* 1\.2\);[\s\S]*setProperty\('background-color', 'hsl\('/, 'usage progress color must be selected as one solid color by balance percentage');
 assert.match(injection, /SUBSCRIPTION BALANCE/, 'usage panel must use balance wording');
 assert.match(injection, /pageHeader\.insertAdjacentElement\('afterend', panel\)/, 'usage panel must be placed below the KL settings page header');
 assert.match(injection, /host\.querySelector\('\.page-header, \.header'\)/, 'usage panel must recognize the upstream KL settings header');
@@ -203,6 +203,7 @@ assert.match(injection, /data-et-usage-oci-node/, 'OCI node facts must be contai
 assert.match(injection, /<details class="et-usage-panel__config">/, 'Cloudflare statistics configuration must be collapsed by default');
 assert.match(injection, /\.et-usage-panel__config-summary::after \{[\s\S]*width: 18px;[\s\S]*-webkit-mask:/, 'Cloudflare statistics configuration must use the shared caret icon');
 assert.match(injection, /十进制 TB 月度余额[\s\S]*约 9\.09 TiB/, 'OCI balance wording must explain decimal TB versus client TiB display');
+assert.match(injection, /var hue = Math\.round\(percentage \* 1\.2\);[\s\S]*setProperty\('background-color',[\s\S]*'important'\)/, 'usage balance bars must use a solid runtime color from red to green');
 assert.match(injection, /#cfUsageModule\s*\{\s*display: none !important;/, 'the standalone upstream Cloudflare progress module must be hidden');
 assert.match(injection, /const 前端注入PendingScript = `<script>[\s\S]*shift5-route-transition-pending/, 'Shift5 pending gate must be installed before first paint');
 assert.match(injection, /\.shift5-route-transition\s*\{[\s\S]*z-index: 9999[\s\S]*background: var\(--et-bg\)/, 'Shift5 overlay must cover the viewport with the page surface');

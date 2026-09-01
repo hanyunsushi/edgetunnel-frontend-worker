@@ -8701,7 +8701,7 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	width: 0;
 	height: 100%;
 	border-radius: inherit;
-	background: #2e7d32 !important;
+	background: #2e7d32;
 	background-image: none !important;
 	transition: width .28s var(--et-ease);
 }
@@ -8709,7 +8709,7 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	min-width: 2px;
 }
 .et-usage-panel__progress-bar--cf {
-	background: #2e7d32 !important;
+	background: #2e7d32;
 	background-image: none !important;
 }
 .et-usage-panel__percent {
@@ -9684,8 +9684,8 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		var safeUsed = Number(used || 0);
 		var percentage = safeLimit > 0 && isFinite(safeUsed) ? Math.max(0, Math.min(100, (safeUsed / safeLimit) * 100)) : 0;
 		if (!bar) return;
-		var hue = Math.round(120 - (percentage * 1.2));
-		bar.style.backgroundColor = 'hsl(' + hue + ', 62%, 38%)';
+		var hue = Math.round(percentage * 1.2);
+		bar.style.setProperty('background-color', 'hsl(' + hue + ', 62%, 38%)', 'important');
 		bar.style.backgroundImage = 'none';
 		bar.style.width = percentage.toFixed(6).replace(/0+$/, '').replace(/\\.$/, '') + '%';
 		bar.dataset.etUsageActive = safeUsed > 0 && percentage > 0 ? 'true' : 'false';
