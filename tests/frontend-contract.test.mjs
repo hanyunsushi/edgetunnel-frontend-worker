@@ -161,6 +161,7 @@ assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*display: inline
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*background-color: currentColor !important;[\s\S]*mask:/, 'module collapse controls must use the design-system caret mask');
 assert.match(injection, /\.module\.collapsed \.module-title \.collapse-icon \{[\s\S]*transform: translateY\(1px\) rotate\(-90deg\) !important;/, 'module collapse controls must rotate with the Sub2API caret motion');
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*transition: transform \.2s ease-in-out !important;/, 'module collapse controls must animate with the Sub2API timing');
+assert.match(injection, /::selection \{[\s\S]*background: color-mix\(in srgb, var\(--et-accent-2\) 50%, transparent\) !important;[\s\S]*color: var\(--et-ink\) !important;/, 'text selection must use the website Clay highlight treatment');
 assert.match(injection, /body\[data-et-page="admin"\] \.module,\nbody\[data-et-page="admin"\] \.module \*[,\s\S]*animation: none !important;/, 'admin modules must not animate on expand or reveal content with a delay');
 assert.match(injection, /function stripEtModuleTitleIcons\(\)/, 'module title icon cleanup must be applied to every upstream module');
 assert.match(injection, /value\.replace\(\/\^\\\\s\*\[\^\\\\p\{L\}\\\\p\{N\}\]\*\/u, ''\)/, 'module title icon cleanup must preserve Unicode title text after template escaping');
@@ -174,6 +175,9 @@ assert.match(injection, /var observationRoot = document\.documentElement;[\s\S]*
 assert.match(injection, /var nextBody = document\.body;[\s\S]*nextBody\.nodeType !== Node\.ELEMENT_NODE[\s\S]*brandObserver\.observe\(observedEtBody/, 'body observer must validate a current body before observing');
 assert.match(injection, /stripEtHeaderButtonIcons\(\);[\s\S]*expandEtNetworkModule\(\);[\s\S]*decorateEtElements\(\);[\s\S]*scheduleEtRailRefresh\(\);/, 'brand and network cleanup must rerun after upstream DOM replacement');
 assert.match(injection, /function expandEtNetworkModule\(\)/, 'network information module must have an explicit expanded default state');
+assert.match(injection, /module\.dataset\.etNetworkModule = 'true'/, 'network information module must expose a stable runtime state marker');
+assert.match(injection, /module\.classList\.toggle\('collapsed', !!networkCollapsed\)/, 'network information collapse must synchronize the outer module state');
+assert.match(injection, /module\.dataset\.etNetworkUserToggled = 'true'/, 'network information collapse must preserve the user-selected state across refreshes');
 assert.match(injection, /document\.addEventListener\('click', function \(event\) \{[\s\S]*closest\('\.module-title'\)/, 'module title clicks must settle expanded content immediately');
 assert.match(injection, /--button-bg: var\(--et-fg\)/, 'buttons must use the design-system ink primary base');
 assert.match(injection, /\.btn-secondary,[\s\S]*--button-bg: transparent/, 'secondary buttons must use the design-system transparent base');
@@ -197,6 +201,8 @@ assert.match(injection, /body\[data-et-page="admin"\] \.card-container,[\s\S]*bo
 assert.match(injection, /\.card-container \.module-title > svg,[\s\S]*display: none !important;/, 'decorative colored module SVG icons must be removed from the main page');
 assert.match(injection, /data-et-usage-oci-node/, 'OCI node facts must be contained within the usage panel');
 assert.match(injection, /<details class="et-usage-panel__config">/, 'Cloudflare statistics configuration must be collapsed by default');
+assert.match(injection, /\.et-usage-panel__config-summary::after \{[\s\S]*width: 18px;[\s\S]*-webkit-mask:/, 'Cloudflare statistics configuration must use the shared caret icon');
+assert.match(injection, /十进制 TB 月度余额[\s\S]*约 9\.09 TiB/, 'OCI balance wording must explain decimal TB versus client TiB display');
 assert.match(injection, /#cfUsageModule\s*\{\s*display: none !important;/, 'the standalone upstream Cloudflare progress module must be hidden');
 assert.match(injection, /const 前端注入PendingScript = `<script>[\s\S]*shift5-route-transition-pending/, 'Shift5 pending gate must be installed before first paint');
 assert.match(injection, /\.shift5-route-transition\s*\{[\s\S]*z-index: 9999[\s\S]*background: var\(--et-bg\)/, 'Shift5 overlay must cover the viewport with the page surface');

@@ -7677,6 +7677,24 @@ body[data-et-page="admin"] .module:not(.collapsed) .module-title .collapse-icon 
 body[data-et-page="admin"] .module.collapsed .module-title .collapse-icon {
 	transform: translateY(1px) rotate(-90deg) !important;
 }
+body[data-et-page="admin"] .module[data-et-network-module="true"]:not(.network-detail-collapsed) > .module-content,
+body[data-et-page="admin"] .module[data-et-network-module="true"]:not(.network-detail-collapsed) #network-module-content {
+	display: block !important;
+	height: auto !important;
+	overflow: visible !important;
+}
+body[data-et-page="admin"] .module[data-et-network-module="true"].network-detail-collapsed > .module-content,
+body[data-et-page="admin"] .module[data-et-network-module="true"].network-detail-collapsed #network-module-content {
+	display: none !important;
+	height: 0 !important;
+	overflow: hidden !important;
+}
+body[data-et-page="admin"] .module[data-et-network-module="true"] .module-title .collapse-icon {
+	transform: translateY(1px) rotate(0deg) !important;
+}
+body[data-et-page="admin"] .module[data-et-network-module="true"].network-detail-collapsed .module-title .collapse-icon {
+	transform: translateY(1px) rotate(-90deg) !important;
+}
 body[data-et-page="admin"] #subCustomEditor {
 	border: 1px solid var(--et-sand) !important;
 	border-radius: 8px !important;
@@ -8138,8 +8156,8 @@ pre,
 	background: var(--et-accent);
 }
 ::selection {
-	background: rgba(201, 100, 66, .2);
-	color: var(--et-ink);
+	background: color-mix(in srgb, var(--et-accent-2) 50%, transparent) !important;
+	color: var(--et-ink) !important;
 }
 html.dark-mode {
 	--et-paper: var(--et-dark-paper);
@@ -8477,8 +8495,8 @@ html.dark-mode ::-webkit-scrollbar-thumb:hover {
 	background: var(--et-accent);
 }
 html.dark-mode ::selection {
-	background: rgba(201, 100, 66, .42);
-	color: var(--et-white);
+	background: color-mix(in srgb, var(--et-accent-2) 50%, transparent) !important;
+	color: var(--et-ink) !important;
 }
 html.dark-mode button,
 html.dark-mode .btn,
@@ -8505,8 +8523,9 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	color: var(--button-fg-hover, var(--et-surface)) !important;
 }
 .et-oci-node-panel {
+	--et-oci-panel-pad: 22px;
 	margin-top: 22px;
-	padding: 22px;
+	padding: var(--et-oci-panel-pad);
 	border: 1px solid var(--et-line);
 	border-radius: var(--et-radius-card);
 	background: color-mix(in srgb, var(--et-surface) 92%, var(--et-bg));
@@ -8769,6 +8788,9 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	border-radius: var(--et-radius);
 	background: var(--et-paper-2);
 }
+.et-usage-panel .et-oci-node-panel__head {
+	width: calc(100% + var(--et-oci-panel-pad));
+}
 .et-usage-panel__config {
 	margin-top: 16px;
 	padding: 0;
@@ -8791,12 +8813,21 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	display: none;
 }
 .et-usage-panel__config-summary::after {
-	content: '+';
+	content: '';
+	width: 18px;
+	height: 18px;
+	flex: 0 0 auto;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95072 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M14.128 7.16482C14.3126 6.95983 14.6298 6.94336 14.835 7.12771C15.0402 7.31242 15.0567 7.62952 14.8721 7.83477L10.372 12.835L10.2939 12.9053C10.2093 12.9667 10.1063 13 9.99995 13C9.85833 12.9999 9.72264 12.9402 9.62788 12.835L5.12778 7.83477L5.0682 7.75273C4.95044 7.55225 4.98544 7.28926 5.16489 7.12771C5.34445 6.96617 5.60969 6.95939 5.79674 7.09744L5.87193 7.16482L9.99995 11.7519L14.128 7.16482Z'/%3E%3C/svg%3E") center / contain no-repeat;
 	color: var(--et-muted);
-	font: 400 22px/1 var(--et-font-sans);
+	transition: transform .2s ease-in-out;
 }
 .et-usage-panel__config[open] .et-usage-panel__config-summary::after {
-	content: '−';
+	transform: rotate(0deg);
+}
+.et-usage-panel__config:not([open]) .et-usage-panel__config-summary::after {
+	transform: rotate(-90deg);
 }
 .et-usage-panel__config-body {
 	padding: 0 0 2px;
@@ -9280,7 +9311,8 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		grid-column: auto !important;
 	}
 	.et-oci-node-panel {
-		padding: 18px;
+		--et-oci-panel-pad: 18px;
+		padding: var(--et-oci-panel-pad);
 	}
 	.et-oci-node-panel__head {
 		align-items: flex-start;
@@ -9681,7 +9713,7 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		var cfLimit = cfAvailable ? Number(cf.limit || 100000) : 0;
 		var cfUsed = cfAvailable ? Number(cf.total || 0) : 0;
 		setEtUsageText(panel, 'oci-main', ociAvailable ? formatEtUsageBytes(Math.max(0, ociLimit - ociUsed)) + ' / ' + formatEtUsageBytes(ociLimit) : '尚未收到 OCI 上报');
-		setEtUsageText(panel, 'oci-meta', ociAvailable ? '本月余额 · ' + formatEtUsageTime(oci.updatedAt) + (oci.interface ? ' · ' + oci.interface : '') : '网卡出站估算，不等同于账单精确值');
+		setEtUsageText(panel, 'oci-meta', ociAvailable ? '十进制 TB 月度余额 · 客户端可能按 TiB 显示约 9.09 TiB · ' + formatEtUsageTime(oci.updatedAt) + (oci.interface ? ' · ' + oci.interface : '') : '十进制 TB 网卡出站估算，不等同于账单精确值');
 		setEtUsageProgress(panel, 'oci', Math.max(0, ociLimit - ociUsed), ociLimit);
 		setEtUsageText(panel, 'cf-main', cfAvailable ? Math.max(0, cfLimit - cfUsed).toLocaleString('en-US') + ' / ' + cfLimit.toLocaleString('en-US') : 'Cloudflare 余额未配置');
 		setEtUsageText(panel, 'cf-meta', cfAvailable ? '今日余额 · Pages Functions + Workers 请求' : 'Workers Free 账户共享每日请求数');
@@ -10150,17 +10182,43 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 			return item.querySelector('.network-cards-container');
 		});
 		if (!module) return;
-		module.classList.remove('network-detail-collapsed');
-		var content = document.getElementById('network-module-content');
+		module.dataset.etNetworkModule = 'true';
+		if (module.dataset.etNetworkUserToggled === 'true') {
+			var preservedDetails = document.getElementById('network-module-content');
+			var preservedCollapsed = module.classList.contains('network-detail-collapsed') || (preservedDetails && window.getComputedStyle(preservedDetails).display === 'none');
+			module.classList.toggle('collapsed', !!preservedCollapsed);
+			var preservedContent = module.querySelector(':scope > .module-content');
+			if (preservedContent) {
+				preservedContent.style.display = preservedCollapsed ? 'none' : 'block';
+				preservedContent.style.height = preservedCollapsed ? '0px' : 'auto';
+				preservedContent.style.overflow = preservedCollapsed ? 'hidden' : 'visible';
+			}
+			var preservedIcon = module.querySelector('.collapse-icon');
+			if (preservedIcon) preservedIcon.style.transform = preservedCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+			module.dataset.etNetworkExpanded = preservedCollapsed ? 'false' : 'true';
+			return;
+		}
+		var firstRun = module.dataset.etNetworkInitialized !== 'true';
+		module.classList.remove('collapsed');
+		var content = module.querySelector(':scope > .module-content');
+		var networkDetails = document.getElementById('network-module-content');
 		if (content) {
 			content.style.display = 'block';
 			content.style.height = 'auto';
 			content.style.overflow = 'visible';
 		}
+		if (firstRun && networkDetails && networkDetails !== content) {
+			networkDetails.style.display = 'block';
+			networkDetails.style.height = 'auto';
+			networkDetails.style.overflow = 'visible';
+			module.classList.remove('network-detail-collapsed');
+		}
 		var icon = module.querySelector('.collapse-icon');
-		if (icon) icon.style.transform = 'rotate(0deg)';
-		module.dataset.etNetworkExpanded = 'true';
-		if (typeof window.startLatencyTest === 'function' && !module.dataset.etNetworkStarted) {
+		var isCollapsed = module.classList.contains('network-detail-collapsed') || (networkDetails && window.getComputedStyle(networkDetails).display === 'none');
+		if (icon) icon.style.transform = isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+		module.dataset.etNetworkExpanded = isCollapsed ? 'false' : 'true';
+		module.dataset.etNetworkInitialized = 'true';
+		if (firstRun && typeof window.startLatencyTest === 'function' && !module.dataset.etNetworkStarted) {
 			module.dataset.etNetworkStarted = 'true';
 			window.startLatencyTest();
 		}
@@ -10194,9 +10252,23 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		var title = event.target && event.target.closest ? event.target.closest('.module-title') : null;
 		if (!title || !title.parentElement) return;
 		var module = title.parentElement;
-		var content = module.querySelector('.module-content');
+		var content = module.querySelector(':scope > .module-content');
 		if (!content || !module.querySelector('.collapse-icon')) return;
+		if (module.querySelector('.network-cards-container')) module.dataset.etNetworkUserToggled = 'true';
 		setTimeout(function () {
+			if (module.querySelector('.network-cards-container')) {
+				module.dataset.etNetworkModule = 'true';
+				var networkDetails = document.getElementById('network-module-content');
+				var networkCollapsed = module.classList.contains('network-detail-collapsed') || (networkDetails && window.getComputedStyle(networkDetails).display === 'none');
+				module.classList.toggle('collapsed', !!networkCollapsed);
+				content.style.display = networkCollapsed ? 'none' : 'block';
+				content.style.height = networkCollapsed ? '0px' : 'auto';
+				content.style.overflow = networkCollapsed ? 'hidden' : 'visible';
+				var networkIcon = module.querySelector('.collapse-icon');
+				if (networkIcon) networkIcon.style.transform = networkCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+				module.dataset.etNetworkExpanded = networkCollapsed ? 'false' : 'true';
+				return;
+			}
 			if (module.classList.contains('collapsed') || module.classList.contains('network-detail-collapsed')) return;
 			content.style.display = 'block';
 			content.style.height = 'auto';
