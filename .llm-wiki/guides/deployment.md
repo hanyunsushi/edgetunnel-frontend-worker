@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-08-27
+updated: 2026-09-01
 ---
 
 # Cloudflare Pages Deployment
@@ -26,8 +26,9 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Current Release
 
-- Production deployment: `75ac5306-665b-4f0d-b837-40ce26841fd8`.
-- Source commit: `55c1644`.
+- Production deployment: `7c210ff4-c508-41b0-9f9e-130e51089dd1`.
+- Source commit: `5c6316f`.
+- Deployment URL: `https://7c210ff4.creeperxladders.pages.dev`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 
 ## Rollback
