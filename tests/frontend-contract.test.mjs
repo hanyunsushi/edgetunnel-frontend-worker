@@ -211,6 +211,7 @@ assert.match(injection, /html\.shift5-route-transition-pending body > [*]:not\(#
 assert.match(injection, /body\[data-et-page="login"\] \.sidebar,[\s\S]*display: none !important;/, 'login page must not expose the sidebar');
 assert.match(injection, /body\[data-et-page="login"\] \.et-zero-shell\s*\{\s*display: none !important;/, 'login shell must remain hidden');
 assert.match(injection, /function syncEtOverviewTitle\(root\)[\s\S]*Kreeproxy设置总览/, 'admin page title must match the first sidebar label exactly');
+assert.match(injection, /#pageTitle::after \{\s*content: none !important;/, 'admin overview title must not add a decorative suffix that differs from the sidebar label');
 assert.match(injection, /\.et-oci-node-panel__head \{[\s\S]*flex-direction: row;[\s\S]*justify-content: space-between;/, 'OCI status must remain aligned to the panel header right edge on mobile');
 assert.match(injection, /var selectors = '\.header-buttons button, #modeToggleBtn, \.btn-reset, \.btn-qrcode, \.btn-all-logs, \.btn-ech-help, \.btn-notification-config, \.btn-clear-config, \.module button'/, 'ECH and notification buttons must share icon cleanup');
 assert.match(injection, /body\[data-et-page="admin"\] \.btn-all-logs\s*\{[\s\S]*background: transparent !important;[\s\S]*text-decoration: underline !important;/, 'all logs must use the design-system underlined text action');

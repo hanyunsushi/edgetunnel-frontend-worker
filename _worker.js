@@ -7724,6 +7724,9 @@ body[data-et-page="admin"] #subCustomEditor:focus-within {
 	font-style: italic !important;
 	margin-left: .02em !important;
 }
+#pageTitle::after {
+	content: none !important;
+}
 .page-subtitle,
 .footer-hint,
 .form-group label,
