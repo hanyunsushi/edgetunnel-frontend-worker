@@ -201,6 +201,7 @@ assert.match(injection, /#cfUsageModule\s*\{\s*display: none !important;/, 'the 
 assert.match(injection, /const 前端注入PendingScript = `<script>[\s\S]*shift5-route-transition-pending/, 'Shift5 pending gate must be installed before first paint');
 assert.match(injection, /\.shift5-route-transition\s*\{[\s\S]*z-index: 9999[\s\S]*background: var\(--et-bg\)/, 'Shift5 overlay must cover the viewport with the page surface');
 assert.match(injection, /block\.animate\(\[\{ clipPath: 'inset\(0 0 100% 0\)' \}[\s\S]*duration: 1600[\s\S]*cubic-bezier\(\.16,1,\.3,1\)/, 'Shift5 blocks must use the website clip-path timing contract');
+assert.match(injection, /if \(style\.display === 'none'\) return false;\s*return shift5Root\.classList\.contains\('shift5-route-transition-pending'\) \|\| style\.visibility !== 'hidden';/, 'Shift5 must not filter pending-gated blocks before the reveal starts');
 assert.match(injection, /node\.animate\(\[\{ transform: 'translateY\(100%\)', opacity: 0 \}[\s\S]*delay: 280/, 'Shift5 content must rise in with the website timing contract');
 assert.match(injection, /startEtShift5Leave\(url\.href\)/, 'same-origin page links must use the Shift5 leave transition');
 assert.match(injection, /event\.button != null && event\.button !== 0/, 'route transitions must allow keyboard or programmatic clicks without a button value while ignoring non-primary pointers');
@@ -209,6 +210,8 @@ assert.match(injection, /window\.toggleUserMode = function \(\) \{ runEtShift5Mo
 assert.match(injection, /html\.shift5-route-transition-pending body > [*]:not\(#edgetunnel-zero-shell\):not\(\.shift5-route-transition\)/, 'pending gate must hide page content until reveal');
 assert.match(injection, /body\[data-et-page="login"\] \.sidebar,[\s\S]*display: none !important;/, 'login page must not expose the sidebar');
 assert.match(injection, /body\[data-et-page="login"\] \.et-zero-shell\s*\{\s*display: none !important;/, 'login shell must remain hidden');
+assert.match(injection, /function syncEtOverviewTitle\(root\)[\s\S]*Kreeproxy设置总览/, 'admin page title must match the first sidebar label exactly');
+assert.match(injection, /\.et-oci-node-panel__head \{[\s\S]*flex-direction: row;[\s\S]*justify-content: space-between;/, 'OCI status must remain aligned to the panel header right edge on mobile');
 assert.match(injection, /var selectors = '\.header-buttons button, #modeToggleBtn, \.btn-reset, \.btn-qrcode, \.btn-all-logs, \.btn-ech-help, \.btn-notification-config, \.btn-clear-config, \.module button'/, 'ECH and notification buttons must share icon cleanup');
 assert.match(injection, /body\[data-et-page="admin"\] \.btn-all-logs\s*\{[\s\S]*background: transparent !important;[\s\S]*text-decoration: underline !important;/, 'all logs must use the design-system underlined text action');
 assert.match(injection, /body\[data-et-page="admin"\] \.header-buttons \.btn-mode-toggle\s*\{[\s\S]*--button-bg: var\(--et-accent-2\)[\s\S]*box-shadow: 0 0 0 var\(--button-spacer\)/, 'mode button must use the complete Clay button contract');

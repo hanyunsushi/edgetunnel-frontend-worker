@@ -9281,8 +9281,9 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 	}
 	.et-oci-node-panel__head {
 		align-items: flex-start;
-		flex-direction: column;
-		gap: 10px;
+		flex-direction: row;
+		justify-content: space-between;
+		gap: 16px;
 	}
 	.et-oci-node-panel__facts {
 		grid-template-columns: 1fr;
@@ -9368,7 +9369,8 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 				if (card && card.classList.contains('simple-mode') && node.classList.contains('advanced-module')) return false;
 			}
 			var style = window.getComputedStyle(node);
-			return style.display !== 'none' && style.visibility !== 'hidden';
+			if (style.display === 'none') return false;
+			return shift5Root.classList.contains('shift5-route-transition-pending') || style.visibility !== 'hidden';
 		});
 	}
 	function waitForEtShift5Ready() {
@@ -9559,6 +9561,12 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 			});
 		});
 	}
+	function syncEtOverviewTitle(root) {
+		if ('${页面类型}' !== 'admin') return;
+		var title = (root || document).querySelector ? (root || document).querySelector('#pageTitle') : null;
+		if (!title) title = document.getElementById('pageTitle');
+		if (title && title.textContent !== 'Kreeproxy设置总览') title.textContent = 'Kreeproxy设置总览';
+	}
 	try {
 		var savedTheme = window.localStorage && localStorage.getItem('theme');
 		var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -9592,6 +9600,7 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 	}
 	ensureEtShell();
 	syncBrandText(document.body);
+	syncEtOverviewTitle(document.body);
 	function patchEtOnlineOptimizeLibrary() {
 		if ('${页面类型}' !== 'admin' || !document.body) return;
 		var template = document.getElementById('onlineOptimizeTemplate');
@@ -10197,6 +10206,7 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		observeEtCurrentBody();
 		ensureEtShell();
 		syncBrandText(document.body);
+		syncEtOverviewTitle(document.body);
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
 		stripEtHeaderButtonIcons();
@@ -10259,12 +10269,13 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 						shouldRefreshRail = true;
 					} else if (node.nodeType === Node.TEXT_NODE) normalizeBrandNode(node);
 				});
-				if (mutation.type === 'characterData') {
+			if (mutation.type === 'characterData') {
 					normalizeBrandNode(mutation.target);
 					shouldRefreshRail = true;
 				}
 			});
 			document.title = brandText;
+			syncEtOverviewTitle(document.body);
 			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
 			if (shouldRefreshRail) {
 					ensureEtShell();
