@@ -26,9 +26,9 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Current Release
 
-- Production deployment: `259dd46c-3e35-4f8b-996a-baf4d8cb0dac`.
-- Source commit: `013fe6c`.
-- Deployment URL: `https://259dd46c.creeperxladders.pages.dev`.
+- Production deployment: `b50fce08-712f-4d1d-8259-f9c798c9a350`.
+- Source commit: `4a34b73`.
+- Deployment URL: `https://b50fce08.creeperxladders.pages.dev`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 - Browser verification for this release confirmed `/login` has no sidebar, mobile drawer toggle or overlay, the Shift5 pending class clears after initialization, and a fresh login tab recorded no console warnings or errors. Production `/admin` refresh sampling showed the overlay opacity fade and active block `clip-path` progression before cleanup; the custom domain and deployment URL returned matching injected content hashes.
 
