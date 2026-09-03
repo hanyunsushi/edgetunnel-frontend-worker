@@ -1,24 +1,32 @@
 ---
 title: EdgeTunnel Testing
-updated: 2026-09-01
+updated: 2026-09-03
 ---
 
 # Testing
 
-```bash
-npm run check
-npm test
-npm run index:build
-npm run verify
-git diff --check
-```
+## Verification levels
+
+| Level | Command | When |
+| --- | --- | --- |
+| Fast | `npm run check` | After changing `_worker.js` |
+| Contract | `npm test` | After Worker, auth, subscription or frontend locator changes |
+| Index | `npm run index:build` | After source structure changes or stale index reports |
+| Full | `npm run verify` | Before commit, push or deployment; includes fast, contract and index checks |
+| Diff | `git diff --check` | Before every commit |
 
 ## Coverage
 
 - `worker-behavior.test.mjs`: proxy preservation, subscription conversion and authentication compatibility.
-- `frontend-contract.test.mjs`: injection marker, design tokens, forbidden control hooks, stable locators, usage percentages/AWS colors, Shift5 route-transition timing and keyboard/programmatic link activation, pending-gated block retention, overview-title/OCI alignment contracts, login/sidebar separation, mode-aware rail labels and button icon/link contracts, plus custom-node card probes.
+- `frontend-contract.test.mjs`: injection markers, design tokens, forbidden control hooks, stable locators, balance percentages/solid color semantics, Shift5 route-transition timing and keyboard/programmatic link activation, pending-gated block retention, overview-title/OCI alignment contracts, login/sidebar separation, mode-aware rail labels and button icon/link contracts, plus custom-node editor probes.
 - `frontend-index.test.mjs`: route map, interaction registry and generated index.
 
-Browser verification is required for real `/login` presentation and for `/admin` changes involving the side rail, forms or save controls. After initialization, read the DOM and confirm there are no console `error`/`warn` entries; this catches injected observer loops that do not affect the HTTP response.
+Browser verification is required for real `/login` presentation and for `/admin` changes involving the side rail, forms, save controls, module visibility or transitions. Treat HTTP reachability, DOM contracts, console output and persisted responses as separate checks. After initialization, read the DOM and confirm there are no console `error`/`warn` entries; this catches injected observer loops that do not affect the HTTP response.
 
-For Shift5 changes, verify the pending class is present before the body-end script settles, the overlay uses `z-index: 9999`, refresh samples show an active `clip-path`/content transform before completion, and the destination DOM clears `shift5-route-transition-pending` after the font/media readiness gate. On `/login`, assert no `.sidebar`, `.et-zero-mobile-toggle` or `.et-zero-mobile-overlay` exists; on `/admin`, assert the page heading and first rail link are both `Kreeproxy设置总览`, the OCI status remains right-aligned at the mobile breakpoint, and simple/expert mode changes rebuild the visible route set.
+For Shift5 changes, verify the pending class is present before the body-end script settles, the overlay uses `z-index: 9999`, refresh samples show an active `clip-path`/content transform before completion, and the destination DOM clears `shift5-route-transition-pending` after the font/media readiness gate. On `/login`, assert no `.sidebar`, `.et-zero-mobile-toggle` or `.et-zero-mobile-overlay` exists; on `/admin`, assert the page heading and first rail link are both `Kreeproxy设置总览`, the OCI status remains right-aligned at the mobile breakpoint, simple/expert mode changes rebuild the visible route set, and the original node editor/test controls remain present. For subscription or OCI changes, also verify the relevant Worker response and headers without exposing credentials.
+
+## Test ownership
+
+- `worker-behavior.test.mjs` protects proxy preservation, subscription conversion and authentication compatibility.
+- `frontend-contract.test.mjs` protects injected markers, design tokens, stable locators, forbidden upstream hooks, usage semantics and Shift5 lifecycle contracts.
+- `frontend-index.test.mjs` protects the route map, interaction registry and generated index.

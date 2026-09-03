@@ -1,6 +1,6 @@
 ---
 title: Frontend Injection
-updated: 2026-09-01
+updated: 2026-09-03
 sources:
   - _worker.js#注入前端页面
   - tests/frontend-contract.test.mjs
@@ -59,4 +59,4 @@ The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero
 - Usage bars represent remaining balance and use one solid HSL color selected by balance percentage, from red at 0% to green at 100%; no internal gradient is used.
 - Header mode toggle uses a Clay filled action, reset matches the quiet outlined logout treatment, and the three optimization actions use ink-black primary buttons. Decorative QR-code emoji are stripped from QR controls.
 - The `全部日志` action is an always-underlined design-system text link. Decorative leading glyphs are stripped from ECH, Cloudflare CDN, subscription conversion and message-notification module buttons as well as the header and QR actions.
-- Browser acceptance for admin injection includes a complete DOM read and zero console `error`/`warn` entries after initialization; a successful HTTP response alone is insufficient. The current production deployment is `b50fce08-712f-4d1d-8259-f9c798c9a350` from source `4a34b73`; fresh login verification is clean, and admin refresh samples show the overlay fade plus progressive `clip-path` reveal before cleanup.
+- Browser acceptance for admin injection includes a complete DOM read and zero console `error`/`warn` entries after initialization; a successful HTTP response alone is insufficient. The last verified release was deployment `259dd46c-3e35-4f8b-996a-baf4d8cb0dac` from source `013fe6c` on 2026-09-01; current production must be confirmed with Wrangler before being reported. Fresh login verification was clean, and admin refresh samples showed the overlay fade plus progressive `clip-path` reveal before cleanup.

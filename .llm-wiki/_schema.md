@@ -1,7 +1,7 @@
 ---
 title: Wiki Schema
-updated: 2026-09-01
-last_synced_commit: 013fe6c
+updated: 2026-09-03
+last_synced_commit: 7aa8f74
 commit_policy: committed
 authority_entry: ../agent.md
 ---
@@ -44,3 +44,4 @@ authority_entry: ../agent.md
 - Every page is reachable from `_index.md` within two clicks.
 - Source references use paths and stable symbols when available.
 - Git owns history; this Wiki never creates or retains `_log.md`.
+- The project authority owns workflow, release facts and runtime boundaries; Wiki pages link back instead of duplicating those facts.
