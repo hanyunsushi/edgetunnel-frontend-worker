@@ -1,6 +1,6 @@
 ---
 title: Subscription and Proxy Semantics
-updated: 2026-08-28
+updated: 2026-09-06
 sources:
   - _worker.js
   - tests/worker-behavior.test.mjs
@@ -24,7 +24,7 @@ sources:
 
 - `oci-node.json` is independent from `config.json` and is available only through authenticated `GET`/`POST /admin/oci-node.json`.
 - `GET` masks the password and uses `Cache-Control: no-store`; `POST` validates fields before saving.
-- When enabled, mixed output receives one Shadowrocket-compatible `anytls://` URI using `peer`, optional `insecure`, `udp=1` and the server certificate pin as `hpkp`; Sing-box JSON receives one `anytls` outbound and selector reference, and final Clash/Mihomo YAML receives one `💎 OCI-🇸🇬Singapore` proxy in the existing `🚀 节点选择` group. The generated ACL4SSR rules remain the client-side routing source; no OCI-specific client rule set is created.
+- When enabled, mixed output receives one Shadowrocket-compatible `anytls://` URI using `peer`, optional `insecure`, `udp=1` and the server certificate pin as `hpkp`; Sing-box JSON receives one `anytls` outbound and selector reference, and final Clash/Mihomo YAML receives one `💎 OCI-🇸🇬Singapore` proxy definition plus one reference in the existing `🚀 节点选择` group. Because the converter may carry OCI over from mixed input, the final Clash patch removes same-name converted definitions/references before writing the canonical pair. The generated ACL4SSR rules remain the client-side routing source; no OCI-specific client rule set is created.
 - The current OCI record uses a self-signed certificate, so `skipCertVerify` is enabled and serializes as `insecure=1`, `insecure: true` or `skip-cert-verify: true` per client format. The SHA-256 certificate fingerprint remains pinned; this setting is limited to the OCI AnyTLS node.
 - Surge, Quantumult X and Loon outputs are left unchanged because their native AnyTLS serialization is not reliable here; emitting incompatible syntax would invalidate the whole subscription.
 - Production validation uses the custom-domain subscription ingress; the Pages default host may serve an unrelated Nginx page and must not be used as the subscription URL.

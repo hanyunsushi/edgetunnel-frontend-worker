@@ -1,6 +1,6 @@
 ---
 title: Frontend Injection
-updated: 2026-09-03
+updated: 2026-09-06
 sources:
   - _worker.js#注入前端页面
   - tests/frontend-contract.test.mjs

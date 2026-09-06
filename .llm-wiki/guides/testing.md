@@ -1,6 +1,6 @@
 ---
 title: EdgeTunnel Testing
-updated: 2026-09-03
+updated: 2026-09-06
 ---
 
 # Testing
@@ -27,6 +27,6 @@ For Shift5 changes, verify the pending class is present before the body-end scri
 
 ## Test ownership
 
-- `worker-behavior.test.mjs` protects proxy preservation, subscription conversion and authentication compatibility.
+- `worker-behavior.test.mjs` protects proxy preservation, subscription conversion, authentication compatibility and idempotent OCI replacement when a converter already emitted the node.
 - `frontend-contract.test.mjs` protects injected markers, design tokens, stable locators, forbidden upstream hooks, usage semantics and Shift5 lifecycle contracts.
 - `frontend-index.test.mjs` protects the route map, interaction registry and generated index.

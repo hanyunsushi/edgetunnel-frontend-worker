@@ -240,8 +240,25 @@ function 添加OCI节点到Clash订阅(Clash原始订阅内容, OCI节点) {
 	if (!OCI节点?.enabled) return Clash原始订阅内容;
 	let yaml = String(Clash原始订阅内容 || '')
 		.replace(/^  # kreeper-oci-node:start\n[\s\S]*?^  # kreeper-oci-node:end\n?/m, '')
-		.replace(/^      # kreeper-oci-node-selection\n      - "💎 OCI-🇸🇬Singapore"\n?/m, '');
+		.replace(/^      # kreeper-oci-node-selection\n?/m, '');
 	const 行 = yaml.split('\n');
+	const 代理区开始 = 行.findIndex(当前行 => /^proxies:\s*(?:\[\])?\s*$/.test(当前行));
+	if (代理区开始 !== -1 && !/^proxies:\s*\[\]\s*$/.test(行[代理区开始])) {
+		// 转换器可能已从 mixed 输入生成 OCI；删除整个同名代理块后再写入规范定义。
+		for (let i = 代理区开始 + 1; i < 行.length;) {
+			if (/^[a-zA-Z][\w-]*:\s*(?:\[\])?\s*$/.test(行[i])) break;
+			if (/^  - /.test(行[i]) && 行[i].includes(OCI节点名称)) {
+				行.splice(i, 1);
+				while (i < 行.length && (/^(?:    |      |        )/.test(行[i]) || /^\s*$/.test(行[i]))) 行.splice(i, 1);
+				continue;
+			}
+			i++;
+		}
+	}
+	// 组内同名条目只是引用，但也必须去重，避免转换器和本函数各写入一次。
+	for (let i = 行.length - 1; i >= 0; i--) {
+		if (/^      - /.test(行[i]) && 行[i].includes(OCI节点名称)) 行.splice(i, 1);
+	}
 	const 空代理开始 = 行.findIndex(当前行 => /^proxies:\s*\[\]\s*$/.test(当前行));
 	if (空代理开始 !== -1) {
 		const 空代理字段 = [
