@@ -95,6 +95,9 @@ assert.match(injection, /class="relative"><button data-testid="common-version-ba
 assert.match(injection, /bg-\[var\(--anthropic-raised\)\] text-\[var\(--anthropic-muted\)\]/, 'version trigger must retain the Sub2API neutral raised-surface classes');
 assert.match(injection, /data-testid="common-version-badge-dropdown" hidden/, 'version badge must expose the source dropdown state');
 assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
+assert.match(injection, /\.sidebar-logo\s*\{[\s\S]*flex: 0 0 2\.25rem;[\s\S]*background: var\(--et-paper-2\);[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo container must use the Sub2API paper surface contract');
+assert.match(injection, /\.sidebar-logo img\s*\{[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo image must use the source neutral image treatment');
+assert.doesNotMatch(injection, /\.sidebar-logo\s*\{[^}]*--et-brand-logo-url/, 'sidebar logo must not double-render the logo as a CSS background');
 assert.match(injection, /\.sidebar-header-collapsed\s*\{[\s\S]*padding-left: 18px;[\s\S]*padding-right: 18px;/, 'sidebar header collapse spacing must match AppSidebar source');
 assert.match(injection, /\.sidebar-brand-collapsed\s*\{[\s\S]*max-width: 0;[\s\S]*transform: translateX\(-4px\);/, 'sidebar brand collapse animation must match AppSidebar source');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');

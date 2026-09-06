@@ -9220,16 +9220,15 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	border-radius: 8px;
 }
 .sidebar-logo {
-	width: 36px;
-	height: 36px;
-	border-radius: 8px;
-	background: var(--et-brand-logo-url, none) center / 86% no-repeat, var(--et-surface);
+	flex: 0 0 2.25rem;
+	min-width: 2.25rem;
+	background: var(--et-paper-2);
+	box-shadow: none;
+	filter: none;
 }
-.sidebar-logo-image {
-	display: block;
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
+.sidebar-logo img {
+	box-shadow: none;
+	filter: none;
 }
 body.et-zero-sidebar-collapsed .sidebar.et-zero-rail {
 	width: 72px;
