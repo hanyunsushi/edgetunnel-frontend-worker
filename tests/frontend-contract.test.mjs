@@ -73,8 +73,8 @@ assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must 
 assert.match(injection, /brandText = 'Kreeproxy'/, 'brand text must use Kreeproxy');
 assert.match(injection, /Kreeproxy/, 'Kreeproxy brand text must be present in the injected shell');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
-assert.match(injection, /data:image\/png;base64,/, 'desktop logo must use the desktop PNG data URI');
-assert.match(injection, /iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAYAAAB\/HSuDAAAQAElEQVR4nOzdCZxdZX0/, 'desktop logo must embed the desktop ko-logo-transparent.png source');
+assert.match(injection, /data:image\/svg\+xml;base64,/, 'desktop logo must use the Sub2API SVG data URI');
+assert.match(injection, /U3ViMkFQSTwvdGl0bGU+/, 'desktop logo must embed the Sub2API logo.svg source');
 assert.match(injection, /<img src="' \+ brandLogoDataUri \+ '"/, 'desktop logo image must receive the runtime data URI rather than a literal template placeholder');
 assert.doesNotMatch(injection, /<img src="\\\\\$\{brandLogoDataUri\}"/, 'desktop logo image must not ship the unresolved template placeholder');
 assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
@@ -82,7 +82,7 @@ assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must
 assert.match(source, /Website品牌资源路径[\s\S]*__kreeper-brand\/lottie\.min\.js/, 'website Lottie runtime must be served through a fixed Worker asset route');
 assert.match(source, /Website品牌资源路径[\s\S]*kreeper-logo-lottie-black\.json/, 'website expanded brand animation JSON must be served through a fixed Worker asset route');
 assert.doesNotMatch(injection, /data-et-sidebar-lottie|sidebar-brand-motion|kreeper-logo-lottie-black\.json/, 'sidebar brand must not mount the legacy Lottie wordmark');
-assert.match(injection, /link\.type = 'image\/png'/, 'favicon and touch icon links must declare the PNG MIME type');
+assert.match(injection, /link\.type = 'image\/svg\+xml'/, 'favicon and touch icon links must declare the SVG MIME type');
 assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
 assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatable after remote page re-renders');
 assert.match(injection, /function rebuildEtRail\(\)/, 'rail must be rebuildable after section changes');
@@ -91,9 +91,12 @@ assert.match(injection, /<aside class="sidebar et-zero-rail w-\[220px\](?: [^"]+
 assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'injected rail must use the AppSidebar header structure');
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
 assert.match(injection, /class="sidebar-brand-title" data-testid="et-zero-brand-name"[^>]*>Kreeproxy<\/a>/, 'sidebar header must show the website name as a direct title link');
-assert.match(injection, /class="sidebar-version" data-testid="et-zero-version">v\$\{Version\.split\(' '\)\[0\]\}<\/span>/, 'version must be plain metadata text without a button or wrapper');
+assert.match(injection, /class="relative"><button data-testid="common-version-badge-button-toggle-dropdown"[^>]*class="flex items-center gap-1\.5 rounded-lg px-2 py-1 text-xs transition-colors(?: [^"]+)?"/, 'version must use the Sub2API VersionBadge trigger structure');
+assert.match(injection, /bg-\[var\(--anthropic-raised\)\] text-\[var\(--anthropic-muted\)\]/, 'version trigger must retain the Sub2API neutral raised-surface classes');
+assert.match(injection, /data-testid="common-version-badge-dropdown" hidden/, 'version badge must expose the source dropdown state');
 assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
-assert.doesNotMatch(injection, /common-version-badge-button-toggle-dropdown|common-version-badge-dropdown|sidebar-version-badge|sidebar-version-button|sidebar-version-dropdown/, 'sidebar version must not render an independent container or dropdown');
+assert.match(injection, /\.sidebar-header-collapsed\s*\{[\s\S]*padding-left: 18px;[\s\S]*padding-right: 18px;/, 'sidebar header collapse spacing must match AppSidebar source');
+assert.match(injection, /\.sidebar-brand-collapsed\s*\{[\s\S]*max-width: 0;[\s\S]*transform: translateX\(-4px\);/, 'sidebar brand collapse animation must match AppSidebar source');
 assert.match(injection, /class="sidebar-nav(?: scrollbar-hide)?" aria-label="Page sections"/, 'injected rail must use the AppSidebar nav structure');
 assert.doesNotMatch(injection, /et-zero-rail-toggle" data-testid="et-zero-rail-toggle/, 'sidebar rail must not render a bottom collapse control');
 assert.match(injection, /\.sidebar-link:hover,[\s\S]*background: #f0eee6 !important;[\s\S]*color: #141413 !important;/, 'sidebar hover and active colors must match Sub2API anthropic-section/fg tokens');
