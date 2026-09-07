@@ -22,7 +22,7 @@ for (const token of [
 	'data-testid="et-zero-rail"',
 	'data-testid="et-zero-rail-list"',
 	'data-testid="et-zero-side-index"',
-	"link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1))",
+	'data-testid="et-zero-rail-link-\' + (index + 1) + \'"',
 	"panel.setAttribute('data-testid', 'et-oci-node-panel')",
 	"panel.setAttribute('data-testid', 'et-usage-panel')",
 	'data-testid="et-cf-usage-config-toggle"',
@@ -99,7 +99,8 @@ assert.match(injection, /shell\.classList\.remove\('et-zero-shell-pending'\);[\s
 assert.match(injection, /var staticRailSections = \[[\s\S]*'Kreeproxy设置总览'[\s\S]*'查看操作日志'/, 'sidebar labels must be emitted in the initial shell');
 assert.match(injection, /data-et-rail-index/, 'static sidebar links must expose their stable indexes before upstream sections settle');
 assert.match(injection, /function setEtSidebarReady\(ready\)/, 'sidebar reveal state must be explicit');
-assert.match(injection, /function scheduleEtSidebarReveal\(signature\)[\s\S]*currentSignature === signature[\s\S]*setEtSidebarReady\(true\)/, 'sidebar must reveal only after its section signature is stable');
+assert.doesNotMatch(injection, /railLinks\.slice\(sections\.length\)\.forEach\(function \(link\) \{ link\.hidden = true; \}\)/, 'sidebar rebuild must not hide links while upstream sections are still loading');
+assert.doesNotMatch(injection, /settingsTitle\.hidden = sections\.length <= 4|otherTitle\.hidden = sections\.length <= 7/, 'sidebar group titles must not appear after a delayed section-discovery pass');
 assert.match(injection, /class="relative"><button data-testid="common-version-badge-button-toggle-dropdown"[^>]*class="flex items-center gap-1\.5 rounded-lg px-2 py-1 text-xs transition-colors(?: [^"]+)?"/, 'version must use the Sub2API VersionBadge trigger structure');
 assert.match(injection, /bg-\[var\(--anthropic-raised\)\] text-\[var\(--anthropic-muted\)\]/, 'version trigger must retain the Sub2API neutral raised-surface classes');
 assert.match(injection, /\.sidebar-brand \.relative > button \{[\s\S]*background: transparent !important;/, 'version trigger must not render a visible gray background');
@@ -179,7 +180,7 @@ assert.match(injection, /host\.querySelector\('\.page-header, \.header'\)/, 'usa
 assert.match(injection, /var klHeader = document\.querySelector\('\.card-container > \.header, \.card-container > \.page-header/, 'KL settings header must be identified as the first sidebar section');
 assert.match(injection, /var usagePanel = document\.getElementById\('kreeper-usage-panel'\)/, 'usage panel must be available as the second sidebar section');
 assert.match(injection, /\[klHeader, usagePanel\]\.forEach\(function \(section\)/, 'sidebar section order must start with KL settings then usage');
-assert.match(injection, /section\.classList\.contains\('header'\).*'Kreeproxy设置总览'/, 'first sidebar item must be labeled Kreeproxy overview');
+assert.match(injection, /staticRailSections = \[[\s\S]*'Kreeproxy设置总览',[\s\S]*'余额'/, 'first sidebar item must be emitted as Kreeproxy overview before runtime section discovery');
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*display: inline-block !important;/, 'module collapse controls must remain visible after decorative SVG removal');
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*background-color: currentColor !important;[\s\S]*mask:/, 'module collapse controls must use the design-system caret mask');
 assert.match(injection, /\.module\.collapsed \.module-title \.collapse-icon \{[\s\S]*transform: translateY\(1px\) rotate\(-90deg\) !important;/, 'module collapse controls must rotate with the Sub2API caret motion');

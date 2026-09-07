@@ -10231,8 +10231,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var shell = ensureEtShell();
 		if (!shell) return;
 		var list = document.querySelector('[data-testid="et-zero-rail-list"]');
-		var settingsTitle = list && list.querySelector('[data-et-sidebar-group="settings"]');
-		var otherTitle = list && list.querySelector('[data-et-sidebar-group="other"]');
 		var toggle = document.querySelector('.et-zero-rail-toggle');
 		var mobileToggle = document.querySelector('.et-zero-mobile-toggle');
 		var mobileOverlay = document.querySelector('.et-zero-mobile-overlay');
@@ -10249,39 +10247,20 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			if (!section.id) section.id = 'et-zero-section-' + (index + 1);
 		});
 		var signature = etSectionSignature(sections);
-		if (!sections.length) {
-			list.dataset.signature = '';
-			return;
-		}
-		if (list.dataset.signature === signature && list.children.length) {
-			attachEtVersionBadge();
-			return;
-		}
-		list.dataset.signature = signature;
+		if (signature) list.dataset.signature = signature;
 		if (window.__edgetunnelRailObserver && typeof window.__edgetunnelRailObserver.disconnect === 'function') {
 			window.__edgetunnelRailObserver.disconnect();
 			window.__edgetunnelRailObserver = null;
 		}
 		var railLinks = Array.prototype.slice.call(list.querySelectorAll('.et-zero-rail-link'));
-		sections.forEach(function (section, index) {
-			var link = railLinks[index];
-			if (!link) return;
-			var linkGroup = index < 4 ? 'primary' : (index < 7 ? 'settings' : 'other');
-			var linkClass = linkGroup === 'primary' ? 'sidebar-link mb-1' : (linkGroup === 'settings' ? 'sidebar-link sidebar-subsection-link sidebar-system-child-link mb-0.5 py-1.5' : 'sidebar-link sidebar-subsection-link sidebar-other-child-link mb-0.5 py-1.5');
-			link.className = linkClass + ' et-zero-rail-link' + (index === 0 ? ' sidebar-link-active is-active' : '');
+		var simpleMode = !!(document.querySelector('.card-container') && document.querySelector('.card-container').classList.contains('simple-mode'));
+		railLinks.forEach(function (link, index) {
+			var section = sections[index];
 			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
-			link.setAttribute('data-et-rail-index', index);
-			link.hidden = false;
-			link.href = '#' + section.id;
-			var linkLabel = section.classList.contains('header') || section.classList.contains('page-header') ? 'Kreeproxy设置总览' : navLabelFromSection(section, 'Section ' + (index + 1));
-			link.querySelector('.et-zero-rail-label').textContent = linkLabel;
-			link.querySelector('.sidebar-initial').textContent = linkLabel.trim().slice(0, 1).toUpperCase();
-			link.title = linkLabel;
+			if (section) link.href = '#' + section.id;
+			link.hidden = simpleMode && !section;
 			bindEtRailLink(link, index, mobileToggle, mobileOverlay);
 		});
-		railLinks.slice(sections.length).forEach(function (link) { link.hidden = true; });
-		if (settingsTitle) settingsTitle.hidden = sections.length <= 4;
-		if (otherTitle) otherTitle.hidden = sections.length <= 7;
 		syncEtRailCollapsedState();
 		if ('IntersectionObserver' in window) {
 			var links = railLinks.slice(0, sections.length);
