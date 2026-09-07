@@ -73,8 +73,8 @@ assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must 
 assert.match(injection, /brandText = 'Kreeproxy'/, 'brand text must use Kreeproxy');
 assert.match(injection, /Kreeproxy/, 'Kreeproxy brand text must be present in the injected shell');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
-assert.match(injection, /data:image\/svg\+xml;base64,/, 'desktop logo must use the Sub2API SVG data URI');
-assert.match(injection, /U3ViMkFQSTwvdGl0bGU+/, 'desktop logo must embed the Sub2API logo.svg source');
+assert.match(injection, /data:image\/png;base64,/, 'desktop logo must use the project PNG data URI');
+assert.match(injection, /iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W\//, 'desktop logo must embed the project ko-logo-transparent.png source');
 assert.match(injection, /<img src="' \+ brandLogoDataUri \+ '"/, 'desktop logo image must receive the runtime data URI rather than a literal template placeholder');
 assert.doesNotMatch(injection, /<img src="\\\\\$\{brandLogoDataUri\}"/, 'desktop logo image must not ship the unresolved template placeholder');
 assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
@@ -82,7 +82,7 @@ assert.match(injection, /data-et-brand-logo/, 'favicon and touch icon links must
 assert.match(source, /Website品牌资源路径[\s\S]*__kreeper-brand\/lottie\.min\.js/, 'website Lottie runtime must be served through a fixed Worker asset route');
 assert.match(source, /Website品牌资源路径[\s\S]*kreeper-logo-lottie-black\.json/, 'website expanded brand animation JSON must be served through a fixed Worker asset route');
 assert.doesNotMatch(injection, /data-et-sidebar-lottie|sidebar-brand-motion|kreeper-logo-lottie-black\.json/, 'sidebar brand must not mount the legacy Lottie wordmark');
-assert.match(injection, /link\.type = 'image\/svg\+xml'/, 'favicon and touch icon links must declare the SVG MIME type');
+assert.match(injection, /link\.type = 'image\/png'/, 'favicon and touch icon links must declare the PNG MIME type');
 assert.doesNotMatch(injection, /cloudfLogoDataUri|--et-cloudf-logo-url|data-et-cloudf-logo/, 'old Cloudflare-specific logo wiring must be removed');
 assert.match(injection, /function ensureEtShell\(\)/, 'shell must be re-creatable after remote page re-renders');
 assert.match(injection, /function rebuildEtRail\(\)/, 'rail must be rebuildable after section changes');
