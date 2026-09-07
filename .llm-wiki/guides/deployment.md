@@ -30,10 +30,10 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Last Verified Release
 
-- Production deployment: `4049fa29-630d-4ad5-b7b4-4fc2e2545750` (verified 2026-09-07).
-- Source commit: `46ed276`.
+- Production deployment: `4709cc09-c7c7-4425-969e-3201c75d3687` (verified 2026-09-07).
+- Source commit: `e35b219`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
-- Browser verification for the scoped `/admin` sidebar change at `693×826` confirmed the title is a static non-link, only the Logo links to top, the version trigger is transparent, and the mobile trigger is transparent with no shadow. Opening the 288px drawer hides the trigger without obscuring the Logo; its overlay closes the drawer, the viewport has no horizontal overflow, and the fresh QA tab has no console warnings or errors. This authenticated session redirected `/login` to `/admin`, so it is not counted as a new unauthenticated-login verification; retain the existing contract test and refresh that browser evidence in a separate unauthenticated context when needed.
+- Browser verification for the scoped `/admin` sidebar change at the available QA viewport confirmed the title is a static non-link, only the Logo links to top, the exact `1024×1024` logo is loaded, the version trigger mirrors the outdated state with an upper-left amber dot, and the footer dot is hidden. The rail reaches `et-zero-shell-ready` with complete navigation and no horizontal overflow; expanded links show labels without initial-letter duplicates. The fresh QA tab showed no task-specific console warnings or errors; mobile interaction remains covered by the injected toggle/overlay contract and must be rechecked in a viewport-emulated session when available.
 
 ## Rollback
 
