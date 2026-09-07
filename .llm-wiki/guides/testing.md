@@ -18,7 +18,7 @@ updated: 2026-09-06
 ## Coverage
 
 - `worker-behavior.test.mjs`: proxy preservation, subscription conversion and authentication compatibility.
-- `frontend-contract.test.mjs`: injection markers, design tokens, exact `1024×1024` desktop-logo prefix, forbidden control hooks, stable locators, version-indicator mirroring, atomic sidebar reveal/pending state, balance percentages/solid color semantics, Shift5 route-transition timing and keyboard/programmatic link activation, pending-gated block retention, overview-title/OCI alignment contracts, login/sidebar separation, mode-aware rail labels and button icon/link contracts, plus custom-node editor probes.
+- `frontend-contract.test.mjs`: injection markers, design tokens, exact `1024×1024` desktop-logo prefix, forbidden control hooks, stable locators, version-indicator mirroring, atomic sidebar reveal/pending state, expanded-link versus collapsed-initial-marker visibility, balance percentages/solid color semantics, Shift5 route-transition timing and keyboard/programmatic link activation, pending-gated block retention, overview-title/OCI alignment contracts, login/sidebar separation, mode-aware rail labels and button icon/link contracts, plus custom-node editor probes.
 - `frontend-index.test.mjs`: route map, interaction registry and generated index.
 
 Browser verification is required for real `/login` presentation and for `/admin` changes involving the side rail, forms, save controls, module visibility or transitions. Treat HTTP reachability, DOM contracts, console output and persisted responses as separate checks. After initialization, read the DOM and confirm there are no console `error`/`warn` entries; this catches injected observer loops that do not affect the HTTP response.

@@ -108,6 +108,8 @@ assert.match(injection, /data-testid="common-version-badge-dropdown" hidden/, 'v
 assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
 assert.match(injection, /\.sidebar-logo\s*\{[\s\S]*flex: 0 0 2\.25rem;[\s\S]*background: var\(--et-paper-2\);[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo container must use the Sub2API paper surface contract');
 assert.match(injection, /\.sidebar-logo img\s*\{[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo image must use the source neutral image treatment');
+assert.match(injection, /\.sidebar \.et-zero-rail-link \.sidebar-initial\s*\{[\s\S]*display: none !important;/, 'expanded rail links must hide their initial markers');
+assert.match(injection, /body\.et-zero-sidebar-collapsed \.sidebar \.et-zero-rail-link \.sidebar-initial\s*\{[\s\S]*display: inline-flex !important;/, 'collapsed rail links must restore their initial markers');
 assert.doesNotMatch(injection, /\.sidebar-logo\s*\{[^}]*--et-brand-logo-url/, 'sidebar logo must not double-render the logo as a CSS background');
 assert.match(injection, /\.sidebar-header-collapsed\s*\{[\s\S]*padding-left: 18px;[\s\S]*padding-right: 18px;/, 'sidebar header collapse spacing must match AppSidebar source');
 assert.match(injection, /\.sidebar-brand-collapsed\s*\{[\s\S]*max-width: 0;[\s\S]*transform: translateX\(-4px\);/, 'sidebar brand collapse animation must match AppSidebar source');

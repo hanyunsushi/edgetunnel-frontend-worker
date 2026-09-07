@@ -9118,7 +9118,11 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	padding: 6px 8px;
 }
 .sidebar .et-zero-rail-link .sidebar-initial {
+	display: none !important;
 	flex: 0 0 20px;
+}
+body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
+	display: inline-flex !important;
 }
 .sidebar .sidebar-subsection-link,
 .sidebar .sidebar-system-child-link {
@@ -9210,6 +9214,7 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 .sidebar-brand .relative > button.is-outdated::after {
 	content: "";
 	position: absolute;
+	display: block !important;
 	top: 1px;
 	left: 1px;
 	width: 8px;
