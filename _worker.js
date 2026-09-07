@@ -9266,10 +9266,10 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	justify-content: center;
 	border-radius: 8px;
 }
-.sidebar-logo {
-	flex: 0 0 2.25rem;
-	min-width: 2.25rem;
-	background: var(--et-paper-2);
+	.sidebar-logo {
+		flex: 0 0 2.25rem;
+		min-width: 2.25rem;
+		background: #f0eee6 !important;
 	box-shadow: none;
 	filter: none;
 }
@@ -9723,10 +9723,34 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			shell.setAttribute('aria-hidden', 'true');
 			return;
 		}
-		shell.classList.add('et-zero-shell-pending');
-		shell.classList.remove('et-zero-shell-ready');
+		shell.classList.remove('et-zero-shell-pending');
+		shell.classList.add('et-zero-shell-ready');
 		shell.removeAttribute('aria-hidden');
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="Kreeproxy"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">Kreeproxy</span><div class="relative"><button data-testid="common-version-badge-button-toggle-dropdown" type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors bg-[var(--anthropic-raised)] text-[var(--anthropic-muted)] hover:bg-[var(--anthropic-raised)] dark:bg-[var(--anthropic-section)] dark:text-dark-400 dark:hover:bg-[var(--anthropic-raised)]" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">Admin interface</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div><div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div></div></nav></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		var staticRailSections = [
+			'Kreeproxy设置总览',
+			'余额',
+			'当前网络信息',
+			'获取节点链接',
+			'优选订阅生成',
+			'详细配置信息',
+			'Encrypted Client Hello',
+			'Cloudflare CDN 访问设置',
+			'订阅转换配置',
+			'消息通知设置',
+			'查看操作日志'
+		];
+		var renderStaticRailLink = function (label, index) {
+			var group = index < 4 ? 'primary' : (index < 7 ? 'settings' : 'other');
+			var linkClass = group === 'primary' ? 'sidebar-link mb-1' : (group === 'settings' ? 'sidebar-link sidebar-subsection-link sidebar-system-child-link mb-0.5 py-1.5' : 'sidebar-link sidebar-subsection-link sidebar-other-child-link mb-0.5 py-1.5');
+			return '<a class="' + linkClass + ' et-zero-rail-link' + (index === 0 ? ' sidebar-link-active is-active' : '') + '" data-testid="et-zero-rail-link-' + (index + 1) + '" data-et-rail-index="' + index + '" href="#et-zero-section-' + (index + 1) + '" title="' + label + '"><span class="sidebar-initial' + (group === 'primary' ? '' : ' sidebar-child-initial') + '" aria-hidden="true">' + label.trim().slice(0, 1).toUpperCase() + '</span><span class="sidebar-label et-zero-rail-label">' + label + '</span></a>';
+		};
+		var staticRailMarkup = staticRailSections.slice(0, 4).map(renderStaticRailLink).join('')
+			+ '<div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">Settings</span></div>'
+			+ staticRailSections.slice(4, 7).map(function (label, index) { return renderStaticRailLink(label, index + 4); }).join('')
+			+ '<div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div>'
+			+ staticRailSections.slice(7).map(function (label, index) { return renderStaticRailLink(label, index + 7); }).join('');
+		shell.setAttribute('data-et-sidebar-ready', 'true');
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="Kreeproxy"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">Kreeproxy</span><div class="relative"><button data-testid="common-version-badge-button-toggle-dropdown" type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors bg-[var(--anthropic-raised)] text-[var(--anthropic-muted)] hover:bg-[var(--anthropic-raised)] dark:bg-[var(--anthropic-section)] dark:text-dark-400 dark:hover:bg-[var(--anthropic-raised)]" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">Admin interface</span></div>' + staticRailMarkup + '</div></nav></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 	}
 	function normalizeEtSidebarChrome(shell) {
 		if ('${页面类型}' !== 'admin' || !shell) return;
@@ -9767,7 +9791,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		}
 		if (!shell.querySelector('.sidebar') || !shell.querySelector('.sidebar-nav') || !shell.querySelector('[data-testid="common-version-badge-button-toggle-dropdown"]')) fillEtShell(shell);
 		normalizeEtSidebarChrome(shell);
-		if (!shell.hasAttribute('data-et-sidebar-ready')) setEtSidebarReady(false);
+		setEtSidebarReady(true);
 		return shell;
 	}
 	ensureEtShell();
@@ -10189,6 +10213,20 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			overlay.setAttribute('aria-hidden', 'true');
 		});
 	}
+	function bindEtRailLink(link, index, mobileToggle, mobileOverlay) {
+		if (!link || link.dataset.etRailBound === 'true') return;
+		link.dataset.etRailBound = 'true';
+		link.addEventListener('click', function (event) {
+			event.preventDefault();
+			document.body.classList.remove('et-zero-mobile-open');
+			if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+			if (mobileOverlay) mobileOverlay.setAttribute('aria-hidden', 'true');
+			var sections = collectEtSections();
+			var section = sections[index] || document.querySelector(link.getAttribute('href'));
+			if (section) scrollToEtSection(section);
+			document.querySelectorAll('.sidebar .et-zero-rail-link').forEach(function (item) { item.classList.toggle('is-active', item === link); item.classList.toggle('sidebar-link-active', item === link); });
+		});
+	}
 	function rebuildEtRail() {
 		var shell = ensureEtShell();
 		if (!shell) return;
@@ -10202,60 +10240,51 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		attachEtRailToggle(toggle);
 		attachEtVersionBadge();
 		attachEtMobileToggle(mobileToggle, mobileOverlay);
+		Array.prototype.slice.call(list.querySelectorAll('.et-zero-rail-link')).forEach(function (link) {
+			bindEtRailLink(link, Number(link.getAttribute('data-et-rail-index') || 0), mobileToggle, mobileOverlay);
+		});
 		syncEtRailCollapsedState();
 		var sections = collectEtSections();
 		sections.forEach(function (section, index) {
 			if (!section.id) section.id = 'et-zero-section-' + (index + 1);
 		});
 		var signature = etSectionSignature(sections);
+		if (!sections.length) {
+			list.dataset.signature = '';
+			return;
+		}
 		if (list.dataset.signature === signature && list.children.length) {
 			attachEtVersionBadge();
-			if (shell.getAttribute('data-et-sidebar-ready') !== 'true') scheduleEtSidebarReveal(signature);
 			return;
 		}
 		list.dataset.signature = signature;
-		Array.prototype.slice.call(list.querySelectorAll('.et-zero-rail-link')).forEach(function (link) { link.remove(); });
 		if (window.__edgetunnelRailObserver && typeof window.__edgetunnelRailObserver.disconnect === 'function') {
 			window.__edgetunnelRailObserver.disconnect();
 			window.__edgetunnelRailObserver = null;
 		}
-		var groups = { primary: [], settings: [], other: [] };
+		var railLinks = Array.prototype.slice.call(list.querySelectorAll('.et-zero-rail-link'));
 		sections.forEach(function (section, index) {
-			var link = document.createElement('a');
+			var link = railLinks[index];
+			if (!link) return;
 			var linkGroup = index < 4 ? 'primary' : (index < 7 ? 'settings' : 'other');
 			var linkClass = linkGroup === 'primary' ? 'sidebar-link mb-1' : (linkGroup === 'settings' ? 'sidebar-link sidebar-subsection-link sidebar-system-child-link mb-0.5 py-1.5' : 'sidebar-link sidebar-subsection-link sidebar-other-child-link mb-0.5 py-1.5');
 			link.className = linkClass + ' et-zero-rail-link' + (index === 0 ? ' sidebar-link-active is-active' : '');
 			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
+			link.setAttribute('data-et-rail-index', index);
+			link.hidden = false;
 			link.href = '#' + section.id;
-			link.innerHTML = '<span class="sidebar-initial' + (linkGroup === 'primary' ? '' : ' sidebar-child-initial') + '" aria-hidden="true"></span><span class="sidebar-label et-zero-rail-label"></span>';
 			var linkLabel = section.classList.contains('header') || section.classList.contains('page-header') ? 'Kreeproxy设置总览' : navLabelFromSection(section, 'Section ' + (index + 1));
 			link.querySelector('.et-zero-rail-label').textContent = linkLabel;
 			link.querySelector('.sidebar-initial').textContent = linkLabel.trim().slice(0, 1).toUpperCase();
 			link.title = linkLabel;
-			link.addEventListener('click', function (event) {
-				event.preventDefault();
-				document.body.classList.remove('et-zero-mobile-open');
-				if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
-				if (mobileOverlay) mobileOverlay.setAttribute('aria-hidden', 'true');
-				scrollToEtSection(section);
-				document.querySelectorAll('.sidebar .et-zero-rail-link').forEach(function (item) { item.classList.toggle('is-active', item === link); item.classList.toggle('sidebar-link-active', item === link); });
-			});
-			groups[linkGroup].push(link);
+			bindEtRailLink(link, index, mobileToggle, mobileOverlay);
 		});
-		if (settingsTitle) settingsTitle.hidden = groups.settings.length === 0;
-		if (otherTitle) otherTitle.hidden = groups.other.length === 0;
-		function insertBeforeTitle(items, title) {
-			if (!title || !items.length) return;
-			var fragment = document.createDocumentFragment();
-			items.forEach(function (item) { fragment.appendChild(item); });
-			list.insertBefore(fragment, title);
-		}
-		insertBeforeTitle(groups.primary, settingsTitle);
-		insertBeforeTitle(groups.settings, otherTitle);
-		groups.other.forEach(function (link) { list.appendChild(link); });
+		railLinks.slice(sections.length).forEach(function (link) { link.hidden = true; });
+		if (settingsTitle) settingsTitle.hidden = sections.length <= 4;
+		if (otherTitle) otherTitle.hidden = sections.length <= 7;
 		syncEtRailCollapsedState();
 		if ('IntersectionObserver' in window) {
-			var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar .et-zero-rail-link'));
+			var links = railLinks.slice(0, sections.length);
 			window.__edgetunnelRailObserver = new IntersectionObserver(function (entries) {
 				entries.forEach(function (entry) {
 					if (!entry.isIntersecting) return;
@@ -10264,7 +10293,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			}, { root: null, rootMargin: '-24% 0px -64% 0px', threshold: 0.01 });
 			sections.forEach(function (section) { window.__edgetunnelRailObserver.observe(section); });
 		}
-		scheduleEtSidebarReveal(signature);
+		setEtSidebarReady(true);
 	}
 	function scheduleEtSidebarReveal(signature) {
 		clearTimeout(window.__edgetunnelSidebarRevealTimer);
@@ -10283,8 +10312,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 	}
 	function scheduleEtRailRefresh() {
 		clearTimeout(window.__edgetunnelRailRefreshTimer);
-		var shell = document.querySelector('.et-zero-shell');
-		if (shell && shell.getAttribute('data-et-sidebar-ready') !== 'true') setEtSidebarReady(false);
 		window.__edgetunnelRailRefreshTimer = setTimeout(rebuildEtRail, 90);
 	}
 	rebuildEtRail();

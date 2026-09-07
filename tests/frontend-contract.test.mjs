@@ -95,7 +95,9 @@ assert.match(injection, /function normalizeEtSidebarChrome\(shell\)/, 'sidebar c
 assert.match(injection, /var staticTitle = document\.createElement\('span'\);[\s\S]*staticTitle\.setAttribute\('data-testid', 'et-zero-brand-name'\);[\s\S]*brandTitle\.replaceWith\(staticTitle\);/, 'sidebar brand name must be converted to non-interactive text');
 assert.match(injection, /<span class="sidebar-brand-title" data-testid="et-zero-brand-name"[^>]*>Kreeproxy<\/span>/, 'sidebar brand name must be static in the initial shell');
 assert.doesNotMatch(injection, /<a class="sidebar-brand-title"/, 'initial shell must not render an interactive brand title');
-assert.match(injection, /\.et-zero-shell\.et-zero-shell-pending \.sidebar\s*\{[\s\S]*visibility: hidden !important;/, 'sidebar must stay hidden while upstream sections settle');
+assert.match(injection, /shell\.classList\.remove\('et-zero-shell-pending'\);[\s\S]*shell\.classList\.add\('et-zero-shell-ready'\);/, 'sidebar shell must be ready in the initial render');
+assert.match(injection, /var staticRailSections = \[[\s\S]*'Kreeproxy设置总览'[\s\S]*'查看操作日志'/, 'sidebar labels must be emitted in the initial shell');
+assert.match(injection, /data-et-rail-index/, 'static sidebar links must expose their stable indexes before upstream sections settle');
 assert.match(injection, /function setEtSidebarReady\(ready\)/, 'sidebar reveal state must be explicit');
 assert.match(injection, /function scheduleEtSidebarReveal\(signature\)[\s\S]*currentSignature === signature[\s\S]*setEtSidebarReady\(true\)/, 'sidebar must reveal only after its section signature is stable');
 assert.match(injection, /class="relative"><button data-testid="common-version-badge-button-toggle-dropdown"[^>]*class="flex items-center gap-1\.5 rounded-lg px-2 py-1 text-xs transition-colors(?: [^"]+)?"/, 'version must use the Sub2API VersionBadge trigger structure');
@@ -106,7 +108,7 @@ assert.match(injection, /\.sidebar-brand \.relative > button\.is-outdated::after
 assert.match(injection, /#versionBadge\.is-outdated::after\s*\{\s*display: none !important;/, 'footer outdated indicator must be hidden after mirroring');
 assert.match(injection, /data-testid="common-version-badge-dropdown" hidden/, 'version badge must expose the source dropdown state');
 assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
-assert.match(injection, /\.sidebar-logo\s*\{[\s\S]*flex: 0 0 2\.25rem;[\s\S]*background: var\(--et-paper-2\);[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo container must use the Sub2API paper surface contract');
+assert.match(injection, /\.sidebar-logo\s*\{[\s\S]*flex: 0 0 2\.25rem;[\s\S]*background: #f0eee6 !important;[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo container must use the Sub2API raised surface contract');
 assert.match(injection, /\.sidebar-logo img\s*\{[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo image must use the source neutral image treatment');
 assert.match(injection, /\.sidebar \.et-zero-rail-link \.sidebar-initial\s*\{[\s\S]*display: none !important;/, 'expanded rail links must hide their initial markers');
 assert.match(injection, /body\.et-zero-sidebar-collapsed \.sidebar \.et-zero-rail-link \.sidebar-initial\s*\{[\s\S]*display: inline-flex !important;/, 'collapsed rail links must restore their initial markers');
@@ -122,9 +124,11 @@ assert.match(injection, /body\.et-zero-sidebar-collapsed \.sidebar\.et-zero-rail
 assert.match(injection, /data-et-sidebar-group="settings"/, 'rail must expose a settings navigation group');
 assert.match(injection, /data-et-sidebar-group="other"/, 'rail must expose an other navigation group');
 assert.doesNotMatch(injection, /et-zero-sidebar-settings|et-zero-sidebar-other/, 'settings and other links must not use custom wrapper containers');
-assert.match(injection, /list\.insertBefore\(fragment, title\)/, 'settings and other links must be inserted directly into the shared AppSidebar section');
+assert.match(injection, /staticRailSections\.slice\(0, 4\)\.map\(renderStaticRailLink\)/, 'primary links must be emitted directly into the shared AppSidebar section');
+assert.match(injection, /staticRailSections\.slice\(4, 7\)\.map\(function \(label, index\)/, 'settings links must be emitted directly into the shared AppSidebar section');
+assert.match(injection, /staticRailSections\.slice\(7\)\.map\(function \(label, index\)/, 'other links must be emitted directly into the shared AppSidebar section');
 assert.match(injection, /var list = document\.querySelector\('\[data-testid="et-zero-rail-list"\]'\)/, 'rail rebuild must resolve the shared AppSidebar section through its stable locator');
-assert.match(injection, /link\.innerHTML = '<span class="sidebar-initial/, 'collapsed AppSidebar links must include an initial marker');
+assert.match(injection, /renderStaticRailLink = function \(label, index\)[\s\S]*sidebar-initial/, 'collapsed AppSidebar links must include an initial marker');
 assert.match(injection, /class="sidebar-label et-zero-rail-label"/, 'AppSidebar links must use the shared sidebar-label contract');
 assert.match(injection, /function syncEtRailCollapsedState\(\)/, 'AppSidebar collapsed classes and ARIA state must be synchronized at runtime');
 assert.match(injection, /sidebar-link-collapsed/, 'AppSidebar links must expose the collapsed state class');
