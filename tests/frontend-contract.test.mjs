@@ -74,7 +74,8 @@ assert.match(injection, /brandText = 'Kreeproxy'/, 'brand text must use Kreeprox
 assert.match(injection, /Kreeproxy/, 'Kreeproxy brand text must be present in the injected shell');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
 assert.match(injection, /data:image\/png;base64,/, 'desktop logo must use the project PNG data URI');
-assert.match(injection, /iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W\//, 'desktop logo must embed the project ko-logo-transparent.png source');
+assert.match(injection, /iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAYAAAB\/HSuD/, 'desktop logo must embed the 1024px project ko-logo-transparent.png source');
+assert.doesNotMatch(injection, /iVBORw0KGgoAAAANSUhEUgAAAYAAAAGACAYAAACkx7W\//, 'desktop logo must not use the older 384px PNG source');
 assert.match(injection, /<img src="' \+ brandLogoDataUri \+ '"/, 'desktop logo image must receive the runtime data URI rather than a literal template placeholder');
 assert.doesNotMatch(injection, /<img src="\\\\\$\{brandLogoDataUri\}"/, 'desktop logo image must not ship the unresolved template placeholder');
 assert.match(injection, /--et-brand-logo-url/, 'desktop global logo must be exposed as a CSS variable');
@@ -92,9 +93,17 @@ assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'i
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
 assert.match(injection, /function normalizeEtSidebarChrome\(shell\)/, 'sidebar chrome must normalize remote shell markup after each recreation');
 assert.match(injection, /var staticTitle = document\.createElement\('span'\);[\s\S]*staticTitle\.setAttribute\('data-testid', 'et-zero-brand-name'\);[\s\S]*brandTitle\.replaceWith\(staticTitle\);/, 'sidebar brand name must be converted to non-interactive text');
+assert.match(injection, /<span class="sidebar-brand-title" data-testid="et-zero-brand-name"[^>]*>Kreeproxy<\/span>/, 'sidebar brand name must be static in the initial shell');
+assert.doesNotMatch(injection, /<a class="sidebar-brand-title"/, 'initial shell must not render an interactive brand title');
+assert.match(injection, /\.et-zero-shell\.et-zero-shell-pending \.sidebar\s*\{[\s\S]*visibility: hidden !important;/, 'sidebar must stay hidden while upstream sections settle');
+assert.match(injection, /function setEtSidebarReady\(ready\)/, 'sidebar reveal state must be explicit');
+assert.match(injection, /function scheduleEtSidebarReveal\(signature\)[\s\S]*currentSignature === signature[\s\S]*setEtSidebarReady\(true\)/, 'sidebar must reveal only after its section signature is stable');
 assert.match(injection, /class="relative"><button data-testid="common-version-badge-button-toggle-dropdown"[^>]*class="flex items-center gap-1\.5 rounded-lg px-2 py-1 text-xs transition-colors(?: [^"]+)?"/, 'version must use the Sub2API VersionBadge trigger structure');
 assert.match(injection, /bg-\[var\(--anthropic-raised\)\] text-\[var\(--anthropic-muted\)\]/, 'version trigger must retain the Sub2API neutral raised-surface classes');
 assert.match(injection, /\.sidebar-brand \.relative > button \{[\s\S]*background: transparent !important;/, 'version trigger must not render a visible gray background');
+assert.match(injection, /function syncEtVersionIndicator\(\)[\s\S]*source\.classList\.contains\('is-outdated'\)[\s\S]*button\.classList\.toggle\('is-outdated', outdated\)/, 'header version badge must mirror the upstream outdated state');
+assert.match(injection, /\.sidebar-brand \.relative > button\.is-outdated::after\s*\{[\s\S]*top: 1px;[\s\S]*left: 1px;[\s\S]*background: #f59e0b;/, 'outdated indicator must sit at the version badge upper-left corner');
+assert.match(injection, /#versionBadge\.is-outdated::after\s*\{\s*display: none !important;/, 'footer outdated indicator must be hidden after mirroring');
 assert.match(injection, /data-testid="common-version-badge-dropdown" hidden/, 'version badge must expose the source dropdown state');
 assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
 assert.match(injection, /\.sidebar-logo\s*\{[\s\S]*flex: 0 0 2\.25rem;[\s\S]*background: var\(--et-paper-2\);[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo container must use the Sub2API paper surface contract');
