@@ -90,9 +90,11 @@ assert.match(injection, /<aside class="sidebar et-zero-rail(?: [^"]+)?" data-tes
 assert.match(injection, /<aside class="sidebar et-zero-rail w-\[220px\](?: [^"]+)?"/, 'desktop rail must expose the AppSidebar width utility state');
 assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'injected rail must use the AppSidebar header structure');
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
-assert.match(injection, /class="sidebar-brand-title" data-testid="et-zero-brand-name"[^>]*>Kreeproxy<\/a>/, 'sidebar header must show the website name as a direct title link');
+assert.match(injection, /function normalizeEtSidebarChrome\(shell\)/, 'sidebar chrome must normalize remote shell markup after each recreation');
+assert.match(injection, /var staticTitle = document\.createElement\('span'\);[\s\S]*staticTitle\.setAttribute\('data-testid', 'et-zero-brand-name'\);[\s\S]*brandTitle\.replaceWith\(staticTitle\);/, 'sidebar brand name must be converted to non-interactive text');
 assert.match(injection, /class="relative"><button data-testid="common-version-badge-button-toggle-dropdown"[^>]*class="flex items-center gap-1\.5 rounded-lg px-2 py-1 text-xs transition-colors(?: [^"]+)?"/, 'version must use the Sub2API VersionBadge trigger structure');
 assert.match(injection, /bg-\[var\(--anthropic-raised\)\] text-\[var\(--anthropic-muted\)\]/, 'version trigger must retain the Sub2API neutral raised-surface classes');
+assert.match(injection, /\.sidebar-brand \.relative > button \{[\s\S]*background: transparent !important;/, 'version trigger must not render a visible gray background');
 assert.match(injection, /data-testid="common-version-badge-dropdown" hidden/, 'version badge must expose the source dropdown state');
 assert.match(injection, /\.sidebar-brand-title\s*\{[\s\S]*font: 500 20px\/21\.6px var\(--et-font-serif\);/, 'sidebar title must use the design-system display font at 20px');
 assert.match(injection, /\.sidebar-logo\s*\{[\s\S]*flex: 0 0 2\.25rem;[\s\S]*background: var\(--et-paper-2\);[\s\S]*box-shadow: none;[\s\S]*filter: none;/, 'sidebar logo container must use the Sub2API paper surface contract');
@@ -240,10 +242,11 @@ assert.match(injection, /tokenInput\.value = ''/, 'Cloudflare usage token must b
 assert.match(injection, /function patchEtOnlineOptimizeLibrary\(\)/, 'online optimizer must patch the upstream IP library list');
 assert.doesNotMatch(injection, /ensureEtNodeCards|et-node-card-view|data-et-node-action/, 'custom node editor must remain the upstream display and test surface');
 assert.match(injection, /\.sidebar\.et-zero-rail \.sidebar-footer,[\s\S]*\.sidebar\.et-zero-rail \.et-zero-rail-toggle\s*\{\s*display: none !important;/, 'sidebar footer collapse control must be removed at every viewport');
-assert.match(injection, /\.et-zero-mobile-toggle\s*\{[\s\S]*background: var\(--et-bg\) !important;[\s\S]*color: var\(--et-ink\) !important;/, 'mobile rail toggle must use the Sub2API light control treatment');
-assert.match(injection, /\.et-zero-mobile-toggle span::before,[\s\S]*\.et-zero-mobile-toggle\[aria-expanded="true"\] span::after/, 'mobile rail toggle must use the Sub2API three-line menu animation');
+assert.match(injection, /\.et-zero-mobile-toggle\s*\{[\s\S]*width: 44px;[\s\S]*background: transparent !important;[\s\S]*box-shadow: none !important;/, 'mobile rail toggle must use the Sub2API transparent 44px hit area');
+assert.match(injection, /mobileToggle\.innerHTML = '<svg aria-hidden="true" fill="none" viewBox="0 0 32 32"[\s\S]*stroke-dasharray="12 63"/, 'mobile rail toggle must use the Sub2API AppHeader menu glyph');
+assert.match(injection, /body\.et-zero-mobile-open \.et-zero-mobile-toggle\s*\{[\s\S]*visibility: hidden;[\s\S]*pointer-events: none;/, 'open mobile drawer must leave the Sub2-style sidebar logo unobstructed');
 assert.match(injection, /function removeEtDeprecatedControls\(\)[\s\S]*#themeToggle[\s\S]*scrollToTop/, 'theme and back-to-top controls must be removed from the admin footer');
-assert.match(injection, /function attachEtBrandHomeLinks\(\)[\s\S]*nativeEtScrollTo\(0, \{ root: getEtScrollRoot\(\), immediate: true \}\)/, 'sidebar brand title must provide the back-to-top action');
+assert.match(injection, /function attachEtBrandHomeLinks\(\)[\s\S]*document\.querySelectorAll\('\.sidebar-home-link'\)[\s\S]*nativeEtScrollTo\(0, \{ root: getEtScrollRoot\(\), immediate: true \}\)/, 'only the sidebar logo must provide the back-to-top action');
 assert.match(injection, /#subCustomEditor\s*\{[\s\S]*border: 1px solid var\(--et-sand\) !important;[\s\S]*border-radius: 8px !important;/, 'custom editor must use one outer frame');
 assert.match(injection, /#subCustomEditor textarea\s*\{[\s\S]*border: 0 !important;[\s\S]*border-radius: 0 !important;/, 'custom editor textarea must not add a nested border');
 assert.match(injection, /#subCustomEditor \.gutter\s*\{[\s\S]*margin: -1px 0 -1px -1px !important;[\s\S]*border-radius: 8px 0 0 8px !important;[\s\S]*background: var\(--et-ink\) !important;/, 'custom editor gutter must fill the frame with flush rounded corners');
