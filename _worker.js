@@ -9211,18 +9211,9 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	cursor: pointer;
 	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out !important;
 }
-.sidebar-brand .relative > button.is-outdated::after {
-	content: "";
-	position: absolute;
-	display: block !important;
-	top: 1px;
-	left: 1px;
-	width: 8px;
-	height: 8px;
-	border-radius: 999px;
-	background: #f59e0b;
-	box-shadow: 0 0 0 2px #faf9f5;
-	pointer-events: none;
+.sidebar-brand .relative > button.et-version-badge--outdated {
+	background: #fef3c7 !important;
+	color: #b45309 !important;
 }
 #versionBadge.is-outdated::after {
 	display: none !important;
@@ -9234,17 +9225,22 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	box-shadow: none !important;
 	transform: none !important;
 }
+.sidebar-brand .relative > button.et-version-badge--outdated:hover,
+.sidebar-brand .relative > button.et-version-badge--outdated:focus-visible {
+	background: #fde68a !important;
+	color: #b45309 !important;
+}
 .sidebar-version-dropdown {
 	position: absolute;
 	top: calc(100% + 8px);
 	left: 0;
 	z-index: 60;
 	width: 256px;
-	padding: 12px 16px;
-	border: 1px solid var(--et-line);
+	overflow: hidden;
+	border: 1px solid #e8e5dc;
 	border-radius: 8px;
-	background: var(--et-surface);
-	box-shadow: var(--et-shadow-menu);
+	background: #faf9f5;
+	box-shadow: none;
 	color: var(--et-muted);
 	font: 500 12px/16px var(--et-font-sans);
 }
@@ -9255,7 +9251,113 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--et-line);
 	gap: 10px;
+}
+.sidebar-version-dropdown__refresh {
+	width: 28px;
+	height: 28px;
+	padding: 6px;
+	border: 0 !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	color: var(--et-muted) !important;
+	box-shadow: none !important;
+}
+.sidebar-version-dropdown__refresh:hover,
+.sidebar-version-dropdown__refresh:focus-visible {
+	background: #f0eee6 !important;
+	color: var(--et-ink) !important;
+}
+.sidebar-version-dropdown__body {
+	padding: 16px;
+}
+.sidebar-version-dropdown__summary {
+	margin-bottom: 16px;
+	text-align: center;
+}
+.sidebar-version-dropdown__current {
+	color: var(--et-ink);
+	font: 700 24px/30px var(--et-font-sans);
+}
+.sidebar-version-dropdown__state {
+	margin: 4px 0 0;
+	color: var(--et-muted);
+	font: 500 12px/16px var(--et-font-sans);
+}
+.sidebar-version-dropdown__update {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 8px;
+	padding: 12px;
+	border: 1px solid #fde68a;
+	border-radius: 8px;
+	background: #fffbeb;
+	color: #b45309;
+}
+.sidebar-version-dropdown__update-icon,
+.sidebar-version-dropdown__success-icon {
+	display: inline-flex;
+	width: 32px;
+	height: 32px;
+	flex: 0 0 32px;
+	align-items: center;
+	justify-content: center;
+	border-radius: 999px;
+}
+.sidebar-version-dropdown__update-icon {
+	background: #fef3c7;
+	color: #d97706;
+}
+.sidebar-version-dropdown__success-icon {
+	background: #dcfce7;
+	color: #16a34a;
+}
+.sidebar-version-dropdown__update-copy {
+	min-width: 0;
+	flex: 1;
+}
+.sidebar-version-dropdown__update-title {
+	margin: 0;
+	font: 600 14px/18px var(--et-font-sans);
+}
+.sidebar-version-dropdown__update-version {
+	margin: 2px 0 0;
+	font: 500 12px/16px var(--et-font-sans);
+	color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sidebar-version-dropdown__actions {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	margin-top: 12px;
+}
+.sidebar-version-dropdown__action {
+	min-height: 32px;
+	padding: 6px;
+	border: 1px solid var(--et-line) !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	color: var(--et-muted) !important;
+	font: 500 11px/14px var(--et-font-sans) !important;
+	box-shadow: none !important;
+}
+.sidebar-version-dropdown__action:hover,
+.sidebar-version-dropdown__action:focus-visible {
+	background: #f0eee6 !important;
+	color: var(--et-ink) !important;
+}
+.sidebar-version-dropdown__action[hidden],
+.sidebar-version-dropdown__update[hidden],
+.sidebar-version-dropdown__success-icon[hidden] {
+	display: none !important;
+}
+.sidebar-version-dropdown__svg {
+	display: block;
+	width: 16px;
+	height: 16px;
 }
 .sidebar-logo-link {
 	width: 36px;
@@ -9264,12 +9366,15 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-radius: 8px;
+	border-radius: 8px !important;
+	overflow: hidden;
 }
 	.sidebar-logo {
-		flex: 0 0 2.25rem;
-		min-width: 2.25rem;
-		background: #f0eee6 !important;
+	flex: 0 0 2.25rem;
+	min-width: 2.25rem;
+	border-radius: 8px !important;
+	overflow: hidden;
+	background: #f0eee6 !important;
 	box-shadow: none;
 	filter: none;
 }
@@ -9279,6 +9384,7 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	height: 100%;
 	object-fit: contain;
 	object-position: center;
+	border-radius: 8px !important;
 	box-shadow: none;
 	filter: none;
 }
@@ -9723,8 +9829,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			shell.setAttribute('aria-hidden', 'true');
 			return;
 		}
-		shell.classList.remove('et-zero-shell-pending');
-		shell.classList.add('et-zero-shell-ready');
+		setEtSidebarReady(false);
 		shell.removeAttribute('aria-hidden');
 		var staticRailSections = [
 			'Kreeproxy设置总览',
@@ -9750,7 +9855,8 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			+ '<div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div>'
 			+ staticRailSections.slice(7).map(function (label, index) { return renderStaticRailLink(label, index + 7); }).join('');
 		shell.setAttribute('data-et-sidebar-ready', 'true');
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="Kreeproxy"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">Kreeproxy</span><div class="relative"><button data-testid="common-version-badge-button-toggle-dropdown" type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors bg-[var(--anthropic-raised)] text-[var(--anthropic-muted)] hover:bg-[var(--anthropic-raised)] dark:bg-[var(--anthropic-section)] dark:text-dark-400 dark:hover:bg-[var(--anthropic-raised)]" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium">v${Version.split(' ')[0]}</span></button><div class="sidebar-version-dropdown" data-testid="common-version-badge-dropdown" hidden><div class="sidebar-version-dropdown__head"><span>Current version</span><span class="font-medium">v${Version.split(' ')[0]}</span></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">Admin interface</span></div>' + staticRailMarkup + '</div></nav></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="Kreeproxy"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">Kreeproxy</span><div class="relative"><button data-testid="common-version-badge-button-toggle-dropdown" type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors bg-[var(--anthropic-raised)] text-[var(--anthropic-muted)] hover:bg-[var(--anthropic-raised)] dark:bg-[var(--anthropic-section)] dark:text-dark-400 dark:hover:bg-[var(--anthropic-raised)]" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium" data-testid="et-zero-version-current">v${Version.split(' ')[0]}</span><span class="relative flex h-2 w-2" data-testid="et-zero-version-update-indicator" hidden><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span></span></button><div class="sidebar-version-dropdown w-64 overflow-hidden rounded-lg border border-accent-200 bg-[var(--anthropic-page)] shadow-none dark:border-[var(--anthropic-border)] dark:bg-[var(--anthropic-section)]" data-testid="common-version-badge-dropdown" data-sub2api-placement="bottom-start" data-sub2api-offset="8" hidden><div class="sidebar-version-dropdown__head flex items-center justify-between border-b border-[var(--anthropic-border)] px-4 py-3 dark:border-[var(--anthropic-border)]"><span class="text-sm font-medium text-[var(--anthropic-muted)] dark:text-dark-300">Current version</span><button data-testid="common-version-badge-button-refresh-version-true" class="sidebar-version-dropdown__refresh rounded-lg p-1.5 text-[var(--anthropic-muted)] transition-colors hover:bg-[var(--anthropic-raised)] hover:text-[var(--anthropic-muted)] dark:hover:bg-[var(--anthropic-raised)] dark:hover:text-dark-200" type="button" title="Refresh version" aria-label="Refresh version"><svg class="sidebar-version-dropdown__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg></button></div><div class="sidebar-version-dropdown__body p-4"><div class="sidebar-version-dropdown__summary mb-4 text-center"><div class="inline-flex items-center gap-2"><span class="sidebar-version-dropdown__current text-2xl font-bold text-[var(--anthropic-fg)] dark:text-[var(--anthropic-fg)]" data-testid="et-zero-version-dropdown-current">v${Version.split(' ')[0]}</span><span class="sidebar-version-dropdown__success-icon flex h-5 w-5 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30" data-testid="et-zero-version-ok"><svg class="h-3 w-3 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg></span></div><p class="sidebar-version-dropdown__state mt-1 text-xs text-[var(--anthropic-muted)] dark:text-dark-400" data-testid="et-zero-version-state">Up to date</p></div><div class="sidebar-version-dropdown__update group flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 transition-colors hover:bg-amber-100 dark:border-amber-800/50 dark:bg-amber-900/20 dark:hover:bg-amber-900/30" data-testid="et-zero-version-update" hidden><span class="sidebar-version-dropdown__update-icon flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/50"><svg class="sidebar-version-dropdown__svg h-4 w-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v10m0 0l-4-4m4 4l4-4M5 20h14"></path></svg></span><span class="sidebar-version-dropdown__update-copy min-w-0 flex-1"><span class="sidebar-version-dropdown__update-title text-sm font-medium text-amber-700 dark:text-amber-300">Update available</span><span class="sidebar-version-dropdown__update-version text-xs text-amber-600/70 dark:text-amber-400/70" data-testid="et-zero-version-latest"></span></span></div><div class="sidebar-version-dropdown__actions"><button class="sidebar-version-dropdown__action" data-testid="et-zero-version-copy" type="button">Copy source</button><button class="sidebar-version-dropdown__action" data-testid="et-zero-version-download" type="button">Download</button><button class="sidebar-version-dropdown__action" data-testid="et-zero-version-changelog" type="button">Changelog</button></div></div></div></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">Admin interface</span></div>' + staticRailMarkup + '</div></nav></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		setEtSidebarReady(true);
 	}
 	function normalizeEtSidebarChrome(shell) {
 		if ('${页面类型}' !== 'admin' || !shell) return;
@@ -10127,8 +10233,31 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var button = document.querySelector('[data-testid="common-version-badge-button-toggle-dropdown"]');
 		if (!button) return;
 		var outdated = !!(source && (source.classList.contains('is-outdated') || source.getAttribute('data-health') === 'outdated'));
-		button.classList.toggle('is-outdated', outdated);
-		if (source && source.getAttribute('title')) button.setAttribute('title', source.getAttribute('title'));
+		var normalClasses = ['bg-[var(--anthropic-raised)]', 'text-[var(--anthropic-muted)]', 'hover:bg-[var(--anthropic-raised)]', 'dark:bg-[var(--anthropic-section)]', 'dark:text-dark-400', 'dark:hover:bg-[var(--anthropic-raised)]'];
+		var outdatedClasses = ['bg-amber-100', 'text-amber-700', 'hover:bg-amber-200', 'dark:bg-amber-900/30', 'dark:text-amber-400', 'dark:hover:bg-amber-900/50'];
+		normalClasses.forEach(function (className) { button.classList.toggle(className, !outdated); });
+		outdatedClasses.forEach(function (className) { button.classList.toggle(className, outdated); });
+		button.classList.toggle('et-version-badge--outdated', outdated);
+		var currentVersion = source && source.querySelector('#versionValue') ? source.querySelector('#versionValue').textContent.trim() : 'v${Version.split(' ')[0]}';
+		var latestVersion = document.getElementById('latestVersionInfoValue');
+		latestVersion = latestVersion ? latestVersion.textContent.trim() : '';
+		var sourceTitle = source && source.getAttribute('title');
+		button.setAttribute('title', sourceTitle || (outdated ? 'Update available' : 'Up to date'));
+		button.setAttribute('aria-label', sourceTitle || 'Current version');
+		var indicator = button.querySelector('[data-testid="et-zero-version-update-indicator"]');
+		if (indicator) indicator.hidden = !outdated;
+		var headerCurrent = button.querySelector('[data-testid="et-zero-version-current"]');
+		var panelCurrent = document.querySelector('[data-testid="et-zero-version-dropdown-current"]');
+		var panelState = document.querySelector('[data-testid="et-zero-version-state"]');
+		var updatePanel = document.querySelector('[data-testid="et-zero-version-update"]');
+		var updateVersion = document.querySelector('[data-testid="et-zero-version-latest"]');
+		var success = document.querySelector('[data-testid="et-zero-version-ok"]');
+		if (headerCurrent) headerCurrent.textContent = currentVersion;
+		if (panelCurrent) panelCurrent.textContent = currentVersion;
+		if (panelState) panelState.textContent = outdated ? ('Latest version: ' + (latestVersion || '--')) : 'Up to date';
+		if (updatePanel) updatePanel.hidden = !outdated;
+		if (updateVersion) updateVersion.textContent = latestVersion || '';
+		if (success) success.hidden = outdated;
 	}
 	function attachEtVersionBadge() {
 		if ('${页面类型}' !== 'admin') return;
@@ -10150,11 +10279,32 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			dropdown.hidden = true;
 			button.setAttribute('aria-expanded', 'false');
 		};
+		var invokeSourceAction = function (selector) {
+			var action = document.querySelector(selector);
+			if (action && typeof action.click === 'function') action.click();
+		};
+		dropdown.querySelector('[data-testid="common-version-badge-button-refresh-version-true"]').addEventListener('click', function (event) {
+			event.stopPropagation();
+			syncEtVersionIndicator();
+		});
+		dropdown.querySelector('[data-testid="et-zero-version-copy"]').addEventListener('click', function (event) {
+			event.stopPropagation();
+			invokeSourceAction('#versionCopyBtn');
+		});
+		dropdown.querySelector('[data-testid="et-zero-version-download"]').addEventListener('click', function (event) {
+			event.stopPropagation();
+			invokeSourceAction('#versionInfoModal .btn-version-download');
+		});
+		dropdown.querySelector('[data-testid="et-zero-version-changelog"]').addEventListener('click', function (event) {
+			event.stopPropagation();
+			invokeSourceAction('#versionChangelogToggleBtn');
+		});
 		button.addEventListener('click', function (event) {
 			event.stopPropagation();
 			var open = dropdown.hidden;
 			dropdown.hidden = !open;
 			button.setAttribute('aria-expanded', open ? 'true' : 'false');
+			if (open) syncEtVersionIndicator();
 		});
 		button.addEventListener('keydown', function (event) {
 			if (event.key === 'Escape') {
@@ -10273,21 +10423,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			sections.forEach(function (section) { window.__edgetunnelRailObserver.observe(section); });
 		}
 		setEtSidebarReady(true);
-	}
-	function scheduleEtSidebarReveal(signature) {
-		clearTimeout(window.__edgetunnelSidebarRevealTimer);
-		window.__edgetunnelSidebarRevealTimer = window.setTimeout(function () {
-			var list = document.querySelector('[data-testid="et-zero-rail-list"]');
-			var sections = collectEtSections();
-			var currentSignature = etSectionSignature(sections);
-			var stable = list && list.dataset.signature === signature && currentSignature === signature;
-			var hasContent = sections.length > 0;
-			if (!stable || !hasContent) {
-				scheduleEtRailRefresh();
-				return;
-			}
-			setEtSidebarReady(true);
-		}, 180);
 	}
 	function scheduleEtRailRefresh() {
 		clearTimeout(window.__edgetunnelRailRefreshTimer);
