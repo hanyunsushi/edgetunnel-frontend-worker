@@ -33,7 +33,7 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 - Production deployment: `5d58add3-6965-4808-8179-dd39d78fb1bb` (verified 2026-09-07).
 - Source commit: `0143223`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
-- Browser verification for the scoped `/admin` sidebar change at the available QA viewport confirmed the title is a static non-link, only the Logo links to top, the exact `1024×1024` logo is loaded, the version trigger mirrors the outdated state with an upper-left amber dot, and the footer dot is hidden. The rail reaches `et-zero-shell-ready` with complete navigation and no horizontal overflow; expanded links show labels without initial-letter duplicates. The fresh QA tab showed no task-specific console warnings or errors; mobile interaction remains covered by the injected toggle/overlay contract and must be rechecked in a viewport-emulated session when available.
+- Browser verification for the scoped `/admin` sidebar change at `693×826` confirmed the title is a static non-link, only the Logo links to top, the exact `1024×1024` logo is loaded, the version trigger mirrors the outdated state with an upper-left amber dot, and the footer dot is hidden. The rail reaches `et-zero-shell-ready` with complete navigation and no horizontal overflow; expanded links show labels without initial-letter duplicates. The mobile trigger opens the drawer with the Logo visible, overlay active, and all 11 navigation links present.
 
 ## Rollback
 
