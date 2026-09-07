@@ -30,10 +30,10 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Last Verified Release
 
-- Production deployment: `a78060a7-43e6-46a1-920f-057e8bffffe4` (verified 2026-09-07).
-- Source commit: `d4921c0`.
+- Production deployment: `4049fa29-630d-4ad5-b7b4-4fc2e2545750` (verified 2026-09-07).
+- Source commit: `46ed276`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
-- Browser verification for this release confirmed `/login` has no sidebar, mobile drawer toggle or overlay, the Shift5 pending class clears after initialization, and a fresh login tab recorded no console warnings or errors. Production `/admin` refresh sampling showed the overlay opacity fade and active block `clip-path` progression before cleanup; the custom domain and deployment URL returned matching injected content hashes.
+- Browser verification for the scoped `/admin` sidebar change at `693×826` confirmed the title is a static non-link, only the Logo links to top, the version trigger is transparent, and the mobile trigger is transparent with no shadow. Opening the 288px drawer hides the trigger without obscuring the Logo; its overlay closes the drawer, the viewport has no horizontal overflow, and the fresh QA tab has no console warnings or errors. This authenticated session redirected `/login` to `/admin`, so it is not counted as a new unauthenticated-login verification; retain the existing contract test and refresh that browser evidence in a separate unauthenticated context when needed.
 
 ## Rollback
 
