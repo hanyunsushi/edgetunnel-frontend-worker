@@ -30,10 +30,10 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Last Verified Release
 
-- Production deployment: `5d58add3-6965-4808-8179-dd39d78fb1bb` (verified 2026-09-07).
-- Source commit: `0143223`.
+- Production deployment: `1e01718e-549b-4d5a-91b6-7e1133b4e934` (verified 2026-09-07).
+- Source commit: `168f2c1`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
-- Browser verification for the scoped `/admin` sidebar change at `693×826` confirmed the title is a static non-link, only the Logo links to top, the exact `1024×1024` logo is loaded, the version trigger mirrors the outdated state with an upper-left amber dot, and the footer dot is hidden. The rail reaches `et-zero-shell-ready` with complete navigation and no horizontal overflow; expanded links show labels without initial-letter duplicates. The mobile trigger opens the drawer with the Logo visible, overlay active, and all 11 navigation links present.
+- Public `/login` returned the current front-end injection markers after deployment. The authenticated `/admin` browser acceptance remains pending a manually unlocked local browser: verify the Sub2API amber version trigger and its text-right dual ping indicator, the `bottom-start`/`8px` dropdown under that trigger, `8px` clipping on all three Logo layers, and a complete 11-item rail on the first visible frame with no delayed headings.
 
 ## Rollback
 
