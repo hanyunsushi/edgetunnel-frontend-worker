@@ -9243,7 +9243,6 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	width: 8px !important;
 	height: 8px !important;
 	flex: 0 0 8px !important;
-	margin-left: 2px !important;
 	vertical-align: middle !important;
 }
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span {
@@ -9258,12 +9257,12 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 }
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:first-child {
 	opacity: .75 !important;
-	animation: et-zero-version-ping 1s cubic-bezier(0, 0, .2, 1) infinite !important;
+	animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite !important;
 }
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:last-child {
 	position: relative !important;
 }
-@keyframes et-zero-version-ping {
+@keyframes ping {
 	75%, 100% { transform: scale(2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
