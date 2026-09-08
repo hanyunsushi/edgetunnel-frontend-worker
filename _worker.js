@@ -9220,6 +9220,12 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	color: var(--et-muted) !important;
 	-webkit-text-fill-color: var(--et-muted) !important;
 }
+.sidebar-brand .relative > button:where([class~="text-amber-700"], [class~="dark:text-amber-400"]) {
+	background: #fef3c7 !important;
+	background-color: #fef3c7 !important;
+	color: #b45309 !important;
+	-webkit-text-fill-color: #b45309 !important;
+}
 #versionBadge.is-outdated::after {
 	display: none !important;
 }
@@ -9232,6 +9238,13 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	-webkit-text-fill-color: var(--et-ink) !important;
 	box-shadow: none !important;
 	transform: none !important;
+}
+.sidebar-brand .relative > button:where([class~="text-amber-700"], [class~="dark:text-amber-400"]):hover,
+.sidebar-brand .relative > button:where([class~="text-amber-700"], [class~="dark:text-amber-400"]):focus-visible {
+	background: #fde68a !important;
+	background-color: #fde68a !important;
+	color: #92400e !important;
+	-webkit-text-fill-color: #92400e !important;
 }
 .sidebar-brand .relative > button > span:first-child {
 	color: currentColor !important;
@@ -9309,6 +9322,14 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	text-decoration: none;
 	transition: background-color .2s ease-in-out;
 }
+.sidebar-version-dropdown__update {
+	width: 100%;
+	min-height: 0 !important;
+	justify-content: flex-start !important;
+	box-shadow: none !important;
+	font: inherit !important;
+	text-align: left;
+}
 .sidebar-version-dropdown__update:hover,
 .sidebar-version-dropdown__update:focus-visible {
 	background: #fef3c7;
@@ -9371,6 +9392,40 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	width: 14px;
 	height: 14px;
 	flex: 0 0 14px;
+}
+.sidebar-version-dropdown__actions {
+	display: grid;
+	gap: 8px;
+	margin-top: 8px;
+}
+.sidebar-version-dropdown__actions[hidden] {
+	display: none !important;
+}
+.sidebar-version-dropdown__action {
+	min-height: 34px !important;
+	padding: 7px 10px !important;
+	border: 1px solid var(--et-line) !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	color: var(--et-ink) !important;
+	box-shadow: none !important;
+	font: 500 12px/16px var(--et-font-sans) !important;
+}
+.sidebar-version-dropdown__action:hover,
+.sidebar-version-dropdown__action:focus-visible {
+	background: var(--et-paper-2) !important;
+	color: var(--et-ink) !important;
+	box-shadow: none !important;
+}
+.sidebar-version-dropdown__action--download {
+	border-color: #fde68a !important;
+	background: #fffbeb !important;
+	color: #b45309 !important;
+}
+.sidebar-version-dropdown__action--download:hover,
+.sidebar-version-dropdown__action--download:focus-visible {
+	background: #fef3c7 !important;
+	color: #92400e !important;
 }
 .sidebar-version-dropdown__update[hidden],
 .sidebar-version-dropdown__success-icon[hidden],
@@ -9601,6 +9656,137 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 		animation-iteration-count: 1 !important;
 		scroll-behavior: auto !important;
 		transition-duration: .01ms !important;
+	}
+}
+#versionInfoModal.modal-overlay {
+	align-items: flex-start !important;
+	justify-content: flex-end !important;
+	padding: 24px !important;
+}
+#versionInfoModal.modal-overlay.show,
+#versionInfoModal.modal-overlay[style*="display: flex"],
+#versionInfoModal.modal-overlay[style*="display:flex"] {
+	display: flex !important;
+}
+#versionInfoModal .version-info-modal {
+	position: relative !important;
+	width: 256px !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	border: 1px solid #e8e5dc !important;
+	border-radius: 8px !important;
+	background: #faf9f5 !important;
+	box-shadow: none !important;
+	animation: none !important;
+}
+#versionInfoModal .version-info-title {
+	margin: 0 !important;
+	padding: 12px 48px 12px 16px !important;
+	border-bottom: 1px solid var(--et-line) !important;
+	color: var(--et-muted) !important;
+	font: 500 14px/20px var(--et-font-sans) !important;
+}
+#versionInfoModal .modal-close {
+	position: absolute !important;
+	top: 8px !important;
+	right: 8px !important;
+	width: 28px !important;
+	min-width: 28px !important;
+	height: 28px !important;
+	min-height: 28px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	color: var(--et-muted) !important;
+	box-shadow: none !important;
+	font: 400 22px/24px var(--et-font-sans) !important;
+}
+#versionInfoModal .modal-close:hover,
+#versionInfoModal .modal-close:focus-visible {
+	background: var(--et-paper-2) !important;
+	color: var(--et-ink) !important;
+	box-shadow: none !important;
+}
+#versionInfoModal .version-info-summary {
+	margin: 0 !important;
+	padding: 16px !important;
+	border: 0 !important;
+	background: transparent !important;
+}
+#versionInfoModal .version-info-line {
+	margin: 0 !important;
+	color: var(--et-muted) !important;
+	font: 500 12px/18px var(--et-font-sans) !important;
+}
+#versionInfoModal .version-info-line + .version-info-line {
+	margin-top: 6px !important;
+}
+#versionInfoModal .version-info-line strong {
+	font-weight: 500 !important;
+}
+#versionInfoModal #currentVersionInfoValue,
+#versionInfoModal #latestVersionInfoValue {
+	color: var(--et-ink) !important;
+	font-weight: 600 !important;
+	word-break: break-all;
+}
+#versionInfoModal .version-state-tip.is-outdated {
+	display: inline-flex !important;
+	align-items: center !important;
+	margin: 4px 0 0 !important;
+	padding: 1px 6px !important;
+	border-radius: 999px !important;
+	background: #fef3c7 !important;
+	color: #b45309 !important;
+	font: 600 10px/16px var(--et-font-sans) !important;
+}
+#versionInfoModal .version-info-actions {
+	display: grid !important;
+	grid-template-columns: 1fr !important;
+	gap: 8px !important;
+	margin: 0 !important;
+	padding: 0 16px 16px !important;
+}
+#versionInfoModal .version-info-actions .btn {
+	width: 100% !important;
+	min-height: 36px !important;
+	padding: 8px 10px !important;
+	border: 1px solid var(--et-line) !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	color: var(--et-ink) !important;
+	box-shadow: none !important;
+	font: 500 12px/16px var(--et-font-sans) !important;
+}
+#versionInfoModal .version-info-actions .btn:hover,
+#versionInfoModal .version-info-actions .btn:focus-visible {
+	background: var(--et-paper-2) !important;
+	color: var(--et-ink) !important;
+	box-shadow: none !important;
+}
+#versionInfoModal .version-info-actions .btn-version-download {
+	border-color: #fde68a !important;
+	background: #fffbeb !important;
+	color: #b45309 !important;
+}
+#versionInfoModal .version-info-actions .btn-version-download:hover,
+#versionInfoModal .version-info-actions .btn-version-download:focus-visible {
+	background: #fef3c7 !important;
+	color: #92400e !important;
+}
+#versionInfoModal .version-info-actions .btn-secondary {
+	color: var(--et-muted) !important;
+}
+@media (max-width: 720px) {
+	#versionInfoModal.modal-overlay {
+		justify-content: center !important;
+		padding: 76px 16px 16px !important;
+	}
+	#versionInfoModal .version-info-modal {
+		width: min(256px, 100%) !important;
 	}
 }
 </style>`;
@@ -9856,7 +10042,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 	function renderEtVersionBadge(shell) {
 		var host = shell && shell.querySelector('.sidebar-brand > .relative');
 		if (!host) return;
-		host.innerHTML = '<button data-testid="common-version-badge-button-toggle-dropdown" type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors bg-[var(--anthropic-raised)] text-[var(--anthropic-muted)] hover:bg-[var(--anthropic-raised)] dark:bg-[var(--anthropic-section)] dark:text-dark-400 dark:hover:bg-[var(--anthropic-raised)]" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium" data-testid="et-zero-version-current">v${Version.split(' ')[0]}</span><span class="relative flex h-2 w-2" data-testid="et-zero-version-update-indicator" hidden><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span></span></button><div class="sidebar-version-dropdown w-64 overflow-hidden rounded-lg border border-accent-200 bg-[var(--anthropic-page)] shadow-none dark:border-[var(--anthropic-border)] dark:bg-[var(--anthropic-section)]" data-testid="common-version-badge-dropdown" data-sub2api-placement="bottom-start" data-sub2api-offset="8" hidden><div class="sidebar-version-dropdown__head flex items-center justify-between border-b border-[var(--anthropic-border)] px-4 py-3 dark:border-[var(--anthropic-border)]"><span class="text-sm font-medium text-[var(--anthropic-muted)] dark:text-dark-300">Current version</span><button data-testid="common-version-badge-button-refresh-version-true" class="sidebar-version-dropdown__refresh rounded-lg p-1.5 text-[var(--anthropic-muted)] transition-colors hover:bg-[var(--anthropic-raised)] hover:text-[var(--anthropic-muted)] dark:hover:bg-[var(--anthropic-raised)] dark:hover:text-dark-200" type="button" title="Refresh version" aria-label="Refresh version"><svg class="sidebar-version-dropdown__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg></button></div><div class="sidebar-version-dropdown__body p-4"><div class="sidebar-version-dropdown__summary mb-4 text-center"><div class="inline-flex items-center gap-2"><span class="sidebar-version-dropdown__current text-2xl font-bold text-[var(--anthropic-fg)] dark:text-[var(--anthropic-fg)]" data-testid="et-zero-version-dropdown-current">v${Version.split(' ')[0]}</span><span class="sidebar-version-dropdown__success-icon flex h-5 w-5 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30" data-testid="et-zero-version-ok"><svg class="h-3 w-3 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg></span></div><p class="sidebar-version-dropdown__state mt-1 text-xs text-[var(--anthropic-muted)] dark:text-dark-400" data-testid="et-zero-version-state">Up to date</p></div><a data-testid="common-version-badge-link-a" class="sidebar-version-dropdown__update group flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 transition-colors hover:bg-amber-100 dark:border-amber-800/50 dark:bg-amber-900/20 dark:hover:bg-amber-900/30" hidden><span class="sidebar-version-dropdown__update-icon flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/50"><svg class="sidebar-version-dropdown__svg h-4 w-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v10m0 0l-4-4m4 4l4-4M5 20h14"></path></svg></span><span class="sidebar-version-dropdown__update-copy min-w-0 flex-1"><span class="sidebar-version-dropdown__update-title text-sm font-medium text-amber-700 dark:text-amber-300">Update available</span><span class="sidebar-version-dropdown__update-version text-xs text-amber-600/70 dark:text-amber-400/70" data-testid="et-zero-version-latest"></span></span><svg class="sidebar-version-dropdown__update-arrow h-4 w-4 text-amber-500 transition-transform group-hover:translate-x-0.5 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg></a><div class="sidebar-version-dropdown__source-hint" data-testid="et-zero-version-source-hint" hidden><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Open the release details to update this source build.</span></div></div></div>';
+		host.innerHTML = '<button data-testid="common-version-badge-button-toggle-dropdown" type="button" class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors bg-[var(--anthropic-raised)] text-[var(--anthropic-muted)] hover:bg-[var(--anthropic-raised)] dark:bg-[var(--anthropic-section)] dark:text-dark-400 dark:hover:bg-[var(--anthropic-raised)]" aria-label="Current version" aria-expanded="false" title="Current version"><span class="font-medium" data-testid="et-zero-version-current">v${Version.split(' ')[0]}</span><span class="relative flex h-2 w-2" data-testid="et-zero-version-update-indicator" hidden><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span></span></button><div class="sidebar-version-dropdown w-64 overflow-hidden rounded-lg border border-accent-200 bg-[var(--anthropic-page)] shadow-none dark:border-[var(--anthropic-border)] dark:bg-[var(--anthropic-section)]" data-testid="common-version-badge-dropdown" data-sub2api-placement="bottom-start" data-sub2api-offset="8" hidden><div class="sidebar-version-dropdown__head flex items-center justify-between border-b border-[var(--anthropic-border)] px-4 py-3 dark:border-[var(--anthropic-border)]"><span class="text-sm font-medium text-[var(--anthropic-muted)] dark:text-dark-300">Current version</span><button data-testid="common-version-badge-button-refresh-version-true" class="sidebar-version-dropdown__refresh rounded-lg p-1.5 text-[var(--anthropic-muted)] transition-colors hover:bg-[var(--anthropic-raised)] hover:text-[var(--anthropic-muted)] dark:hover:bg-[var(--anthropic-raised)] dark:hover:text-dark-200" type="button" title="Refresh version" aria-label="Refresh version"><svg class="sidebar-version-dropdown__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg></button></div><div class="sidebar-version-dropdown__body p-4"><div class="sidebar-version-dropdown__summary mb-4 text-center"><div class="inline-flex items-center gap-2"><span class="sidebar-version-dropdown__current text-2xl font-bold text-[var(--anthropic-fg)] dark:text-[var(--anthropic-fg)]" data-testid="et-zero-version-dropdown-current">v${Version.split(' ')[0]}</span><span class="sidebar-version-dropdown__success-icon flex h-5 w-5 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30" data-testid="et-zero-version-ok"><svg class="h-3 w-3 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg></span></div><p class="sidebar-version-dropdown__state mt-1 text-xs text-[var(--anthropic-muted)] dark:text-dark-400" data-testid="et-zero-version-state">Up to date</p></div><button data-testid="common-version-badge-link-a" type="button" class="sidebar-version-dropdown__update group flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 transition-colors hover:bg-amber-100 dark:border-amber-800/50 dark:bg-amber-900/20 dark:hover:bg-amber-900/30" data-et-version-action="download" hidden><span class="sidebar-version-dropdown__update-icon flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/50"><svg class="sidebar-version-dropdown__svg h-4 w-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v10m0 0l-4-4m4 4l4-4M5 20h14"></path></svg></span><span class="sidebar-version-dropdown__update-copy min-w-0 flex-1"><span class="sidebar-version-dropdown__update-title text-sm font-medium text-amber-700 dark:text-amber-300">Update available</span><span class="sidebar-version-dropdown__update-version text-xs text-amber-600/70 dark:text-amber-400/70" data-testid="et-zero-version-latest"></span></span><svg class="sidebar-version-dropdown__update-arrow h-4 w-4 text-amber-500 transition-transform group-hover:translate-x-0.5 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg></button><div class="sidebar-version-dropdown__actions" data-testid="et-zero-version-actions" hidden><button type="button" class="sidebar-version-dropdown__action" data-et-version-action="copy">Copy Worker source</button><button type="button" class="sidebar-version-dropdown__action sidebar-version-dropdown__action--download" data-et-version-action="download">Download Pages ZIP</button><button type="button" class="sidebar-version-dropdown__action" data-et-version-action="changelog">View changelog</button></div><div class="sidebar-version-dropdown__source-hint" data-testid="et-zero-version-source-hint" hidden><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Uses the page’s actual update actions.</span></div></div></div>';
 	}
 	function fillEtShell(shell) {
 		if ('${页面类型}' !== 'admin') {
@@ -10287,20 +10473,27 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var updatePanel = document.querySelector('[data-testid="common-version-badge-link-a"]');
 		var updateVersion = document.querySelector('[data-testid="et-zero-version-latest"]');
 		var success = document.querySelector('[data-testid="et-zero-version-ok"]');
+		var actions = document.querySelector('[data-testid="et-zero-version-actions"]');
 		var sourceHint = document.querySelector('[data-testid="et-zero-version-source-hint"]');
-		var updateLink = document.querySelector('[data-testid="common-version-badge-link-a"]');
-		var sourceDownload = document.querySelector('#versionInfoModal .btn-version-download[href]');
 		if (headerCurrent) headerCurrent.textContent = currentVersion;
 		if (panelCurrent) panelCurrent.textContent = currentVersion;
 		if (panelState) panelState.textContent = outdated ? ('Latest version: ' + (latestVersion || '--')) : 'Up to date';
 		if (updatePanel) updatePanel.hidden = !outdated;
 		if (updateVersion) updateVersion.textContent = latestVersion || '';
 		if (success) success.hidden = outdated;
+		if (actions) actions.hidden = !outdated;
 		if (sourceHint) sourceHint.hidden = !outdated;
-		if (updateLink) {
-			if (sourceDownload && sourceDownload.href) updateLink.href = sourceDownload.href;
-			else updateLink.removeAttribute('href');
-		}
+	}
+	function triggerEtVersionAction(action) {
+		var selectors = {
+			copy: '#versionInfoModal #versionCopyBtn',
+			download: '#versionInfoModal .btn-version-download',
+			changelog: '#versionInfoModal #versionChangelogToggleBtn'
+		};
+		var sourceAction = selectors[action] && document.querySelector(selectors[action]);
+		if (!sourceAction) return false;
+		sourceAction.click();
+		return true;
 	}
 	function attachEtVersionBadge() {
 		if ('${页面类型}' !== 'admin') return;
@@ -10316,6 +10509,14 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 				source.dataset.etVersionObserverReady = 'true';
 			} catch (error) {}
 		}
+		var versionModal = document.getElementById('versionInfoModal');
+		if (versionModal && versionModal.dataset.etVersionObserverReady !== 'true' && 'MutationObserver' in window) {
+			var modalObserver = new MutationObserver(syncEtVersionIndicator);
+			try {
+				modalObserver.observe(versionModal, { childList: true, characterData: true, subtree: true });
+				versionModal.dataset.etVersionObserverReady = 'true';
+			} catch (error) {}
+		}
 		if (button.dataset.etReady === 'true') return;
 		button.dataset.etReady = 'true';
 		var close = function () {
@@ -10326,10 +10527,12 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			event.stopPropagation();
 			syncEtVersionIndicator();
 		});
-		var updateLink = dropdown.querySelector('[data-testid="common-version-badge-link-a"]');
-		if (updateLink) updateLink.addEventListener('click', function (event) {
-			if (!updateLink.getAttribute('href')) event.preventDefault();
-			event.stopPropagation();
+		dropdown.querySelectorAll('[data-et-version-action]').forEach(function (actionButton) {
+			actionButton.addEventListener('click', function (event) {
+				event.preventDefault();
+				event.stopPropagation();
+				triggerEtVersionAction(actionButton.getAttribute('data-et-version-action'));
+			});
 		});
 		button.addEventListener('click', function (event) {
 			event.stopPropagation();
