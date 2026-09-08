@@ -10462,6 +10462,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var currentVersion = source && source.querySelector('#versionValue') ? source.querySelector('#versionValue').textContent.trim() : 'v${Version.split(' ')[0]}';
 		var latestVersion = document.getElementById('latestVersionInfoValue');
 		latestVersion = latestVersion ? latestVersion.textContent.trim() : '';
+		if (!/^v\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(latestVersion)) latestVersion = '';
 		var sourceTitle = source && source.getAttribute('title');
 		button.setAttribute('title', sourceTitle || (outdated ? 'Update available' : 'Up to date'));
 		button.setAttribute('aria-label', sourceTitle || 'Current version');
@@ -10477,7 +10478,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var sourceHint = document.querySelector('[data-testid="et-zero-version-source-hint"]');
 		if (headerCurrent) headerCurrent.textContent = currentVersion;
 		if (panelCurrent) panelCurrent.textContent = currentVersion;
-		if (panelState) panelState.textContent = outdated ? ('Latest version: ' + (latestVersion || '--')) : 'Up to date';
+		if (panelState) panelState.textContent = outdated ? ('Latest version: ' + (latestVersion || 'See release details')) : 'Up to date';
 		if (updatePanel) updatePanel.hidden = !outdated;
 		if (updateVersion) updateVersion.textContent = latestVersion || '';
 		if (success) success.hidden = outdated;
