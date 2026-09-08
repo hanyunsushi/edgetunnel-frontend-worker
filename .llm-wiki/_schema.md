@@ -1,7 +1,7 @@
 ---
 title: Wiki Schema
 updated: 2026-09-07
-last_synced_commit: ddf1ed6
+last_synced_commit: be0284c
 commit_policy: committed
 authority_entry: ../agent.md
 ---
