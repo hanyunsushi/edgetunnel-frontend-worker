@@ -9191,7 +9191,7 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	box-shadow: none !important;
 	transform: none !important;
 }
-.sidebar-brand .relative {
+.sidebar-brand > .relative {
 	position: relative;
 	display: block;
 }
@@ -10460,6 +10460,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		normalClasses.forEach(function (className) { button.classList.toggle(className, !outdated); });
 		outdatedClasses.forEach(function (className) { button.classList.toggle(className, outdated); });
 		var currentVersion = source && source.querySelector('#versionValue') ? source.querySelector('#versionValue').textContent.trim() : 'v${Version.split(' ')[0]}';
+		if (!/^v\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(currentVersion)) currentVersion = 'v${Version.split(' ')[0]}';
 		var latestVersion = document.getElementById('latestVersionInfoValue');
 		latestVersion = latestVersion ? latestVersion.textContent.trim() : '';
 		if (!/^v\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(latestVersion)) latestVersion = '';
