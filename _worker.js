@@ -8056,6 +8056,28 @@ button:active,
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
 }
+.header-buttons .btn-reset,
+.btn-qrcode,
+.subscription-link-wrapper .btn-primary,
+.btn-chain-proxy,
+.btn-notification-config,
+.btn-ech-help,
+.btn-proxyip-help,
+.btn-search-proxy,
+#pathTemplateConfigBtn,
+#getMoreProxyIPBtn,
+#exploreSocks5Btn,
+#exploreHTTPBtn,
+#exploreHTTPSBtn {
+	--button-bg: transparent;
+	--button-fg: var(--et-muted);
+	--button-border: var(--et-line-strong);
+	--button-bg-hover: var(--et-line);
+	--button-fg-hover: var(--et-fg);
+	--button-border-hover: var(--et-line-strong);
+	--button-spacer-hover: 0px;
+	--button-border-width-hover: 1px;
+}
 .header-buttons .btn-primary:not(.btn-reset) {
 	--button-bg: transparent;
 	--button-fg: var(--et-muted);
@@ -8689,27 +8711,6 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	font-weight: 500;
 	line-height: 1.2;
 }
-.et-usage-panel__status {
-	flex: 0 0 auto;
-	margin: 0;
-	padding: 5px 9px;
-	border: 1px solid var(--et-line-strong);
-	border-radius: 999px;
-	background: var(--et-sand);
-	color: var(--et-muted);
-	font-size: 12px;
-	font-weight: 600;
-}
-.et-usage-panel[data-et-usage-state="ready"] .et-usage-panel__status {
-	border-color: var(--et-green);
-	background: var(--et-green);
-	color: var(--et-surface);
-}
-.et-usage-panel[data-et-usage-state="error"] .et-usage-panel__status {
-	border-color: rgba(181, 51, 51, .28);
-	background: rgba(181, 51, 51, .12);
-	color: var(--et-red);
-}
 .et-usage-panel__items {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -9220,12 +9221,6 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	color: var(--et-muted) !important;
 	-webkit-text-fill-color: var(--et-muted) !important;
 }
-.sidebar-brand .relative > button:where([class~="text-amber-700"], [class~="dark:text-amber-400"]) {
-	background: #fef3c7 !important;
-	background-color: #fef3c7 !important;
-	color: #b45309 !important;
-	-webkit-text-fill-color: #b45309 !important;
-}
 #versionBadge.is-outdated::after {
 	display: none !important;
 }
@@ -9239,19 +9234,42 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	box-shadow: none !important;
 	transform: none !important;
 }
-.sidebar-brand .relative > button:where([class~="text-amber-700"], [class~="dark:text-amber-400"]):hover,
-.sidebar-brand .relative > button:where([class~="text-amber-700"], [class~="dark:text-amber-400"]):focus-visible {
-	background: #fde68a !important;
-	background-color: #fde68a !important;
-	color: #92400e !important;
-	-webkit-text-fill-color: #92400e !important;
-}
 .sidebar-brand .relative > button > span:first-child {
 	color: currentColor !important;
 }
-.sidebar-brand .relative > button .relative.flex.h-2.w-2 :where(span) {
+.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] {
+	position: relative !important;
+	display: inline-flex !important;
+	width: 8px !important;
+	height: 8px !important;
+	flex: 0 0 8px !important;
+	margin-left: 2px !important;
+	vertical-align: middle !important;
+}
+.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span {
+	position: absolute !important;
+	inset: 0 !important;
+	display: block !important;
+	width: 8px !important;
+	height: 8px !important;
+	border-radius: 999px !important;
 	background: #eda100 !important;
 	background-color: #eda100 !important;
+}
+.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:first-child {
+	opacity: .75 !important;
+	animation: et-zero-version-ping 1s cubic-bezier(0, 0, .2, 1) infinite !important;
+}
+.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:last-child {
+	position: relative !important;
+}
+@keyframes et-zero-version-ping {
+	75%, 100% { transform: scale(2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:first-child {
+		animation: none !important;
+	}
 }
 .sidebar-version-dropdown {
 	position: absolute;
@@ -10196,7 +10214,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var ociAvailable = !!(oci && oci.success);
 		var cfAvailable = !!(cf && cf.success);
 		panel.dataset.etUsageState = failed ? 'error' : (ociAvailable || cfAvailable ? 'ready' : 'empty');
-		setEtUsageText(panel, 'status', failed ? '无法读取' : (ociAvailable || cfAvailable ? '已更新' : '等待数据'));
 		var ociLimit = ociAvailable ? Number(oci.limitBytes || 0) : 0;
 		var ociUsed = ociAvailable ? Number(oci.usedBytes || 0) : 0;
 		var cfLimit = cfAvailable ? Number(cf.limit || 100000) : 0;
@@ -10287,7 +10304,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
 		panel.dataset.etUsagePercentReady = 'false';
-		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div><p class="et-usage-panel__status" data-et-usage-value="status">正在读取</p></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
+		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
 		var balanceTitle = panel.querySelector('.et-usage-panel__kicker');
 		var balanceHeading = panel.querySelector('.et-usage-panel__head h2');
 		if (balanceTitle) balanceTitle.textContent = 'SUBSCRIPTION BALANCE';
@@ -10460,10 +10477,10 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		normalClasses.forEach(function (className) { button.classList.toggle(className, !outdated); });
 		outdatedClasses.forEach(function (className) { button.classList.toggle(className, outdated); });
 		var currentVersion = source && source.querySelector('#versionValue') ? source.querySelector('#versionValue').textContent.trim() : 'v${Version.split(' ')[0]}';
-		if (!/^v\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(currentVersion)) currentVersion = 'v${Version.split(' ')[0]}';
+		if (!/^v[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9_.-]+)?$/.test(currentVersion)) currentVersion = 'v${Version.split(' ')[0]}';
 		var latestVersion = document.getElementById('latestVersionInfoValue');
 		latestVersion = latestVersion ? latestVersion.textContent.trim() : '';
-		if (!/^v\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(latestVersion)) latestVersion = '';
+		if (!/^v[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9_.-]+)?$/.test(latestVersion)) latestVersion = '';
 		var sourceTitle = source && source.getAttribute('title');
 		button.setAttribute('title', sourceTitle || (outdated ? 'Update available' : 'Up to date'));
 		button.setAttribute('aria-label', sourceTitle || 'Current version');
