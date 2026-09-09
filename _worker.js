@@ -9198,7 +9198,7 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 }
 .sidebar-brand .relative > button {
 	position: relative;
-	display: inline-flex !important;
+	display: flex !important;
 	align-items: center !important;
 	gap: 6px !important;
 	min-height: 0 !important;
