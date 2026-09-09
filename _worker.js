@@ -9239,7 +9239,7 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 }
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] {
 	position: relative !important;
-	display: inline-flex !important;
+	display: flex !important;
 	width: 8px !important;
 	height: 8px !important;
 	flex: 0 0 8px !important;
@@ -9254,15 +9254,17 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	background: #eda100 !important;
 	background-color: #eda100 !important;
 }
+.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:last-child {
+	position: relative !important;
+	display: inline-flex !important;
+	width: 8px !important;
+	height: 8px !important;
+}
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:first-child {
 	opacity: .75 !important;
 	animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite !important;
 }
-.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:last-child {
-	position: relative !important;
-}
 @keyframes ping {
-	0% { transform: scale(1); opacity: 1; }
 	75%, 100% { transform: scale(2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
