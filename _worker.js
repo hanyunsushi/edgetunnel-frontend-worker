@@ -9243,6 +9243,7 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	width: 8px !important;
 	height: 8px !important;
 	flex: 0 0 8px !important;
+	overflow: visible !important;
 }
 body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span {
 	position: absolute !important;
@@ -9262,9 +9263,10 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 }
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:first-child {
 	opacity: .75 !important;
-	animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite !important;
+	transform-origin: center !important;
+	animation: et-zero-version-ping 1s cubic-bezier(0, 0, .2, 1) infinite !important;
 }
-@keyframes ping {
+@keyframes et-zero-version-ping {
 	75%, 100% { transform: scale(2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
