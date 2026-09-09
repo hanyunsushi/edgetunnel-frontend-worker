@@ -9243,14 +9243,13 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	width: 8px !important;
 	height: 8px !important;
 	flex: 0 0 8px !important;
-	vertical-align: middle !important;
 }
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span {
 	position: absolute !important;
 	inset: 0 !important;
-	display: block !important;
-	width: 8px !important;
-	height: 8px !important;
+	display: inline-flex !important;
+	width: 100% !important;
+	height: 100% !important;
 	border-radius: 999px !important;
 	background: #eda100 !important;
 	background-color: #eda100 !important;
@@ -9263,6 +9262,7 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	position: relative !important;
 }
 @keyframes ping {
+	0% { transform: scale(1); opacity: 1; }
 	75%, 100% { transform: scale(2); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
