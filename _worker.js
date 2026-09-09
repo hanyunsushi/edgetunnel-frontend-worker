@@ -10473,6 +10473,10 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var button = document.querySelector('[data-testid="common-version-badge-button-toggle-dropdown"]');
 		if (!button) return;
 		var outdated = !!(source && (source.classList.contains('is-outdated') || source.getAttribute('data-health') === 'outdated'));
+		var normalClasses = ['bg-[var(--anthropic-raised)]', 'text-[var(--anthropic-muted)]', 'hover:bg-[var(--anthropic-raised)]', 'dark:bg-[var(--anthropic-section)]', 'dark:text-dark-400', 'dark:hover:bg-[var(--anthropic-raised)]'];
+		var outdatedClasses = ['bg-amber-100', 'text-amber-700', 'hover:bg-amber-200', 'dark:bg-amber-900/30', 'dark:text-amber-400', 'dark:hover:bg-amber-900/50'];
+		normalClasses.forEach(function (className) { button.classList.toggle(className, !outdated); });
+		outdatedClasses.forEach(function (className) { button.classList.toggle(className, outdated); });
 		var currentVersion = source && source.querySelector('#versionValue') ? source.querySelector('#versionValue').textContent.trim() : 'v${Version.split(' ')[0]}';
 		if (!/^v[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9_.-]+)?$/.test(currentVersion)) currentVersion = 'v${Version.split(' ')[0]}';
 		var latestVersion = document.getElementById('latestVersionInfoValue');
