@@ -9244,17 +9244,17 @@ body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link .sidebar-initial {
 	height: 8px !important;
 	flex: 0 0 8px !important;
 }
-.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span {
+body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span {
 	position: absolute !important;
 	inset: 0 !important;
-	display: inline-flex !important;
+	display: flex !important;
 	width: 100% !important;
 	height: 100% !important;
 	border-radius: 999px !important;
 	background: #eda100 !important;
 	background-color: #eda100 !important;
 }
-.sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:last-child {
+body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:last-child {
 	position: relative !important;
 	display: inline-flex !important;
 	width: 8px !important;
