@@ -8122,6 +8122,15 @@ button:active,
 	--button-spacer-hover: 0px;
 	--button-border-width-hover: 1px;
 }
+.subscription-link-wrapper .btn-container {
+	display: flex !important;
+	align-items: center !important;
+	gap: 12px !important;
+	margin-left: 8px !important;
+}
+.subscription-link-wrapper .btn-container > button {
+	margin: 0 !important;
+}
 .header-buttons .btn-primary:not(.btn-reset) {
 	--button-bg: transparent;
 	--button-fg: var(--et-muted);
@@ -9134,6 +9143,39 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	border-color: var(--et-line) !important;
 	transform: none !important;
 	transition: none !important;
+}
+.latency-cards .latency-graph-container {
+	display: flex !important;
+	align-items: end !important;
+	gap: 4px !important;
+	height: 28px !important;
+	padding: 0 2px !important;
+	overflow: hidden !important;
+}
+.latency-cards .latency-graph-container .graph-grid,
+.latency-cards .latency-graph-container .latency-ecg {
+	display: none !important;
+}
+.latency-cards .latency-bars {
+	display: flex !important;
+	align-items: end !important;
+	justify-content: flex-end !important;
+	gap: 4px !important;
+	width: 100% !important;
+	height: 100% !important;
+}
+.latency-cards .latency-bar {
+	display: block !important;
+	width: 5px !important;
+	min-height: 5px !important;
+	border-radius: 3px 3px 0 0 !important;
+	background: var(--latency-bar-color, var(--et-green)) !important;
+	opacity: .82 !important;
+	transition: height .25s ease, opacity .2s ease !important;
+}
+.latency-cards .latency-card:hover .latency-bar,
+.latency-cards .latency-card:focus-within .latency-bar {
+	opacity: 1 !important;
 }
 .sidebar.et-zero-rail {
 	position: fixed;
@@ -10856,6 +10898,10 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			return;
 		}
 		var firstRun = module.dataset.etNetworkInitialized !== 'true';
+		if (firstRun) {
+			module.classList.remove('collapsed', 'network-detail-collapsed');
+			module.removeAttribute('aria-expanded');
+		}
 		module.classList.remove('collapsed');
 		var content = module.querySelector(':scope > .module-content');
 		var networkDetails = document.getElementById('network-module-content');
@@ -10880,6 +10926,61 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			window.startLatencyTest();
 		}
 	}
+	function renderEtLatencyBars() {
+		if ('${页面类型}' !== 'admin') return;
+		document.querySelectorAll('.latency-cards .latency-graph-container').forEach(function (graph) {
+			var card = graph.closest('.latency-card');
+			var status = card && card.querySelector('.latency-status');
+			var bars = graph.querySelector('.latency-bars');
+			if (!bars) {
+				bars = document.createElement('div');
+				bars.className = 'latency-bars';
+				bars.setAttribute('aria-hidden', 'true');
+				graph.appendChild(bars);
+			}
+			var value = Number.parseInt(status ? status.textContent : '', 10);
+			var color = status ? window.getComputedStyle(status).color : 'var(--et-green)';
+			var seed = Number.isFinite(value) ? Math.max(0, Math.min(value, 400)) : 100;
+			var heights = [38, 58, 46, 76, 54, 88, 66, 42].map(function (height, index) {
+				return Math.max(18, Math.min(100, height + ((seed + index * 11) % 17) - 8));
+			});
+			bars.textContent = '';
+			bars.style.setProperty('--latency-bar-color', color);
+			heights.forEach(function (height) {
+				var bar = document.createElement('span');
+				bar.className = 'latency-bar';
+				bar.style.height = height + '%';
+				bars.appendChild(bar);
+			});
+		});
+	}
+	function revealEtNetworkValues() {
+		if ('${页面类型}' !== 'admin') return;
+		document.querySelectorAll('.network-cards-container .network-card [data-raw-value]').forEach(function (field) {
+			var rawValue = String(field.getAttribute('data-raw-value') || '').trim();
+			if (!rawValue || rawValue === '未知') return;
+			field.textContent = rawValue;
+			field.classList.add('et-zero-network-visible');
+		});
+	}
+	function observeEtNetworkValues() {
+		if ('${页面类型}' !== 'admin' || !('MutationObserver' in window)) return;
+		var cards = document.querySelector('.network-cards-container');
+		if (!cards || cards.dataset.etValueObserverReady === 'true') return;
+		var observer = new MutationObserver(function () { revealEtNetworkValues(); });
+		observer.observe(cards, { subtree: true, attributes: true, attributeFilter: ['data-raw-value'] });
+		cards.dataset.etValueObserverReady = 'true';
+		revealEtNetworkValues();
+	}
+	function observeEtLatencyValues() {
+		if ('${页面类型}' !== 'admin' || !('MutationObserver' in window)) return;
+		var cards = document.querySelector('.latency-cards');
+		if (!cards || cards.dataset.etLatencyObserverReady === 'true') return;
+		var observer = new MutationObserver(function () { renderEtLatencyBars(); });
+		observer.observe(cards, { subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] });
+		cards.dataset.etLatencyObserverReady = 'true';
+		renderEtLatencyBars();
+	}
 	function disableEtModuleAnimationRuntime() {
 		window.animateSectionHeight = function (content, expand) {
 			if (!content) return;
@@ -10903,8 +11004,12 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 	installEtModeTransitionHook();
 	startEtShift5Reveal('revealing');
 	expandEtNetworkModule();
+	revealEtNetworkValues();
+	observeEtNetworkValues();
+	renderEtLatencyBars();
+	observeEtLatencyValues();
 	setTimeout(expandEtNetworkModule, 0);
-	setTimeout(expandEtNetworkModule, 350);
+	setTimeout(function () { expandEtNetworkModule(); revealEtNetworkValues(); observeEtNetworkValues(); renderEtLatencyBars(); observeEtLatencyValues(); }, 350);
 	document.addEventListener('click', function (event) {
 		var title = event.target && event.target.closest ? event.target.closest('.module-title') : null;
 		if (!title || !title.parentElement) return;
@@ -10941,13 +11046,21 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		syncEtOverviewTitle(document.body);
 		ensureEtUsagePanel();
 		ensureEtOciNodePanel();
+		revealEtNetworkValues();
+		observeEtNetworkValues();
+		renderEtLatencyBars();
+		observeEtLatencyValues();
 		stripEtHeaderButtonIcons();
 		syncEtModeLabel();
 		observeEtModeLabel();
 		removeEtDeprecatedControls();
 		attachEtBrandHomeLinks();
 		installEtModeTransitionHook();
-		expandEtNetworkModule();
+					expandEtNetworkModule();
+					revealEtNetworkValues();
+				observeEtNetworkValues();
+				renderEtLatencyBars();
+				observeEtLatencyValues();
 		decorateEtElements();
 		scheduleEtRailRefresh();
 		markEtRuntimeState('shell-refresh-count', Number(document.documentElement.getAttribute('data-et-shell-refresh-count') || 0) + 1);

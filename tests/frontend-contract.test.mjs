@@ -219,6 +219,10 @@ assert.match(injection, /var observationRoot = document\.documentElement;[\s\S]*
 assert.match(injection, /var nextBody = document\.body;[\s\S]*nextBody\.nodeType !== Node\.ELEMENT_NODE[\s\S]*brandObserver\.observe\(observedEtBody/, 'body observer must validate a current body before observing');
 assert.match(injection, /stripEtHeaderButtonIcons\(\);[\s\S]*expandEtNetworkModule\(\);[\s\S]*decorateEtElements\(\);[\s\S]*scheduleEtRailRefresh\(\);/, 'brand and network cleanup must rerun after upstream DOM replacement');
 assert.match(injection, /function expandEtNetworkModule\(\)/, 'network information module must have an explicit expanded default state');
+assert.match(injection, /function revealEtNetworkValues\(\)[\s\S]*data-raw-value[\s\S]*et-zero-network-visible/, 'network information cards must show resolved values by default');
+assert.match(injection, /function observeEtNetworkValues\(\)/, 'network value observer must be installed');
+assert.match(injection, /attributeFilter: \['data-raw-value'\]/, 'network value observer must watch asynchronous value population');
+assert.match(injection, /observer\.observe\(cards,/, 'network value observer must observe the network cards container');
 assert.match(injection, /module\.dataset\.etNetworkModule = 'true'/, 'network information module must expose a stable runtime state marker');
 assert.match(injection, /module\.classList\.toggle\('collapsed', !!networkCollapsed\)/, 'network information collapse must synchronize the outer module state');
 assert.match(injection, /module\.dataset\.etNetworkUserToggled = 'true'/, 'network information collapse must preserve the user-selected state across refreshes');
@@ -235,6 +239,9 @@ assert.match(injection, /transition: color \.1s ease-in-out, background-color \.
 assert.doesNotMatch(injection, /--et-control-ease/, 'buttons must not use a custom easing token in place of the design-system timing');
 assert.match(injection, /\.network-cards-container \.network-card,\s*\.latency-cards \.latency-card \{[\s\S]*transition: box-shadow 0\.25s ease !important;[\s\S]*\.latency-cards \.latency-card:hover,[\s\S]*box-shadow: 0 8px 28px rgba\(0, 0, 0, \.08\) !important;[\s\S]*transform: none !important;/, 'all eight network test cards must match the Sub2 channel-monitor hover treatment');
 assert.match(injection, /\.latency-cards \.latency-card \.latency-card-icon-wrapper,[\s\S]*\.latency-cards \.latency-card:hover \.latency-card-icon-wrapper,[\s\S]*transform: none !important;[\s\S]*transition: none !important;/, 'latency test icons must not rotate or animate on card hover');
+assert.match(injection, /\.subscription-link-wrapper \.btn-container \{[\s\S]*display: flex !important;[\s\S]*gap: 12px !important;/, 'subscription QR and copy buttons must keep a visible horizontal gap');
+assert.match(injection, /function renderEtLatencyBars\(\)[\s\S]*latency-bars[\s\S]*latency-bar[\s\S]*graph\.appendChild\(bars\)/, 'latency test cards must render compact channel-monitor style bars');
+assert.match(injection, /\.latency-cards \.latency-graph-container \.latency-ecg \{[\s\S]*display: none !important;/, 'legacy latency wave graphs must be hidden when bars are rendered');
 assert.doesNotMatch(injection, /et-usage-panel__status/, 'usage panel must not render the removed updated badge');
 assert.match(injection, /\.et-oci-node-panel\[data-et-oci-state="enabled"\] \.et-oci-node-panel__status[\s\S]*background: var\(--et-green\);[\s\S]*color: var\(--et-surface\);/, 'enabled OCI status must use the reversed green treatment');
 assert.match(injection, /button::before,[\s\S]*button::after,[\s\S]*display: none !important;/, 'button pseudo-dot decorations must be removed');

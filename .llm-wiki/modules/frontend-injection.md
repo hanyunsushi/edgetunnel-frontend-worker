@@ -56,6 +56,7 @@ The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero
 - Network information cards use the Sub2API channel-monitor hover treatment with no translate or layout change and a restrained 0 8px 28px shadow.
 - Buttons use a symmetric 200ms control easing, form focus uses #2c84db, and updated/enabled status badges reverse semantic colors to green background with ivory text.
 - The injected layer applies the project sans stack to the document, body, controls and menu roles; native selects use a consistent CSS arrow, sand border and focus ring; version dropdowns use the ivory/card menu treatment with restrained shadow and terracotta-tinted update cards while preserving native action delegation.
+- Subscription link button groups keep a visible `12px` gap between QR and copy actions. Network cards reveal asynchronously populated values by default while preserving the click-to-mask toggle, and the eight latency cards replace the upstream ECG wave with compact bars that refresh when latency status styles change.
 - Usage bars preserve precise non-zero percentages and render a 2px minimum marker for tiny values.
 - Usage bars represent remaining balance and use one solid HSL color selected by balance percentage, from red at 0% to green at 100%; no internal gradient is used.
 - Header mode toggle uses a Clay filled action, reset matches the quiet outlined logout treatment, and the three optimization actions use ink-black primary buttons. Decorative QR-code emoji are stripped from QR controls.
