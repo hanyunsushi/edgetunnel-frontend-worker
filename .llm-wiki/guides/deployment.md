@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-09-07
+updated: 2026-09-10
 ---
 
 # Cloudflare Pages Deployment
@@ -30,9 +30,11 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Last Verified Release
 
-- Production deployment: `1e01718e-549b-4d5a-91b6-7e1133b4e934` (verified 2026-09-07).
-- Source commit: `168f2c1`.
+- Production deployment: `6270b973-8743-428c-bfd9-302ca7e2b2f2` (verified 2026-09-10).
+- Preview URL: `https://6270b973.creeperxladders.pages.dev`.
+- Source commit: `e183f20`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
+- Public `/login` returned the current front-end injection marker, project font stack and version-dropdown CSS on both the preview URL and `https://proxy.kreeper.cc/login`. Authenticated `/admin` browser visual acceptance was not run in this release.
 - Public `/login` returned the current front-end injection markers after deployment. The authenticated `/admin` browser acceptance remains pending a manually unlocked local browser: verify the Sub2API page-background version trigger and its text-right dual ping indicator, the `bottom-start`/`8px` dropdown under that trigger with no custom action-button row, `8px` clipping on all three Logo layers, and a complete 11-item rail on the first visible frame with no delayed headings.
 
 ## Rollback
