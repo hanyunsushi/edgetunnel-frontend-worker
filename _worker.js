@@ -9262,7 +9262,7 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 	height: 8px !important;
 }
 .sidebar-brand .relative > button [data-testid="et-zero-version-update-indicator"] > span:first-child {
-	opacity: .75 !important;
+	opacity: .75;
 	transform-origin: center !important;
 	animation: et-zero-version-ping 1s cubic-bezier(0, 0, .2, 1) infinite !important;
 }
