@@ -9145,11 +9145,13 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	transition: none !important;
 }
 .latency-cards .latency-graph-container {
-	display: flex !important;
-	align-items: end !important;
-	gap: 4px !important;
-	height: 28px !important;
-	padding: 0 2px !important;
+	position: absolute !important;
+	top: 10px !important;
+	right: 12px !important;
+	display: block !important;
+	width: 78px !important;
+	height: 42px !important;
+	padding: 0 !important;
 	overflow: hidden !important;
 }
 .latency-cards .latency-graph-container .graph-grid,
@@ -9171,7 +9173,7 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	border-radius: 3px 3px 0 0 !important;
 	background: var(--latency-bar-color, var(--et-green)) !important;
 	opacity: .82 !important;
-	transition: height .25s ease, opacity .2s ease !important;
+	transition: height .35s ease, opacity .2s ease !important;
 }
 .latency-cards .latency-card:hover .latency-bar,
 .latency-cards .latency-card:focus-within .latency-bar {
@@ -10940,19 +10942,33 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			}
 			var value = Number.parseInt(status ? status.textContent : '', 10);
 			var color = status ? window.getComputedStyle(status).color : 'var(--et-green)';
-			var seed = Number.isFinite(value) ? Math.max(0, Math.min(value, 400)) : 100;
-			var heights = [38, 58, 46, 76, 54, 88, 66, 42].map(function (height, index) {
-				return Math.max(18, Math.min(100, height + ((seed + index * 11) % 17) - 8));
-			});
-			bars.textContent = '';
 			bars.style.setProperty('--latency-bar-color', color);
-			heights.forEach(function (height) {
-				var bar = document.createElement('span');
-				bar.className = 'latency-bar';
-				bar.style.height = height + '%';
-				bars.appendChild(bar);
+			var seed = Number.isFinite(value) ? Math.max(0, Math.min(value, 400)) : 100;
+			var barsState = bars._etBarsState || { seed: seed, phase: Math.random() * Math.PI * 2 };
+			barsState.seed = seed;
+			bars._etBarsState = barsState;
+			if (!bars.children.length) {
+				for (var index = 0; index < 9; index += 1) {
+					var bar = document.createElement('span');
+					bar.className = 'latency-bar';
+					bars.appendChild(bar);
+				}
+			}
+			Array.from(bars.children).forEach(function (bar, index) {
+				var wave = Math.sin(barsState.phase + index * 0.82) * 14;
+				var drift = Math.sin(barsState.phase * 0.57 + index * 1.41) * 7;
+				var latencyInfluence = Math.min(24, barsState.seed / 22);
+				var height = Math.max(16, Math.min(100, 38 + latencyInfluence + wave + drift));
+				bar.style.height = height.toFixed(1) + '%';
 			});
 		});
+	}
+	function animateEtLatencyBars() {
+		if ('${页面类型}' !== 'admin') return;
+		document.querySelectorAll('.latency-cards .latency-bars').forEach(function (bars) {
+			if (bars._etBarsState) bars._etBarsState.phase += 0.38;
+		});
+		renderEtLatencyBars();
 	}
 	function revealEtNetworkValues() {
 		if ('${页面类型}' !== 'admin') return;
@@ -10980,6 +10996,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		observer.observe(cards, { subtree: true, characterData: true, attributes: true, attributeFilter: ['style'] });
 		cards.dataset.etLatencyObserverReady = 'true';
 		renderEtLatencyBars();
+		window.setInterval(animateEtLatencyBars, 700);
 	}
 	function disableEtModuleAnimationRuntime() {
 		window.animateSectionHeight = function (content, expand) {
