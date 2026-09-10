@@ -30,12 +30,12 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Last Verified Release
 
-- Production deployment: `3fe0d696-72bd-4be1-b24e-217297659f86` (verified 2026-09-10).
+- Production deployment: `5cdcb762-b87f-41b1-b7dd-297f511b64b1` (verified 2026-09-10).
 - Preview URL: `https://6270b973.creeperxladders.pages.dev`.
-- Source commit: `f0442a8`.
+- Source commit: `2a95724`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 - Public `/login` returned the current front-end injection marker, project font stack and version-dropdown CSS on both the preview URL and `https://proxy.kreeper.cc/login`. Authenticated `/admin` browser visual acceptance was not run in this release.
-- Public `/login` returned the current front-end injection markers after deployment, including top-right latency bars with continuous animation, network-card reveal logic, and QR/copy button spacing. The authenticated `/admin` browser acceptance remains pending a manually unlocked local browser.
+- Public `/login` returned the current front-end injection markers after deployment, with latency bar injection removed and the original latency waveform left available, alongside network-card reveal logic and QR/copy button spacing. The authenticated `/admin` browser acceptance remains pending a manually unlocked local browser.
 
 ## Rollback
 
