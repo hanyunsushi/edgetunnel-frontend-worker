@@ -7117,6 +7117,7 @@ body[data-et-page="admin"] .module * {
 html {
 	background: var(--et-bg) !important;
 	color: var(--et-fg) !important;
+	font-family: var(--et-font-sans) !important;
 	scroll-behavior: smooth !important;
 }
 body {
@@ -7127,8 +7128,20 @@ body {
 	background-size: auto, auto, 42px 42px, 42px 42px, auto !important;
 	color: var(--et-ink) !important;
 	font-family: var(--et-font-sans) !important;
+	font-size: 15px;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: geometricPrecision;
+}
+button,
+input,
+select,
+textarea,
+option,
+optgroup,
+[role="button"],
+[role="menuitem"],
+[role="option"] {
+	font-family: var(--et-font-sans) !important;
 }
 body[data-et-page="login"],
 body[data-et-page="admin"] {
@@ -7856,6 +7869,22 @@ textarea,
 	box-shadow: none !important;
 	font-family: var(--et-font-sans) !important;
 }
+select,
+.form-group select,
+.modal select {
+	appearance: none !important;
+	-webkit-appearance: none !important;
+	padding-right: 42px !important;
+	background-image: linear-gradient(45deg, transparent 50%, var(--et-muted) 50%), linear-gradient(135deg, var(--et-muted) 50%, transparent 50%) !important;
+	background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50% !important;
+	background-size: 5px 5px, 5px 5px !important;
+	background-repeat: no-repeat !important;
+}
+select:hover:not(:disabled),
+.form-group select:hover:not(:disabled),
+.modal select:hover:not(:disabled) {
+	border-color: var(--et-line-strong) !important;
+}
 input::placeholder,
 textarea::placeholder {
 	color: var(--et-faint) !important;
@@ -7918,6 +7947,21 @@ button,
 	letter-spacing: 0 !important;
 	text-transform: none !important;
 	transition: color .1s ease-in-out, background-color .2s ease-in-out, box-shadow .2s ease-in-out, opacity .2s ease-in-out !important;
+}
+button,
+.btn,
+.modal button,
+[role="button"] {
+	cursor: pointer !important;
+}
+button:focus-visible,
+.btn:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+	outline: 2px solid var(--et-focus) !important;
+	outline-offset: 3px !important;
 }
 button::before,
 button::after,
@@ -9281,10 +9325,10 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 	z-index: 60;
 	width: 256px;
 	overflow: hidden;
-	border: 1px solid #e8e5dc;
-	border-radius: 8px;
-	background: #faf9f5;
-	box-shadow: none;
+	border: 1px solid var(--et-line-strong);
+	border-radius: var(--et-radius-card);
+	background: var(--et-surface);
+	box-shadow: var(--et-shadow-menu);
 	color: var(--et-muted);
 	font: 500 12px/16px var(--et-font-sans);
 }
@@ -9295,9 +9339,10 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 12px 16px;
+	padding: 14px 16px;
 	border-bottom: 1px solid var(--et-line);
 	gap: 10px;
+	background: color-mix(in srgb, var(--et-surface) 82%, var(--et-bg));
 }
 .sidebar-version-dropdown__refresh {
 	width: 28px;
@@ -9315,7 +9360,7 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 	color: var(--et-ink) !important;
 }
 .sidebar-version-dropdown__body {
-	padding: 16px;
+	padding: 18px;
 }
 .sidebar-version-dropdown__summary {
 	margin-bottom: 16px;
@@ -9336,10 +9381,10 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 	gap: 12px;
 	margin-bottom: 8px;
 	padding: 12px;
-	border: 1px solid #fde68a;
-	border-radius: 8px;
-	background: #fffbeb;
-	color: #b45309;
+	border: 1px solid color-mix(in srgb, var(--et-accent) 28%, var(--et-line));
+	border-radius: var(--et-radius);
+	background: color-mix(in srgb, var(--et-accent) 9%, var(--et-surface));
+	color: var(--et-accent-deep);
 	text-decoration: none;
 	transition: background-color .2s ease-in-out;
 }
@@ -9353,8 +9398,8 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 }
 .sidebar-version-dropdown__update:hover,
 .sidebar-version-dropdown__update:focus-visible {
-	background: #fef3c7;
-	color: #b45309;
+	background: color-mix(in srgb, var(--et-accent) 15%, var(--et-surface));
+	color: var(--et-accent-deep);
 }
 .sidebar-version-dropdown__update-icon,
 .sidebar-version-dropdown__success-icon {
@@ -9367,8 +9412,8 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 	border-radius: 999px;
 }
 .sidebar-version-dropdown__update-icon {
-	background: #fef3c7;
-	color: #d97706;
+	background: color-mix(in srgb, var(--et-accent) 16%, var(--et-surface));
+	color: var(--et-accent);
 }
 .sidebar-version-dropdown__success-icon {
 	background: #dcfce7;
@@ -9391,7 +9436,7 @@ body[data-et-page="admin"] .sidebar-brand .relative > button [data-testid="et-ze
 	width: 16px;
 	height: 16px;
 	flex: 0 0 16px;
-	color: #f59e0b;
+	color: var(--et-accent);
 	transition: transform .2s ease-in-out;
 }
 .sidebar-version-dropdown__update:hover .sidebar-version-dropdown__update-arrow,

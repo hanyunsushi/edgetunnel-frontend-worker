@@ -1,6 +1,6 @@
 ---
 title: Frontend Injection
-updated: 2026-09-07
+updated: 2026-09-10
 sources:
   - _worker.js#注入前端页面
   - tests/frontend-contract.test.mjs
@@ -55,6 +55,7 @@ The `et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero
 - Sidebar branding follows the Sub2API header layout contract while using the project's own embedded `ko-logo-transparent.png` asset, direct Kreeproxy `sidebar-brand-title` typography (20px, weight 500, display font), source `VersionBadge` trigger classes/locators and collapsed header/brand transitions; the version trigger keeps the page background in both neutral and outdated states, mirrors the amber dual ping indicator at the version text's right edge, and renders the Sub2API update/source-build card below the trigger without custom copy/download/changelog buttons. The logo link, container and image each clip to the 8px rounded mark surface; Lottie routes remain compatibility assets outside the sidebar.
 - Network information cards use the Sub2API channel-monitor hover treatment with no translate or layout change and a restrained 0 8px 28px shadow.
 - Buttons use a symmetric 200ms control easing, form focus uses #2c84db, and updated/enabled status badges reverse semantic colors to green background with ivory text.
+- The injected layer applies the project sans stack to the document, body, controls and menu roles; native selects use a consistent CSS arrow, sand border and focus ring; version dropdowns use the ivory/card menu treatment with restrained shadow and terracotta-tinted update cards while preserving native action delegation.
 - Usage bars preserve precise non-zero percentages and render a 2px minimum marker for tiny values.
 - Usage bars represent remaining balance and use one solid HSL color selected by balance percentage, from red at 0% to green at 100%; no internal gradient is used.
 - Header mode toggle uses a Clay filled action, reset matches the quiet outlined logout treatment, and the three optimization actions use ink-black primary buttons. Decorative QR-code emoji are stripped from QR controls.
