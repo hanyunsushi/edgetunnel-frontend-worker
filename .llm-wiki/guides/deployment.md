@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-09-10
+updated: 2026-09-11
 ---
 
 # Cloudflare Pages Deployment
@@ -30,12 +30,12 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Last Verified Release
 
-- Production deployment: `5cdcb762-b87f-41b1-b7dd-297f511b64b1` (verified 2026-09-10).
-- Preview URL: `https://6270b973.creeperxladders.pages.dev`.
-- Source commit: `2a95724`.
+- Production deployment: `ed05869f-6586-4a78-8252-a1db425a0540` (verified 2026-09-11).
+- Preview URL: `https://ed05869f.creeperxladders.pages.dev`.
+- Source commit: `17d7645`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
-- Public `/login` returned the current front-end injection marker, project font stack and version-dropdown CSS on both the preview URL and `https://proxy.kreeper.cc/login`. Authenticated `/admin` browser visual acceptance was not run in this release.
-- Public `/login` returned the current front-end injection markers after deployment, with latency bar injection removed and the original latency waveform left available, alongside network-card reveal logic and QR/copy button spacing. The authenticated `/admin` browser acceptance remains pending a manually unlocked local browser.
+- Public `/login` returned the current front-end injection marker and four network-card status indicators on both the preview URL and `https://proxy.kreeper.cc/login`.
+- Authenticated `/admin` browser verification confirmed all four status indicators use `8px` geometry with no glow; the live response currently exposes no semantic status class, so color mapping is ready for upstream success/warning/error states but was not exercised by this sample.
 
 ## Rollback
 
