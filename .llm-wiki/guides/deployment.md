@@ -30,12 +30,12 @@ The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its 
 
 ## Last Verified Release
 
-- Production deployment: `808ed3d9-a6b9-496a-a22f-f79874cb003f` (verified 2026-09-11).
-- Preview URL: `https://808ed3d9.creeperxladders.pages.dev`.
-- Source commit: `11e791b`.
+- Production deployment: `89bdbd41-ebf6-4733-ba18-380dc23f4d4c` (verified 2026-09-11).
+- Preview URL: `https://89bdbd41.creeperxladders.pages.dev`.
+- Source commit: `20f3f84`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 - Public `/login` returned the current front-end injection marker and four network-card status indicators on both the preview URL and `https://proxy.kreeper.cc/login`.
-- Authenticated `/admin` browser verification confirmed all four default status indicators render green (`rgb(100, 115, 91)`) with `8px` geometry and no glow; warning and error classes map to yellow and red respectively.
+- Public preview `/login` returned the standard status colors `#22c55e`, `#eab308`, and `#ef4444` in the injected CSS. The previous authenticated browser session was unavailable for a second live `/admin` sample after deployment.
 
 ## Rollback
 
