@@ -9142,7 +9142,8 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	margin: 0 10px 0 0 !important;
 	border: 1px solid currentColor !important;
 	border-radius: 50% !important;
-	background: transparent !important;
+	background: var(--et-green) !important;
+	color: var(--et-green) !important;
 	box-shadow: none !important;
 	filter: none !important;
 }
@@ -9152,9 +9153,9 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	border-color: var(--et-green) !important;
 }
 .network-cards-container .network-card .network-card-title .status-indicator.status-warning {
-	background: var(--et-accent) !important;
-	color: var(--et-accent) !important;
-	border-color: var(--et-accent) !important;
+	background: #d4a72c !important;
+	color: #d4a72c !important;
+	border-color: #d4a72c !important;
 }
 .network-cards-container .network-card .network-card-title .status-indicator.status-error {
 	background: var(--et-red) !important;
