@@ -9135,6 +9135,32 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	transform: none !important;
 	text-decoration: none !important;
 }
+.network-cards-container .network-card .network-card-title .status-indicator {
+	width: 8px !important;
+	height: 8px !important;
+	flex: 0 0 8px !important;
+	margin: 0 10px 0 0 !important;
+	border: 1px solid currentColor !important;
+	border-radius: 50% !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	filter: none !important;
+}
+.network-cards-container .network-card .network-card-title .status-indicator.status-success {
+	background: var(--et-green) !important;
+	color: var(--et-green) !important;
+	border-color: var(--et-green) !important;
+}
+.network-cards-container .network-card .network-card-title .status-indicator.status-warning {
+	background: var(--et-accent) !important;
+	color: var(--et-accent) !important;
+	border-color: var(--et-accent) !important;
+}
+.network-cards-container .network-card .network-card-title .status-indicator.status-error {
+	background: var(--et-red) !important;
+	color: var(--et-red) !important;
+	border-color: var(--et-red) !important;
+}
 .latency-cards .latency-card .latency-card-icon-wrapper,
 .latency-cards .latency-card:hover .latency-card-icon-wrapper,
 .latency-cards .latency-card:focus-visible .latency-card-icon-wrapper,
