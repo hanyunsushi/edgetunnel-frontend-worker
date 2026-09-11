@@ -9142,25 +9142,25 @@ body[data-et-page="admin"] .btn-all-logs:focus-visible {
 	margin: 0 10px 0 0 !important;
 	border: 1px solid currentColor !important;
 	border-radius: 50% !important;
-	background: var(--et-green) !important;
-	color: var(--et-green) !important;
+	background: #22c55e !important;
+	color: #22c55e !important;
 	box-shadow: none !important;
 	filter: none !important;
 }
 .network-cards-container .network-card .network-card-title .status-indicator.status-success {
-	background: var(--et-green) !important;
-	color: var(--et-green) !important;
-	border-color: var(--et-green) !important;
+	background: #22c55e !important;
+	color: #22c55e !important;
+	border-color: #22c55e !important;
 }
 .network-cards-container .network-card .network-card-title .status-indicator.status-warning {
-	background: #d4a72c !important;
-	color: #d4a72c !important;
-	border-color: #d4a72c !important;
+	background: #eab308 !important;
+	color: #eab308 !important;
+	border-color: #eab308 !important;
 }
 .network-cards-container .network-card .network-card-title .status-indicator.status-error {
-	background: var(--et-red) !important;
-	color: var(--et-red) !important;
-	border-color: var(--et-red) !important;
+	background: #ef4444 !important;
+	color: #ef4444 !important;
+	border-color: #ef4444 !important;
 }
 .latency-cards .latency-card .latency-card-icon-wrapper,
 .latency-cards .latency-card:hover .latency-card-icon-wrapper,
