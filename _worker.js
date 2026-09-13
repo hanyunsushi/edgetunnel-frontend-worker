@@ -10319,6 +10319,19 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			renderEtUsagePanel(panel, null, true);
 		});
 	}
+	function observeEtUsageRefresh() {
+		if (window.__edgetunnelUsageRefreshReady || '${页面类型}' !== 'admin') return;
+		window.__edgetunnelUsageRefreshReady = true;
+		var refresh = function () {
+			var panel = document.getElementById('kreeper-usage-panel');
+			if (!panel || document.visibilityState === 'hidden') return;
+			loadEtUsagePanel(panel);
+		};
+		window.setInterval(refresh, 30000);
+		document.addEventListener('visibilitychange', function () {
+			if (document.visibilityState === 'visible') refresh();
+		});
+	}
 	function setEtCfUsageConfigStatus(panel, value) {
 		var status = panel.querySelector('[data-et-cf-usage-config-status]');
 		if (status) status.textContent = value;
@@ -10405,6 +10418,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		attachEtCfUsageConfigForm(panel);
 		loadEtCfUsageConfig(panel);
 		loadEtUsagePanel(panel);
+		observeEtUsageRefresh();
 		return panel;
 	}
 	function ensureEtOciNodePanel() {

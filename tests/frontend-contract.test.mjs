@@ -260,6 +260,7 @@ assert.match(injection, /<details class="et-usage-panel__config">/, 'Cloudflare 
 assert.match(injection, /\.et-usage-panel__config-summary::after \{[\s\S]*width: 18px;[\s\S]*-webkit-mask:/, 'Cloudflare statistics configuration must use the shared caret icon');
 assert.match(injection, /十进制 TB 月度余额[\s\S]*约 9\.09 TiB/, 'OCI balance wording must explain decimal TB versus client TiB display');
 assert.match(injection, /var hue = Math\.round\(percentage \* 1\.2\);[\s\S]*setProperty\('background-color',[\s\S]*'important'\)/, 'usage balance bars must use a solid runtime color from red to green');
+assert.match(injection, /document\.visibilityState === 'hidden'[\s\S]*window\.setInterval\(refresh, 30000\)[\s\S]*visibilitychange/, 'admin balance must refresh every 30 seconds while visible and refresh when returning to the foreground');
 assert.match(injection, /#cfUsageModule\s*\{\s*display: none !important;/, 'the standalone upstream Cloudflare progress module must be hidden');
 assert.match(injection, /const 前端注入PendingScript = `<script>[\s\S]*shift5-route-transition-pending/, 'Shift5 pending gate must be installed before first paint');
 assert.match(injection, /\.shift5-route-transition\s*\{[\s\S]*z-index: 9999[\s\S]*background: var\(--et-bg\)/, 'Shift5 overlay must cover the viewport with the page surface');
