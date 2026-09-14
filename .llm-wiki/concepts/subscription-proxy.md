@@ -30,6 +30,12 @@ sources:
 - Production validation uses the custom-domain subscription ingress; the Pages default host may serve an unrelated Nginx page and must not be used as the subscription URL.
 - The production custom-domain subscription ingress is `https://proxy.kreeper.cc`.
 
+## QingZhou Remote Control Plane
+
+QingZhou is deployed separately at `https://qz.kreeper.cc` with `QZ_SINGBOX_LOCAL=false`. It owns users, quotas, subscriptions, and per-user accounting while managing the OCI `sing-box` process through SSH. Its AnyTLS listener is `8882`; the legacy EdgeTunnel listener remains on `8881`, and the existing `proxy.kreeper.cc` subscription path is unchanged.
+
+The public QingZhou health endpoint and homepage returned HTTP 200 on September 14, 2026. A temporary user successfully logged in, provisioned, received a finite quota, and returned `Subscription-Userinfo`; the user was deleted after testing. The rendered Clash output had no proxies because no QingZhou node/group entitlement was assigned to that test account, so production readiness still requires assigning the OCI node group to a QingZhou package and testing a real client connection.
+
 ## Independent Usage Accounting
 
 - `Subscription-Userinfo` represents OCI egress bytes only: `download` is the current UTC-month estimate and `total` is the shared tenancy allowance of 10 TB. It never stores Cloudflare request counts.
