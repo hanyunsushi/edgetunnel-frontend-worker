@@ -32,9 +32,9 @@ sources:
 
 ## QingZhou Remote Control Plane
 
-QingZhou is deployed separately at `https://qz.kreeper.cc` with `QZ_SINGBOX_LOCAL=false`. It owns users, quotas, subscriptions, and per-user accounting while managing the OCI `sing-box` process through SSH. Its AnyTLS listener is `8882`; the legacy EdgeTunnel listener remains on `8881`, and the existing `proxy.kreeper.cc` subscription path is unchanged.
+QingZhou manages OCI users, quotas, subscriptions and per-user accounting through its remote sing-box controller (`QZ_SINGBOX_LOCAL=false`). Subscription entitlement follows `node → node_group_members → plan_groups → active user plan`; administrator login alone does not grant node access. The OCI node and active administrator plan now share a group and produce nonempty Clash/Sing-box output. EdgeTunnel source aggregation and per-user Cloudflare request quotas remain separate, unfinished work.
 
-The public QingZhou health endpoint and homepage returned HTTP 200 on September 14, 2026. A temporary user successfully logged in, provisioned, received a finite quota, and returned `Subscription-Userinfo`; the user was deleted after testing. The rendered Clash output had no proxies because no QingZhou node/group entitlement was assigned to that test account, so production readiness still requires assigning the OCI node group to a QingZhou package and testing a real client connection.
+Transport readiness requires both the host firewall and OCI cloud ingress rules to permit the configured AnyTLS TCP port. A running listener, successful panel login or nonempty subscription does not prove connectivity. Verify a real authenticated proxy request using the emitted node, then inspect per-user counters without resetting them. QingZhou owns the destructive stats poll and persists its deltas on its configured interval; do not consume those counters in a diagnostic tool. Deployment endpoints, firewall backups and current verification evidence belong to the [project authority](../../agent.md#运行态与事故模式).
 
 ## Independent Usage Accounting
 
