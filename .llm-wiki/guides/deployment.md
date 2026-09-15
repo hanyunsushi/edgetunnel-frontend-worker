@@ -24,18 +24,18 @@ The project authority owns release facts and the complete rollback contract. Thi
 5. Deploy with `wrangler pages deploy <目录> --project-name creeperxladders --branch main`.
 6. Confirm Production status, deployment ID, source commit and bindings through `wrangler pages deployment list`.
 7. Verify `/login`; verify `/admin` when the change reaches authenticated UI.
-8. Verify authenticated `/admin/usage.json` returns only Cloudflare statistics and that subscription responses do not contain OCI nodes, OCI endpoint markers or `Subscription-Userinfo`.
+8. Verify authenticated `/admin/usage.json` returns only Cloudflare statistics, retired `/oci-usage` and `/admin/oci-node.json` return `410`, and subscription responses do not contain OCI nodes or `Subscription-Userinfo`.
 
 OCI node provisioning, subscription distribution and provider balance queries are owned by QingZhou and are not deployed from this repository.
 
 ## Last Verified Release
 
-- Production deployment: `3f8f78a6-5755-4c05-b591-5be7cb163877` (verified 2026-09-15).
-- Preview URL: `https://3f8f78a6.creeperxladders.pages.dev`.
-- Source commit: `122ac66`.
+- Production deployment: `223c57c8-cb63-4bbf-806a-03515f4b174f` (verified 2026-09-15).
+- Preview URL: `https://223c57c8.creeperxladders.pages.dev`.
+- Source commit: `1296b77`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
 - Public `/login` returned current front-end injection and Cloudflare usage panel markers on both the preview URL and `https://proxy.kreeper.cc/login`.
-- Unauthenticated `/admin/usage.json` redirects to `/login` on both hosts. The old `/oci-usage` and `/admin/oci-node.json` paths no longer execute EdgeTunnel handlers; the former falls through to the existing host fallback and the latter redirects before authentication.
+- Unauthenticated `/admin/usage.json` redirects to `/login` on both hosts. Retired `/oci-usage` and `/admin/oci-node.json` return `410 Gone` before authentication or host fallback.
 - The authenticated `/admin` browser session was unavailable, so this release does not claim a screenshot or persisted admin-form acceptance.
 
 ## Rollback
