@@ -21,7 +21,7 @@ sources:
 
 ## Responsibility Boundary
 
-EdgeTunnel only generates and converts its own tunnel subscription. It does not import OCI nodes, query OCI provider balances, inject OCI nodes into any output format, or expose OCI usage in its admin page.
+EdgeTunnel only generates and converts its own tunnel subscription. It does not import OCI nodes, query OCI provider balances, inject OCI nodes into any output format, or expose OCI usage in its admin page. The retired `POST /oci-usage` and `/admin/oci-node.json` paths return `410 Gone` before authentication or proxy fallback.
 
 QingZhou is the separate native control plane for OCI node provisioning, user entitlements, subscription distribution, provider balance queries and per-user accounting. A QingZhou OCI subscription is not an EdgeTunnel subscription and must be configured and consumed through QingZhou.
 

@@ -206,7 +206,18 @@ assert.equal(globalConfig.反代.SOCKS5.全局, true, 'global SOCKS5 setting mus
 assert.equal(globalConfig.完整节点路径, '/socks5://142.54.239.1:4145');
 assert.match(decodeURIComponent(globalConfig.LINK), /path=\/socks5:\/\/142\.54\.239\.1:4145/);
 
-assert.doesNotMatch(source, /oci-node\.json|oci-usage-current\.json|\/oci-usage|\/admin\/oci-node\.json|添加OCI节点|读取OCI用量|构造OCIAnyTLS链接/, 'EdgeTunnel must not retain the legacy OCI import or reporter contract');
+assert.doesNotMatch(source, /oci-usage-current\.json|添加OCI节点|读取OCI用量|构造OCIAnyTLS链接/, 'EdgeTunnel must not retain the legacy OCI import or reporter implementation');
+assert.match(source, /访问路径 === 'oci-usage' \|\| 访问路径 === 'admin\/oci-node\.json'/, 'retired OCI routes must be explicitly intercepted before normal routing');
+
+for (const path of ['/oci-usage', '/admin/oci-node.json']) {
+	const retiredResponse = await context.__workerDefault.fetch(
+		withCf(new Request(`https://creeperxladders.pages.dev${path}`)),
+		{ ADMIN: 'test-admin', PROXYIP: 'auto', KV: createKV().kv },
+		{ waitUntil() {} }
+	);
+	assert.equal(retiredResponse.status, 410, `${path} must no longer fall through to a default page or legacy OCI handler`);
+	assert.equal(retiredResponse.headers.get('Cache-Control'), 'no-store');
+}
 
 const loginTrimResponse = await context.__workerDefault.fetch(
 	withCf(new Request('https://creeperxladders.pages.dev/login', {
