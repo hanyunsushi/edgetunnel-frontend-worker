@@ -36,6 +36,14 @@ QingZhou manages OCI users, quotas, subscriptions and per-user accounting throug
 
 Transport readiness requires both the host firewall and OCI cloud ingress rules to permit the configured AnyTLS TCP port. A running listener, successful panel login or nonempty subscription does not prove connectivity. Verify a real authenticated proxy request using the emitted node, then inspect per-user counters without resetting them. QingZhou owns the destructive stats poll and persists its deltas on its configured interval; do not consume those counters in a diagnostic tool. Deployment endpoints, firewall backups and current verification evidence belong to the [project authority](../../agent.md#运行态与事故模式).
 
+## QingZhou Clash Routing Template
+
+The administrator setting `sub_clash_template` contains native Clash YAML translated from [ACL4SSR_Online_Mini_MultiMode_CF.ini](https://raw.githubusercontent.com/cmliu/ACL4SSR/refs/heads/main/Clash/config/ACL4SSR_Online_Mini_MultiMode_CF.ini). It preserves the source's 14 ruleset URLs, ordering and policy defaults: PlayStore first, LAN/UnBan direct, advertising/Adobe rejected, GoogleCN/Telegram/media/proxy lists proxied, SteamCN/China lists direct, a separate Cloudflare CIDR selector, GEOIP CN direct and the final catch-all. The commented-out GEOIP LAN line is not enabled. Providers use `behavior: classical`, `format: text` and a daily refresh interval; refresh occurs in clients, not in the EdgeTunnel Worker.
+
+Custom groups use `proxies: [all]` to expand entitled nodes rather than hardcoding OCI. QingZhou reserves its generated `✈️ 节点选择` and appends its own terminal MATCH rule; the preceding `MATCH,🐟 漏网之鱼` implements the ACL4SSR default. Use `🚀 节点选择` for manual control of ACL4SSR-routed traffic. Rename the source's `♻️ 自动选择` to `♻️ 自动测速` consistently: `mergeClashGroups` rewrites references to the former into the generated fallback group, which does not exist for single-node subscriptions. This avoids dangling references without changing automatic latency selection. Other modes retain the source's fallback and load-balance groups.
+
+Mihomo ignores one upstream `ProxyMedia.list` Amazon `URL-REGEX` rule because that rule type is unsupported; do not claim byte-for-byte routing equivalence for it. All providers otherwise load. `sub_singbox_template` is separate JSON and has not been migrated to ACL4SSR. This client-side routing change does not modify node-security private-egress controls or complete EdgeTunnel aggregation/request accounting. Clients must refresh the QingZhou Clash/Mihomo subscription and use rule mode to receive these settings. Runtime verification and rollback evidence belong to the [project authority](../../agent.md#运行态与事故模式).
+
 ## Independent Usage Accounting
 
 - `Subscription-Userinfo` represents OCI egress bytes only: `download` is the current UTC-month estimate and `total` is the shared tenancy allowance of 10 TB. It never stores Cloudflare request counts.
