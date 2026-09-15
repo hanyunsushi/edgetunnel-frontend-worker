@@ -1,6 +1,6 @@
 ---
 title: Subscription and Proxy Semantics
-updated: 2026-09-06
+updated: 2026-09-15
 sources:
   - _worker.js
   - tests/worker-behavior.test.mjs
@@ -35,6 +35,12 @@ sources:
 QingZhou manages OCI users, quotas, subscriptions and per-user accounting through its remote sing-box controller (`QZ_SINGBOX_LOCAL=false`). Subscription entitlement follows `node → node_group_members → plan_groups → active user plan`; administrator login alone does not grant node access. The OCI node and active administrator plan now share a group and produce nonempty Clash/Sing-box output. EdgeTunnel source aggregation and per-user Cloudflare request quotas remain separate, unfinished work.
 
 Transport readiness requires both the host firewall and OCI cloud ingress rules to permit the configured AnyTLS TCP port. A running listener, successful panel login or nonempty subscription does not prove connectivity. Verify a real authenticated proxy request using the emitted node, then inspect per-user counters without resetting them. QingZhou owns the destructive stats poll and persists its deltas on its configured interval; do not consume those counters in a diagnostic tool. Deployment endpoints, firewall backups and current verification evidence belong to the [project authority](../../agent.md#运行态与事故模式).
+
+### Maintained QingZhou Fork
+
+The customized control-plane source is maintained in [hanyunsushi/qing-zhou](https://github.com/hanyunsushi/qing-zhou), with `/Users/hinaw/qing-zhou-fork` as the canonical local checkout. Its `origin/main` carries the template-owned Clash groups and remote-only sing-box controller changes; the read-only `upstream` remote tracks [mllt992/qing-zhou](https://github.com/mllt992/qing-zhou). The fork is the source maintenance line, not evidence of a production deployment. Production remains on the separately verified image until a custom image is built, transferred, deployed and accepted.
+
+Do not use QingZhou's built-in updater for this customized installation because its default repository still points to upstream. Merge upstream changes into the fork, run the fork test suite, build a revision-specific custom image, preserve runtime data and only then replace the panel service. The exact merge, build, deployment and rollback procedure is owned by the fork's `KREEPER-MAINTENANCE.md`; current runtime identity and safety boundaries remain in the [project authority](../../agent.md#运行态与事故模式).
 
 ## QingZhou Clash Routing Template
 

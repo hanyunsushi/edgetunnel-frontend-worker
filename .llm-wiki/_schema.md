@@ -1,7 +1,7 @@
 ---
 title: Wiki Schema
-updated: 2026-09-10
-last_synced_commit: 099c145
+updated: 2026-09-15
+last_synced_commit: 07a7f9a
 commit_policy: committed
 authority_entry: ../agent.md
 ---
@@ -18,6 +18,7 @@ authority_entry: ../agent.md
 | Test Framework | Node.js contract tests |
 | Package Manager | npm |
 | Monorepo | no |
+| Related Maintained Source | QingZhou fork `hanyunsushi/qing-zhou` in `/Users/hinaw/qing-zhou-fork` |
 
 # Document Inventory
 
@@ -36,6 +37,8 @@ authority_entry: ../agent.md
 - ops/ - OCI egress reporter and systemd units
 - wrangler.toml - Cloudflare configuration
 - .frontend-index/ - generated local analysis artifact
+
+The QingZhou fork is a related repository, not part of this repository tree. Its source revision and production deployment state must be tracked separately.
 
 # Wiki Conventions
 
