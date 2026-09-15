@@ -23,7 +23,6 @@ for (const token of [
 	'data-testid="et-zero-rail-list"',
 	'data-testid="et-zero-side-index"',
 	'data-testid="et-zero-rail-link-\' + (index + 1) + \'"',
-	"panel.setAttribute('data-testid', 'et-oci-node-panel')",
 	"panel.setAttribute('data-testid', 'et-usage-panel')",
 	'data-testid="et-cf-usage-config-toggle"',
 	'data-testid="et-cf-usage-save"',
@@ -56,7 +55,6 @@ assert.match(injection, /--et-font-serif:\s*"Fraunces", "Source Han Serif SC", s
 assert.match(injection, /--et-font-sans:\s*"Smiley Sans Body", "Resource Han Rounded CN", sans-serif/, 'body font stack must match the website project');
 assert.match(injection, /--et-font-mono:\s*"Smiley Sans Body", "Resource Han Rounded CN", sans-serif/, 'numeric font stack must match the website project');
 assert.doesNotMatch(injection, /Anthropic Sans|Anthropic Serif|Anthropic Mono/, 'obsolete Anthropic font stacks must not remain in the injected frontend');
-assert.match(injection, /\.et-oci-node-panel__fact dd \{[\s\S]*font-variant-numeric:\s*tabular-nums/, 'OCI facts must use tabular numeric figures');
 assert.match(injection, /\.et-usage-panel__value \{[\s\S]*font-variant-numeric:\s*tabular-nums/, 'usage values must use tabular numeric figures');
 assert.doesNotMatch(injection, /PingFang|Microsoft YaHei|Songti|SimSun|Noto Sans CJK|Noto Serif CJK/, 'platform and network CJK fallback fonts must not be in the final injected stacks');
 for (const forbiddenThemeToken of [
@@ -177,19 +175,13 @@ assert.doesNotMatch(injection, /section\.scrollIntoView\(\{\s*behavior:/, 'rail 
 assert.doesNotMatch(injection, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/lenis@1\.3\.13\/dist\/lenis\.min\.js"><\/script>/, 'Lenis module build must not be loaded as a classic script only');
 assert.doesNotMatch(injection, /\n\.active,\n/, 'theme CSS must not target every global .active element');
 assert.doesNotMatch(injection, /html\.dark-mode \.active,\n/, 'dark theme CSS must not target every global .active element');
-assert.match(injection, /function ensureEtOciNodePanel\(\)/, 'admin injection must provide a self-healing OCI status panel');
-assert.match(injection, /fetch\('\/admin\/oci-node\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'OCI panel must use the authenticated, uncached OCI endpoint');
-assert.match(injection, /现有 ACL4SSR 规则/, 'OCI panel must make the existing routing ownership explicit');
-assert.doesNotMatch(injection, /data-et-oci-value.*password|password.*data-et-oci-value/, 'OCI status panel must not render the OCI password');
 assert.match(injection, /function ensureEtUsagePanel\(\)/, 'admin injection must provide a self-healing usage panel');
 assert.match(injection, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must use the authenticated, uncached usage endpoint');
-assert.match(injection, /OCI 出站/, 'usage panel must distinguish OCI byte usage');
 assert.match(injection, /Cloudflare Worker/, 'usage panel must distinguish Cloudflare request usage');
 assert.match(injection, /function setEtUsageProgress\(panel, name, used, limit\)/, 'usage panel must render each metric through an independent progress update');
 assert.match(injection, /\.et-usage-panel__progress-bar \{[\s\S]*display: block;[\s\S]*transition: width \.28s var\(--et-ease\);/, 'usage progress fills must accept dynamic widths');
 assert.match(injection, /percentage\.toFixed\(6\)/, 'usage progress must preserve small non-zero percentages');
 assert.match(injection, /data-et-usage-active="true"/, 'small non-zero usage must retain a visible progress marker');
-assert.match(injection, /data-et-usage-progress="oci"/, 'usage panel must include a dedicated OCI progress bar');
 assert.match(injection, /data-et-usage-progress="cf"/, 'usage panel must include a dedicated Cloudflare progress bar');
 assert.match(injection, /data-et-usage-percent/, 'usage panel must expose a visible percentage label for each metric');
 assert.match(injection, /background-image: none !important;/, 'usage progress bars must remain solid fills');
@@ -247,7 +239,6 @@ assert.match(injection, /\.subscription-link-wrapper \.btn-container \{[\s\S]*di
 assert.doesNotMatch(injection, /latency-bars|latency-bar|renderEtLatencyBars|animateEtLatencyBars/, 'latency bar chart injection must be removed');
 assert.doesNotMatch(injection, /\.latency-cards \.latency-graph-container \.latency-ecg \{[\s\S]*display: none !important;/, 'legacy latency wave graphs must remain available');
 assert.doesNotMatch(injection, /et-usage-panel__status/, 'usage panel must not render the removed updated badge');
-assert.match(injection, /\.et-oci-node-panel\[data-et-oci-state="enabled"\] \.et-oci-node-panel__status[\s\S]*background: var\(--et-green\);[\s\S]*color: var\(--et-surface\);/, 'enabled OCI status must use the reversed green treatment');
 assert.match(injection, /button::before,[\s\S]*button::after,[\s\S]*display: none !important;/, 'button pseudo-dot decorations must be removed');
 assert.match(injection, /\.header-buttons \.btn-mode-toggle[\s\S]*--button-bg: var\(--et-accent-2\)/, 'mode toggle must use the Clay filled treatment');
 assert.match(injection, /\.header-buttons \.btn-reset[\s\S]*--button-bg: transparent[\s\S]*--button-fg: var\(--et-muted\)/, 'reset action must use the quiet outlined treatment');
@@ -255,10 +246,9 @@ assert.match(injection, /\.btn-qrcode,[\s\S]*\.subscription-link-wrapper \.btn-p
 assert.match(injection, /\.header-buttons \.btn-primary:not\(\.btn-reset\)[\s\S]*--button-bg: transparent/, 'logout must use the quiet tertiary treatment');
 assert.match(injection, /body\[data-et-page="admin"\] \.card-container,[\s\S]*border-radius: var\(--et-radius-card\) !important;/, 'KL settings page modules must retain rounded corners');
 assert.match(injection, /\.card-container \.module-title > svg,[\s\S]*display: none !important;/, 'decorative colored module SVG icons must be removed from the main page');
-assert.match(injection, /data-et-usage-oci-node/, 'OCI node facts must be contained within the usage panel');
+assert.doesNotMatch(injection, /data-et-usage-oci-node|oci-node|OCI 出站|OCI 节点|\/admin\/oci-node\.json|\/oci-usage/, 'EdgeTunnel admin injection must not retain legacy OCI UI or endpoints');
 assert.match(injection, /<details class="et-usage-panel__config">/, 'Cloudflare statistics configuration must be collapsed by default');
 assert.match(injection, /\.et-usage-panel__config-summary::after \{[\s\S]*width: 18px;[\s\S]*-webkit-mask:/, 'Cloudflare statistics configuration must use the shared caret icon');
-assert.match(injection, /十进制 TB 月度余额[\s\S]*约 9\.09 TiB/, 'OCI balance wording must explain decimal TB versus client TiB display');
 assert.match(injection, /var hue = Math\.round\(percentage \* 1\.2\);[\s\S]*setProperty\('background-color',[\s\S]*'important'\)/, 'usage balance bars must use a solid runtime color from red to green');
 assert.match(injection, /document\.visibilityState === 'hidden'[\s\S]*window\.setInterval\(refresh, 30000\)[\s\S]*visibilitychange/, 'admin balance must refresh every 30 seconds while visible and refresh when returning to the foreground');
 assert.match(injection, /#cfUsageModule\s*\{\s*display: none !important;/, 'the standalone upstream Cloudflare progress module must be hidden');
@@ -276,7 +266,6 @@ assert.match(injection, /body\[data-et-page="login"\] \.sidebar,[\s\S]*display: 
 assert.match(injection, /body\[data-et-page="login"\] \.et-zero-shell\s*\{\s*display: none !important;/, 'login shell must remain hidden');
 assert.match(injection, /function syncEtOverviewTitle\(root\)[\s\S]*Kreeproxy设置总览/, 'admin page title must match the first sidebar label exactly');
 assert.match(injection, /#pageTitle::after \{\s*content: none !important;/, 'admin overview title must not add a decorative suffix that differs from the sidebar label');
-assert.match(injection, /\.et-oci-node-panel__head \{[\s\S]*flex-direction: row;[\s\S]*justify-content: space-between;/, 'OCI status must remain aligned to the panel header right edge on mobile');
 assert.match(injection, /var selectors = '\.header-buttons button, #modeToggleBtn, \.btn-reset, \.btn-qrcode, \.btn-all-logs, \.btn-ech-help, \.btn-notification-config, \.btn-clear-config, \.module button'/, 'ECH and notification buttons must share icon cleanup');
 assert.match(injection, /body\[data-et-page="admin"\] \.btn-all-logs\s*\{[\s\S]*background: transparent !important;[\s\S]*text-decoration: underline !important;/, 'all logs must use the design-system underlined text action');
 assert.match(injection, /body\[data-et-page="admin"\] \.header-buttons \.btn-mode-toggle\s*\{[\s\S]*--button-bg: var\(--et-accent-2\)[\s\S]*box-shadow: 0 0 0 var\(--button-spacer\)/, 'mode button must use the complete Clay button contract');

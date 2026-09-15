@@ -83,264 +83,8 @@ async function 请求Auth有效(request, 加密秘钥, 管理员密码, UA) {
 	const 旧版UAAuth = await MD5MD5(UA + 加密秘钥 + 管理员密码);
 	return authCookies.includes(旧版UAAuth);
 }
-const OCI节点KV键 = 'oci-node.json';
-const OCI节点名称 = '💎 OCI-🇸🇬Singapore';
-const OCI用量KV键 = 'oci-usage-current.json';
-const OCI月度出站上限字节 = 10_000_000_000_000;
 const Cloudflare每日请求上限 = 100_000;
 
-function 当前UTC月份() {
-	return new Date().toISOString().slice(0, 7);
-}
-
-function 默认OCI用量() {
-	return {
-		success: false,
-		month: 当前UTC月份(),
-		usedBytes: 0,
-		limitBytes: OCI月度出站上限字节,
-		interface: '',
-		updatedAt: null,
-		source: 'oci-reporter'
-	};
-}
-
-function 标准化OCI用量(输入 = {}) {
-	const 月份 = typeof 输入.month === 'string' ? 输入.month : '';
-	const 当前月份 = 当前UTC月份();
-	if (!/^\d{4}-\d{2}$/.test(月份) || 月份 !== 当前月份) return { error: `OCI 用量月份必须是当前 UTC 月份 ${当前月份}` };
-	const 已用字节 = Number(输入.usedBytes);
-	if (!Number.isSafeInteger(已用字节) || 已用字节 < 0 || 已用字节 > OCI月度出站上限字节) return { error: 'OCI 用量必须是 0 到 10 TB 之间的整数' };
-	const 网卡 = typeof 输入.interface === 'string' ? 输入.interface.trim() : '';
-	if (网卡.length > 64 || /[\r\n]/.test(网卡)) return { error: 'OCI 网卡名称格式无效' };
-	return { value: { success: true, month: 月份, usedBytes: 已用字节, limitBytes: OCI月度出站上限字节, interface: 网卡, updatedAt: new Date().toISOString(), source: 'oci-reporter' } };
-}
-
-async function 读取OCI用量(env) {
-	const 默认值 = 默认OCI用量();
-	try {
-		const 原始值 = await env.KV.get(OCI用量KV键);
-		if (!原始值) return 默认值;
-		const 解析值 = JSON.parse(原始值);
-		const 结果 = 标准化OCI用量(解析值);
-		return 结果.value || 默认值;
-	} catch (error) {
-		console.error(`读取 OCI 用量出错: ${error.message}`);
-		return 默认值;
-	}
-}
-
-function 默认OCI节点() {
-	return {
-		enabled: false,
-		server: '',
-		port: 8881,
-		password: '',
-		sni: '',
-		clientFingerprint: 'chrome',
-		fingerprint: '',
-		udp: true,
-		skipCertVerify: false
-	};
-}
-
-function 标准化OCI节点(输入 = {}) {
-	const 默认值 = 默认OCI节点();
-	if (!输入 || typeof 输入 !== 'object' || Array.isArray(输入)) return { error: 'OCI 节点配置必须是对象' };
-	const 节点 = {
-		enabled: Boolean(输入.enabled),
-		server: typeof 输入.server === 'string' ? 输入.server.trim() : '',
-		port: Number(输入.port),
-		password: typeof 输入.password === 'string' ? 输入.password.trim() : '',
-		sni: typeof 输入.sni === 'string' ? 输入.sni.trim() : '',
-		clientFingerprint: typeof 输入.clientFingerprint === 'string' ? 输入.clientFingerprint.trim() : 默认值.clientFingerprint,
-		fingerprint: typeof 输入.fingerprint === 'string' ? 输入.fingerprint.trim() : '',
-		udp: 输入.udp !== false,
-		skipCertVerify: Boolean(输入.skipCertVerify)
-	};
-	if (!Number.isInteger(节点.port) || 节点.port < 1 || 节点.port > 65535) return { error: 'OCI 节点端口必须在 1 到 65535 之间' };
-	for (const [字段, 值, 最大长度] of [['server', 节点.server, 253], ['password', 节点.password, 512], ['sni', 节点.sni, 253], ['clientFingerprint', 节点.clientFingerprint, 64], ['fingerprint', 节点.fingerprint, 256]]) {
-		if (值.length > 最大长度 || /[\r\n]/.test(值)) return { error: `OCI 节点 ${字段} 格式无效` };
-	}
-	if (节点.enabled && (!节点.server || !节点.password || !节点.sni)) return { error: '启用 OCI 节点需要填写服务器、密码和 SNI' };
-	if (节点.fingerprint && !/^[0-9a-fA-F:]+$/.test(节点.fingerprint)) return { error: 'OCI 节点证书指纹格式无效' };
-	return { value: 节点 };
-}
-
-async function 读取OCI节点(env) {
-	try {
-		const 原始配置 = await env.KV.get(OCI节点KV键);
-		if (!原始配置) return 默认OCI节点();
-		const 结果 = 标准化OCI节点(JSON.parse(原始配置));
-		return 结果.value || 默认OCI节点();
-	} catch (error) {
-		console.error(`读取 OCI 节点配置出错: ${error.message}`);
-		return 默认OCI节点();
-	}
-}
-
-function YAML字符串(值) {
-	return JSON.stringify(String(值));
-}
-
-function 构造OCIAnyTLS链接(OCI节点) {
-	if (!OCI节点?.enabled || !OCI节点.server || !OCI节点.password || !OCI节点.sni) return '';
-	const 参数 = new URLSearchParams({
-		peer: OCI节点.sni,
-		...(OCI节点.skipCertVerify ? { insecure: '1' } : {}),
-		...(OCI节点.udp ? { udp: '1' } : {}),
-		...(OCI节点.fingerprint ? { hpkp: OCI节点.fingerprint } : {})
-	});
-	return `anytls://${encodeURIComponent(OCI节点.password)}@${OCI节点.server}:${OCI节点.port}?${参数.toString()}#${encodeURIComponent(OCI节点名称)}`;
-}
-
-function 添加OCI节点到Mixed订阅(Mixed原始订阅内容, OCI节点) {
-	if (!OCI节点?.enabled) return Mixed原始订阅内容;
-	const 链接 = 构造OCIAnyTLS链接(OCI节点);
-	if (!链接) return Mixed原始订阅内容;
-	const 行 = String(Mixed原始订阅内容 || '').split(/\r?\n/);
-	if (行.some(当前行 => 当前行.trim().endsWith('#' + encodeURIComponent(OCI节点名称)))) return 行.join('\n');
-	while (行.length && !行[行.length - 1].trim()) 行.pop();
-	行.push(链接);
-	return 行.join('\n');
-}
-
-function 添加OCI节点到Singbox订阅(Singbox原始订阅内容, OCI节点) {
-	if (!OCI节点?.enabled) return Singbox原始订阅内容;
-	try {
-		const config = JSON.parse(String(Singbox原始订阅内容 || ''));
-		if (!Array.isArray(config.outbounds)) return Singbox原始订阅内容;
-		const tag = OCI节点名称;
-		if (!config.outbounds.some(outbound => outbound?.tag === tag)) config.outbounds.push({
-			type: 'anytls',
-			tag,
-			server: OCI节点.server,
-			server_port: OCI节点.port,
-			password: OCI节点.password,
-			tls: {
-				enabled: true,
-				server_name: OCI节点.sni,
-				...(OCI节点.skipCertVerify ? { insecure: true } : {}),
-				...(OCI节点.clientFingerprint ? { utls: { enabled: true, fingerprint: OCI节点.clientFingerprint } } : {})
-			}
-		});
-		const selectors = config.outbounds.filter(outbound => ['selector', 'urltest', 'fallback', 'loadbalance'].includes(outbound?.type) && Array.isArray(outbound.outbounds));
-		const preferred = selectors.filter(outbound => /节点选择|proxy|select/i.test(String(outbound.tag || '')));
-		(preferred.length ? preferred : selectors.slice(0, 1)).forEach(outbound => {
-			if (!outbound.outbounds.includes(tag)) outbound.outbounds.unshift(tag);
-		});
-		return JSON.stringify(config, null, 2);
-	} catch (error) {
-		console.error('Singbox OCI 节点注入失败:', error);
-		return Singbox原始订阅内容;
-	}
-}
-
-function 添加OCI节点到Clash订阅(Clash原始订阅内容, OCI节点) {
-	if (!OCI节点?.enabled) return Clash原始订阅内容;
-	let yaml = String(Clash原始订阅内容 || '')
-		.replace(/^  # kreeper-oci-node:start\n[\s\S]*?^  # kreeper-oci-node:end\n?/m, '')
-		.replace(/^      # kreeper-oci-node-selection\n?/m, '');
-	const 行 = yaml.split('\n');
-	const 代理区开始 = 行.findIndex(当前行 => /^proxies:\s*(?:\[\])?\s*$/.test(当前行));
-	if (代理区开始 !== -1 && !/^proxies:\s*\[\]\s*$/.test(行[代理区开始])) {
-		// 转换器可能改写 OCI 名称；按同一服务器和端口删除旧定义，再写入唯一规范定义。
-		const 旧OCI名称 = new Set([OCI节点名称]);
-		for (let i = 代理区开始 + 1; i < 行.length;) {
-			if (/^[a-zA-Z][\w-]*:\s*(?:\[\])?\s*$/.test(行[i])) break;
-			if (!/^  - /.test(行[i])) { i++; continue; }
-			const 起点 = i;
-			i++;
-			while (i < 行.length && !/^  - /.test(行[i]) && !/^[a-zA-Z][\w-]*:\s*(?:\[\])?\s*$/.test(行[i])) i++;
-			const 节点块 = 行.slice(起点, i).join('\n');
-			const 同服务器 = 节点块.includes(`server: "${String(OCI节点.server)}"`) || 节点块.includes(`server: ${String(OCI节点.server)}`);
-			const 同端口 = new RegExp('port:\\s*' + Number(OCI节点.port) + '(?:[, }]|\\n|$)').test(节点块);
-			const 名称匹配 = 节点块.match(/name:\s*["']?([^"'\n]+?)["']?\s*(?:\n|$)/);
-			if (名称匹配 && (同服务器 && 同端口)) 旧OCI名称.add(名称匹配[1].trim());
-			if (节点块.includes(OCI节点名称) || (同服务器 && 同端口)) 行.splice(起点, i - 起点), i = 起点;
-		}
-		if (旧OCI名称.size > 1) {
-			for (let i = 行.length - 1; i >= 0; i--) {
-				if (/^      - /.test(行[i]) && Array.from(旧OCI名称).some(name => 行[i].includes(name))) 行.splice(i, 1);
-			}
-		}
-	}
-	// 组内同名条目只是引用，但也必须去重，避免转换器和本函数各写入一次。
-	for (let i = 行.length - 1; i >= 0; i--) {
-		if (/^      - /.test(行[i]) && 行[i].includes(OCI节点名称)) 行.splice(i, 1);
-	}
-	const 空代理开始 = 行.findIndex(当前行 => /^proxies:\s*\[\]\s*$/.test(当前行));
-	if (空代理开始 !== -1) {
-		const 空代理字段 = [
-			`name: ${YAML字符串(OCI节点名称)}`,
-			'type: anytls',
-			`server: ${YAML字符串(OCI节点.server)}`,
-			`port: ${OCI节点.port}`,
-			`password: ${YAML字符串(OCI节点.password)}`,
-			`client-fingerprint: ${YAML字符串(OCI节点.clientFingerprint || 'chrome')}`,
-			`udp: ${OCI节点.udp ? 'true' : 'false'}`,
-			`sni: ${YAML字符串(OCI节点.sni)}`,
-			`skip-cert-verify: ${OCI节点.skipCertVerify ? 'true' : 'false'}`
-		];
-		if (OCI节点.fingerprint) 空代理字段.push(`fingerprint: ${YAML字符串(OCI节点.fingerprint)}`);
-		行.splice(空代理开始, 1, 'proxies:', '  # kreeper-oci-node:start', `  - {${空代理字段.join(', ')}}`, '  # kreeper-oci-node:end');
-		const 空组 = 行.findIndex(当前行 => /^proxy-groups:\s*\[\]\s*$/.test(当前行));
-		if (空组 !== -1) 行.splice(空组, 1, 'proxy-groups:', ...[
-			`  - name: ${YAML字符串('🚀 节点选择')}`, '    type: select', '    proxies:', `      - ${YAML字符串(OCI节点名称)}`, '      - DIRECT'
-		]);
-		return 行.join('\n');
-	}
-	const 代理开始 = 行.findIndex(当前行 => /^proxies:\s*$/.test(当前行));
-	if (代理开始 === -1) {
-		console.error('OCI 节点未写入订阅：Clash 配置缺少 proxies 区块');
-		return yaml;
-	}
-	const 字段 = [
-		`name: ${YAML字符串(OCI节点名称)}`,
-		'type: anytls',
-		`server: ${YAML字符串(OCI节点.server)}`,
-		`port: ${OCI节点.port}`,
-		`password: ${YAML字符串(OCI节点.password)}`,
-		`client-fingerprint: ${YAML字符串(OCI节点.clientFingerprint || 'chrome')}`,
-		`udp: ${OCI节点.udp ? 'true' : 'false'}`,
-		`sni: ${YAML字符串(OCI节点.sni)}`,
-		`skip-cert-verify: ${OCI节点.skipCertVerify ? 'true' : 'false'}`
-	];
-	if (OCI节点.fingerprint) 字段.push(`fingerprint: ${YAML字符串(OCI节点.fingerprint)}`);
-	行.splice(代理开始 + 1, 0, '  # kreeper-oci-node:start', `  - {${字段.join(', ')}}`, '  # kreeper-oci-node:end');
-
-	const 策略组开始 = 行.findIndex(当前行 => /^proxy-groups:\s*$/.test(当前行));
-	if (策略组开始 === -1) {
-		console.error('OCI 节点已写入订阅，但 Clash 配置缺少 proxy-groups 区块');
-		return 行.join('\n');
-	}
-	let 节点选择开始 = -1;
-	for (let i = 策略组开始 + 1; i < 行.length; i++) {
-		if (/^[a-zA-Z][\w-]*:\s*(?:\[\])?\s*$/.test(行[i])) break;
-		if (/^  - name:\s*🚀 节点选择\s*$/.test(行[i])) {
-			节点选择开始 = i;
-			break;
-		}
-	}
-	if (节点选择开始 === -1) {
-		console.error('OCI 节点已写入订阅，但未找到“🚀 节点选择”策略组');
-		return 行.join('\n');
-	}
-	let 代理列表开始 = -1;
-	for (let i = 节点选择开始 + 1; i < 行.length; i++) {
-		if (/^  - name:\s*/.test(行[i]) || /^[a-zA-Z][\w-]*:\s*(?:\[\])?\s*$/.test(行[i])) break;
-		if (/^    proxies:\s*$/.test(行[i])) {
-			代理列表开始 = i;
-			break;
-		}
-	}
-	if (代理列表开始 === -1) {
-		console.error('OCI 节点已写入订阅，但“🚀 节点选择”缺少 proxies 列表');
-		return 行.join('\n');
-	}
-	行.splice(代理列表开始 + 1, 0, '      # kreeper-oci-node-selection', `      - ${YAML字符串(OCI节点名称)}`);
-	return 行.join('\n');
-}
 ///////////////////////////////////////////////////////查杀特征码///////////////////////////////////////////////
 const 特征码字典 = [
 	(Proxy.name + "IP").toUpperCase(),
@@ -420,7 +164,7 @@ export default {
 			const 反代上下文 = await 反代参数获取(url, userID, 默认反代IP, 默认反代兜底);
 			log(`[WebSocket] 命中请求: ${url.pathname}${url.search}`);
 			return await 处理WS请求(request, userID, url, 反代上下文);
-		} else if (管理员密码 && !访问路径.startsWith('admin/') && !['login', 'oci-usage'].includes(访问路径) && request.method === 'POST') {// gRPC/叉HTTP代理
+		} else if (管理员密码 && !访问路径.startsWith('admin/') && !['login'].includes(访问路径) && request.method === 'POST') {// gRPC/叉HTTP代理
 			const 反代上下文 = await 反代参数获取(url, userID, 默认反代IP, 默认反代兜底);
 			const { 头: 本机Padding头, 键: 本机Padding键 } = 获取叉HTTPPadding标识(userID);
 			const 命中叉HTTP特征 = !!request.headers.get(本机Padding头) || !!url.searchParams.get(本机Padding键);
@@ -435,20 +179,6 @@ export default {
 			if (!管理员密码) return fetch(Pages静态页面 + '/noADMIN').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });
 			if (env.KV && typeof env.KV.get === 'function') {
 				const 区分大小写访问路径 = url.pathname.slice(1);
-				if (区分大小写访问路径 === 'oci-usage' && request.method === 'POST') {
-					const configuredToken = typeof env.OCI_USAGE_TOKEN === 'string' ? env.OCI_USAGE_TOKEN.trim() : '';
-					const suppliedToken = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
-					if (!configuredToken || suppliedToken !== configuredToken) return new Response(JSON.stringify({ error: 'OCI 用量上报未授权' }), { status: 401, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
-					try {
-						const payload = await request.json();
-						const normalizedUsage = 标准化OCI用量(payload);
-						if (normalizedUsage.error) return new Response(JSON.stringify({ error: normalizedUsage.error }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
-						await env.KV.put(OCI用量KV键, JSON.stringify(normalizedUsage.value));
-						return new Response(JSON.stringify({ success: true, month: normalizedUsage.value.month, usedBytes: normalizedUsage.value.usedBytes }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
-					} catch (error) {
-						return new Response(JSON.stringify({ error: 'OCI 用量上报格式无效' }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
-					}
-				}
 				if (区分大小写访问路径 === 加密秘钥 && 加密秘钥 !== '勿动此默认密钥，有需求请自行通过添加变量KEY进行修改') {//快速订阅
 					const params = new URLSearchParams(url.search);
 					params.set('token', await MD5MD5(host + userID));
@@ -479,11 +209,10 @@ export default {
 							const errorResponse = { msg: '查询请求量失败，失败原因：' + err.message, error: err.message };
 							return new Response(JSON.stringify(errorResponse, null, 2), { status: 500, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 						}
-					} else if (区分大小写访问路径 === 'admin/usage.json' && request.method === 'GET') {
-						const usageConfig = await 读取config_JSON(env, host, userID, UA);
-						const ociUsage = await 读取OCI用量(env);
-						const cfUsage = usageConfig.CF?.Usage || { success: false, pages: 0, workers: 0, total: 0, max: Cloudflare每日请求上限, unit: 'requests/day' };
-						return new Response(JSON.stringify({ oci: ociUsage, cloudflare: { ...cfUsage, limit: Cloudflare每日请求上限, unit: 'requests/day' } }, null, 2), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
+				} else if (区分大小写访问路径 === 'admin/usage.json' && request.method === 'GET') {
+					const usageConfig = await 读取config_JSON(env, host, userID, UA);
+					const cfUsage = usageConfig.CF?.Usage || { success: false, pages: 0, workers: 0, total: 0, max: Cloudflare每日请求上限, unit: 'requests/day' };
+					return new Response(JSON.stringify({ cloudflare: { ...cfUsage, limit: Cloudflare每日请求上限, unit: 'requests/day' } }, null, 2), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
 					} else if (区分大小写访问路径 === 'admin/cf-usage-config.json' && request.method === 'GET') {
 						try {
 							const rawConfig = JSON.parse(await env.KV.get('cf.json') || '{}');
@@ -589,22 +318,6 @@ export default {
 							const errorResponse = { msg: '配置重置失败，失败原因：' + err.message, error: err.message };
 							return new Response(JSON.stringify(errorResponse, null, 2), { status: 500, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 						}
-					} else if (区分大小写访问路径 === 'admin/oci-node.json' && request.method === 'GET') {
-						const ociNode = await 读取OCI节点(env);
-						return new Response(JSON.stringify({ ...ociNode, password: ociNode.password ? '********' : '' }, null, 2), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
-					} else if (区分大小写访问路径 === 'admin/oci-node.json' && request.method === 'POST') {
-						try {
-							const submittedNode = await request.json();
-							const currentNode = await 读取OCI节点(env);
-							if (submittedNode.password === '********') submittedNode.password = currentNode.password;
-							const normalizedNode = 标准化OCI节点(submittedNode);
-							if (normalizedNode.error) return new Response(JSON.stringify({ error: normalizedNode.error }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
-							await env.KV.put(OCI节点KV键, JSON.stringify(normalizedNode.value, null, 2));
-							ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Save_OCI_Node', config_JSON));
-							return new Response(JSON.stringify({ success: true, message: 'OCI 节点已保存' }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
-						} catch (error) {
-							return new Response(JSON.stringify({ error: '保存 OCI 节点失败: ' + error.message }), { status: 400, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
-						}
 					} else if (request.method === 'POST') {// 处理 KV 操作（POST 请求）
 						if (访问路径 === 'admin/config.json') { // 保存config.json配置
 							try {
@@ -702,8 +415,6 @@ export default {
 					const 订阅转换后端请求订阅 = 请求TOKEN === 今日订阅转换后端专属TOKEN || 请求TOKEN === 昨日订阅转换后端专属TOKEN;
 					if (用户客户端请求订阅 || 订阅转换后端请求订阅 || 作为优选订阅生成器) {
 						config_JSON = await 读取config_JSON(env, host, userID, UA);
-						const OCI节点配置 = await 读取OCI节点(env);
-						const OCI用量 = await 读取OCI用量(env);
 						if (作为优选订阅生成器) ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Get_Best_SUB', config_JSON, false));
 						else ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Get_SUB', config_JSON));
 						const ua = UA.toLowerCase();
@@ -713,7 +424,6 @@ export default {
 							"Profile-web-page-url": url.protocol + '//' + url.host + '/admin',
 							"Cache-Control": "no-store",
 						};
-						responseHeaders["Subscription-Userinfo"] = `upload=0; download=${OCI用量.usedBytes}; total=${OCI用量.limitBytes}; expire=4102329600`; // OCI 月度出站字节，2099-12-31 到期时间
 						if (config_JSON.CF.Usage.success) responseHeaders['X-Kreeper-CF-Usage'] = `used=${config_JSON.CF.Usage.total}; limit=${Cloudflare每日请求上限}; unit=requests/day`;
 						const isSubConverterRequest = url.searchParams.has('b64') || url.searchParams.has('base64') || request.headers.get('subconverter-request') || request.headers.get('subconverter-version') || ua.includes('subconverter') || ua.includes(('CF-Workers-SUB').toLowerCase()) || 作为优选订阅生成器;
 						const 订阅类型 = isSubConverterRequest
@@ -852,9 +562,8 @@ export default {
 								传输协议: config_JSON.传输协议,
 								PATH: config_JSON.PATH,
 								HOSTS: config_JSON.HOSTS,
-								反代: config_JSON.反代,
-								ADD文本,
-								OCI节点配置
+									反代: config_JSON.反代,
+									ADD文本
 							}))).slice(0, 16);
 							const 订阅转换源URL = url.protocol + '//' + url.host + '/sub?target=mixed&edgetunnel-converter-source=1&token=' + 今日订阅转换后端专属TOKEN + '&cnIspCode=' + 识别运营商(request) + '&edgetunnelConfigVersion=' + 订阅源版本 + (url.searchParams.has('sub') && url.searchParams.get('sub') != '' ? `&sub=${url.searchParams.get('sub')}` : '');
 							const 订阅转换URL = `${config_JSON.订阅转换配置.SUBAPI}/sub?target=${订阅类型}&url=${encodeURIComponent(订阅转换源URL)}&config=${encodeURIComponent(config_JSON.订阅转换配置.SUBCONFIG)}&emoji=${config_JSON.订阅转换配置.SUBEMOJI}&list=${config_JSON.订阅转换配置.SUBLIST}&scv=${config_JSON.跳过证书验证}&xudp=${config_JSON.订阅转换配置.XUDP}&udp=${config_JSON.订阅转换配置.UDP}&tls13=${config_JSON.订阅转换配置.TLS13}&append_type=${config_JSON.订阅转换配置.APPEND_TYPE}&sort=${config_JSON.订阅转换配置.SORT}`;
@@ -887,17 +596,14 @@ export default {
 
 						const isConverterSourceRequest = url.searchParams.has('edgetunnel-converter-source') || ua.includes('subconverter') || request.headers.get('subconverter-request') || request.headers.get('subconverter-version') || 作为优选订阅生成器;
 						if (订阅类型 === 'mixed') {
-							if (!isConverterSourceRequest) 订阅内容 = 添加OCI节点到Mixed订阅(订阅内容, OCI节点配置);
 							if (!ua.includes('mozilla') || url.searchParams.has('b64') || url.searchParams.has('base64')) 订阅内容 = btoa(订阅内容);
 						}
 
 						if (订阅类型 === 'singbox') {
 							订阅内容 = await Singbox订阅配置文件热补丁(订阅内容, config_JSON);
-							订阅内容 = 添加OCI节点到Singbox订阅(订阅内容, OCI节点配置);
 							responseHeaders["content-type"] = 'application/json; charset=utf-8';
 						} else if (订阅类型 === 'clash') {
 							订阅内容 = Clash订阅配置文件热补丁(订阅内容, config_JSON);
-							订阅内容 = 添加OCI节点到Clash订阅(订阅内容, OCI节点配置);
 							responseHeaders["content-type"] = 'application/x-yaml; charset=utf-8';
 						}
 						return new Response(订阅内容, { status: 200, headers: responseHeaders });
@@ -8649,93 +8355,6 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	border-color: var(--button-border-hover, var(--et-muted)) !important;
 	color: var(--button-fg-hover, var(--et-surface)) !important;
 }
-.et-oci-node-panel {
-	--et-oci-panel-pad: 22px;
-	margin-top: 22px;
-	padding: var(--et-oci-panel-pad);
-	border: 1px solid var(--et-line);
-	border-radius: var(--et-radius-card);
-	background: color-mix(in srgb, var(--et-surface) 92%, var(--et-bg));
-	color: var(--et-ink);
-}
-.et-oci-node-panel__head {
-	display: flex;
-	align-items: start;
-	justify-content: space-between;
-	gap: 16px;
-	margin-bottom: 18px;
-}
-.et-oci-node-panel__kicker {
-	margin: 0 0 5px;
-	color: var(--et-muted);
-	font-size: 11px;
-	font-weight: 600;
-}
-.et-oci-node-panel h2 {
-	margin: 0;
-	font-family: var(--et-font-serif);
-	font-size: 25px;
-	font-weight: 500;
-	line-height: 1.2;
-}
-.et-oci-node-panel__status {
-	flex: 0 0 auto;
-	margin: 0;
-	padding: 5px 9px;
-	border: 1px solid var(--et-line-strong);
-	border-radius: 999px;
-	background: var(--et-sand);
-	color: var(--et-muted);
-	font-size: 12px;
-	font-weight: 600;
-}
-.et-oci-node-panel[data-et-oci-state="enabled"] .et-oci-node-panel__status {
-	border-color: var(--et-green);
-	background: var(--et-green);
-	color: var(--et-surface);
-}
-.et-oci-node-panel[data-et-oci-state="error"] .et-oci-node-panel__status {
-	border-color: rgba(181, 51, 51, .28);
-	background: rgba(181, 51, 51, .12);
-	color: var(--et-red);
-}
-.et-oci-node-panel__summary {
-	max-width: 66ch;
-	margin: 0 0 18px;
-	color: var(--et-text);
-	font-size: 14px;
-	line-height: 1.6;
-}
-.et-oci-node-panel__facts {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	margin: 0;
-	border-top: 1px solid var(--et-line);
-}
-.et-oci-node-panel__fact {
-	min-width: 0;
-	padding: 13px 14px 0 0;
-}
-.et-oci-node-panel__fact:nth-child(even) {
-	padding-right: 0;
-	padding-left: 14px;
-	border-left: 1px solid var(--et-line);
-}
-.et-oci-node-panel__fact dt {
-	margin-bottom: 4px;
-	color: var(--et-muted);
-	font-size: 11px;
-	font-weight: 600;
-}
-.et-oci-node-panel__fact dd {
-	margin: 0;
-	color: var(--et-ink);
-	font-family: var(--et-font-mono);
-	font-variant-numeric: tabular-nums;
-	font-size: 12px;
-	line-height: 1.45;
-	overflow-wrap: anywhere;
-}
 .et-usage-panel {
 	margin: 0 0 22px;
 	padding: 22px;
@@ -8886,17 +8505,6 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	border-color: var(--et-ink) !important;
 	color: var(--et-surface) !important;
 }
-.et-usage-panel__oci-node {
-	margin-top: 16px;
-}
-.et-usage-panel .et-oci-node-panel {
-	margin: 0;
-	border-radius: var(--et-radius);
-	background: var(--et-paper-2);
-}
-.et-usage-panel .et-oci-node-panel__head {
-	width: calc(100% + var(--et-oci-panel-pad));
-}
 .et-usage-panel__config {
 	margin-top: 16px;
 	padding: 0;
@@ -8992,14 +8600,6 @@ html.dark-mode .uuid-snippet-buttons button:hover {
 	font-size: 12px;
 	line-height: 1.5;
 }
-html.dark-mode .et-oci-node-panel {
-	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%);
-	border-color: var(--et-line-strong);
-}
-html.dark-mode .et-oci-node-panel__facts,
-html.dark-mode .et-oci-node-panel__fact:nth-child(even) {
-	border-color: var(--et-line-strong);
-}
 html.dark-mode .et-usage-panel,
 html.dark-mode .et-usage-panel__item {
 	background: color-mix(in srgb, var(--et-paper-2) 88%, #000 12%);
@@ -9024,8 +8624,7 @@ body[data-et-page="admin"] .form-section,
 body[data-et-page="admin"] .stats-card,
 body[data-et-page="admin"] .page-header,
 body[data-et-page="admin"] .footer-hint,
-body[data-et-page="admin"] .et-usage-panel,
-body[data-et-page="admin"] .et-oci-node-panel {
+body[data-et-page="admin"] .et-usage-panel {
 	background: var(--et-surface) !important;
 	box-shadow: none !important;
 }
@@ -9036,8 +8635,7 @@ body[data-et-page="admin"] .sub-module,
 body[data-et-page="admin"] .settings-section,
 body[data-et-page="admin"] .form-section,
 body[data-et-page="admin"] .stats-card,
-body[data-et-page="admin"] .et-usage-panel,
-body[data-et-page="admin"] .et-oci-node-panel {
+body[data-et-page="admin"] .et-usage-panel {
 	border-color: var(--et-line) !important;
 	border-radius: var(--et-radius-card) !important;
 }
@@ -9046,8 +8644,7 @@ body[data-et-page="admin"] .sub-module,
 body[data-et-page="admin"] .settings-section,
 body[data-et-page="admin"] .form-section,
 body[data-et-page="admin"] .stats-card,
-body[data-et-page="admin"] .et-usage-panel__item,
-body[data-et-page="admin"] .et-usage-panel .et-oci-node-panel {
+body[data-et-page="admin"] .et-usage-panel__item {
 	border-width: 0 0 1px !important;
 	border-style: solid !important;
 	border-color: var(--et-line) !important;
@@ -9714,29 +9311,11 @@ body.et-zero-mobile-open .sidebar.et-zero-rail {
 	.page-subtitle {
 		grid-column: auto !important;
 	}
-	.et-oci-node-panel {
-		--et-oci-panel-pad: 18px;
-		padding: var(--et-oci-panel-pad);
-	}
-	.et-oci-node-panel__head {
-		align-items: flex-start;
-		flex-direction: row;
-		justify-content: space-between;
-		gap: 16px;
-	}
-	.et-oci-node-panel__facts {
-		grid-template-columns: 1fr;
-	}
 	.et-usage-panel__items {
 		grid-template-columns: 1fr;
 	}
 	.et-usage-panel__form {
 		grid-template-columns: 1fr;
-	}
-	.et-oci-node-panel__fact,
-	.et-oci-node-panel__fact:nth-child(even) {
-		padding: 12px 0 0;
-		border-left: 0;
 	}
 }
 @supports not (color: color-mix(in srgb, white, black)) {
@@ -10241,30 +9820,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var target = event.target && event.target.closest ? event.target.closest('#onlineOptimizeBtn, .optimize-card-online') : null;
 		if (target) patchEtOnlineOptimizeLibrary();
 	}, true);
-	function setEtOciPanelText(panel, name, value) {
-		var target = panel.querySelector('[data-et-oci-value="' + name + '"]');
-		if (target) target.textContent = value;
-	}
-	function renderEtOciNodePanel(panel, node, failed) {
-		var hasSavedNode = !!(node && (node.server || node.sni || node.password));
-		var state = failed ? 'error' : (node && node.enabled ? 'enabled' : (hasSavedNode ? 'stored' : 'empty'));
-		panel.dataset.etOciState = state;
-		setEtOciPanelText(panel, 'status', failed ? '无法读取' : (state === 'enabled' ? '已启用' : (state === 'stored' ? '已保存，未启用' : '未配置')));
-		setEtOciPanelText(panel, 'summary', failed ? '当前无法读取 OCI 节点状态。订阅中已有的其他节点和分流规则不会因此被修改。' : (state === 'enabled' ? 'OCI AnyTLS 节点已加入 Clash/Mihomo 订阅的节点选择组。' : (state === 'stored' ? 'OCI 节点信息已保存，但目前不会写入订阅。' : '尚未保存 OCI 节点信息，因此不会在订阅中生成 OCI 节点。')));
-	}
-	function formatEtUsageBytes(value) {
-		var bytes = Number(value || 0);
-		if (!isFinite(bytes) || bytes < 0) return '不可用';
-		var units = ['B', 'KB', 'MB', 'GB', 'TB'];
-		var index = 0;
-		while (bytes >= 1000 && index < units.length - 1) { bytes /= 1000; index += 1; }
-		return (index === 0 ? String(Math.round(bytes)) : bytes.toFixed(bytes >= 100 ? 0 : 2)) + ' ' + units[index];
-	}
-	function formatEtUsageTime(value) {
-		if (!value) return '尚未上报';
-		var date = new Date(value);
-		return isNaN(date.getTime()) ? '时间不可用' : date.toLocaleString('zh-CN', { hour12: false });
-	}
 	function setEtUsageText(panel, name, value) {
 		var target = panel.querySelector('[data-et-usage-value="' + name + '"]');
 		if (target) target.textContent = value;
@@ -10293,18 +9848,11 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		if (percent) percent.textContent = displayPercentage + '%';
 	}
 	function renderEtUsagePanel(panel, usage, failed) {
-		var oci = usage && usage.oci;
 		var cf = usage && usage.cloudflare;
-		var ociAvailable = !!(oci && oci.success);
 		var cfAvailable = !!(cf && cf.success);
-		panel.dataset.etUsageState = failed ? 'error' : (ociAvailable || cfAvailable ? 'ready' : 'empty');
-		var ociLimit = ociAvailable ? Number(oci.limitBytes || 0) : 0;
-		var ociUsed = ociAvailable ? Number(oci.usedBytes || 0) : 0;
+		panel.dataset.etUsageState = failed ? 'error' : (cfAvailable ? 'ready' : 'empty');
 		var cfLimit = cfAvailable ? Number(cf.limit || 100000) : 0;
 		var cfUsed = cfAvailable ? Number(cf.total || 0) : 0;
-		setEtUsageText(panel, 'oci-main', ociAvailable ? formatEtUsageBytes(Math.max(0, ociLimit - ociUsed)) + ' / ' + formatEtUsageBytes(ociLimit) : '尚未收到 OCI 上报');
-		setEtUsageText(panel, 'oci-meta', ociAvailable ? '十进制 TB 月度余额 · 客户端可能按 TiB 显示约 9.09 TiB · ' + formatEtUsageTime(oci.updatedAt) + (oci.interface ? ' · ' + oci.interface : '') : '十进制 TB 网卡出站估算，不等同于账单精确值');
-		setEtUsageProgress(panel, 'oci', Math.max(0, ociLimit - ociUsed), ociLimit);
 		setEtUsageText(panel, 'cf-main', cfAvailable ? Math.max(0, cfLimit - cfUsed).toLocaleString('en-US') + ' / ' + cfLimit.toLocaleString('en-US') : 'Cloudflare 余额未配置');
 		setEtUsageText(panel, 'cf-meta', cfAvailable ? '今日余额 · Pages Functions + Workers 请求' : 'Workers Free 账户共享每日请求数');
 		setEtUsageProgress(panel, 'cf', Math.max(0, cfLimit - cfUsed), cfLimit);
@@ -10401,17 +9949,15 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
 		panel.dataset.etUsagePercentReady = 'false';
-		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">OCI 出站</p><p class="et-usage-panel__value" data-et-usage-value="oci-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="OCI 月度出站用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar" data-et-usage-progress="oci"></span></div><p class="et-usage-panel__meta" data-et-usage-value="oci-meta">按月统计</p></section><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><div class="et-usage-panel__oci-node" data-et-usage-oci-node></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
+		panel.innerHTML = '<div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div></div><div class="et-usage-panel__items"><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
 		var balanceTitle = panel.querySelector('.et-usage-panel__kicker');
 		var balanceHeading = panel.querySelector('.et-usage-panel__head h2');
 		if (balanceTitle) balanceTitle.textContent = 'SUBSCRIPTION BALANCE';
 		if (balanceHeading) balanceHeading.textContent = '余额';
 		var labels = panel.querySelectorAll('.et-usage-panel__label');
-		if (labels[0]) labels[0].textContent = 'OCI 出站余额';
-		if (labels[1]) labels[1].textContent = 'Cloudflare Worker 余额';
-		var progressLabels = panel.querySelectorAll('.et-usage-panel__progress');
-		if (progressLabels[0]) progressLabels[0].setAttribute('aria-label', 'OCI 月度余额');
-		if (progressLabels[1]) progressLabels[1].setAttribute('aria-label', 'Cloudflare 每日余额');
+			if (labels[0]) labels[0].textContent = 'Cloudflare Worker 余额';
+			var progressLabels = panel.querySelectorAll('.et-usage-panel__progress');
+			if (progressLabels[0]) progressLabels[0].setAttribute('aria-label', 'Cloudflare 每日余额');
 		var pageHeader = host.querySelector('.page-header, .header');
 		if (pageHeader && pageHeader.parentElement === host) pageHeader.insertAdjacentElement('afterend', panel);
 		else host.prepend(panel);
@@ -10421,32 +9967,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		observeEtUsageRefresh();
 		return panel;
 	}
-	function ensureEtOciNodePanel() {
-		if ('${页面类型}' !== 'admin' || !document.body) return null;
-		var panel = document.getElementById('kreeper-oci-node-panel');
-		if (panel) return panel;
-		var usagePanel = ensureEtUsagePanel();
-		var host = usagePanel && usagePanel.querySelector('[data-et-usage-oci-node]');
-		if (!host) return null;
-		panel = document.createElement('section');
-		panel.id = 'kreeper-oci-node-panel';
-		panel.className = 'et-oci-node-panel';
-		panel.setAttribute('data-testid', 'et-oci-node-panel');
-		panel.dataset.etOciState = 'loading';
-	panel.innerHTML = '<div class="et-oci-node-panel__head"><div><p class="et-oci-node-panel__kicker">SERVER SUBSCRIPTION</p><h2>OCI 节点</h2></div><p class="et-oci-node-panel__status" data-et-oci-value="status">正在读取</p></div><p class="et-oci-node-panel__summary" data-et-oci-value="summary">正在读取 OCI 节点状态。</p><dl class="et-oci-node-panel__facts"><div class="et-oci-node-panel__fact"><dt>节点名称</dt><dd>💎 OCI-🇸🇬Singapore</dd></div><div class="et-oci-node-panel__fact"><dt>协议</dt><dd>AnyTLS</dd></div><div class="et-oci-node-panel__fact"><dt>订阅输出</dt><dd>Clash / Mihomo</dd></div><div class="et-oci-node-panel__fact"><dt>分流</dt><dd>现有 ACL4SSR 规则</dd></div></dl>';
-		host.appendChild(panel);
-		fetch('/admin/oci-node.json', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
-			if (!response.ok) throw new Error('OCI status request failed');
-			return response.json();
-		}).then(function (node) {
-			renderEtOciNodePanel(panel, node, false);
-		}).catch(function () {
-			renderEtOciNodePanel(panel, null, true);
-		});
-		return panel;
-	}
-	ensureEtUsagePanel();
-	ensureEtOciNodePanel();
 	function navLabelFromSection(section, fallback) {
 		var source = section.querySelector('.module-title, .section-title, .page-title, h1, h2, h3') || section;
 		var text = (source.textContent || '').replace(/^[^\\p{L}\\p{N}]+/u, '').replace(/[⭐🚀✨⚡🔥💡🛡️📊🛠️🔄🌐💻🔑🔧👋🐣ℹ️]/g, '').replace(/\s+/g, ' ').trim();
@@ -11014,7 +10534,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		syncBrandText(document.body);
 		syncEtOverviewTitle(document.body);
 		ensureEtUsagePanel();
-		ensureEtOciNodePanel();
 		revealEtNetworkValues();
 		observeEtNetworkValues();
 		stripEtHeaderButtonIcons();
@@ -11089,7 +10608,6 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
 			if (shouldRefreshRail) {
 					ensureEtShell();
-					ensureEtOciNodePanel();
 				stripEtHeaderButtonIcons();
 				expandEtNetworkModule();
 				decorateEtElements();

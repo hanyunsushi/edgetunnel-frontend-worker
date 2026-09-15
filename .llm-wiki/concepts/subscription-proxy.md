@@ -17,22 +17,19 @@ sources:
 - `b64` returns the Worker's direct mixed/base64 subscription. Shadowrocket user agents receive the same mixed VLESS nodes without the non-standard `ech=` URI hint; Clash and Sing-box retain their native ECH configuration patches.
 - Clash/Mihomo/Sing-box requests may delegate to `SUBAPI` and then call back to the direct subscription.
 - `edgetunnelConfigVersion` changes when relevant config, proxy paths, HOSTS or local `ADD.txt` changes.
-- `edgetunnelConfigVersion` also changes when the independent OCI-node record changes, preventing the converter from reusing old Clash/Mihomo output.
 - Current upstream compatibility includes `cnIspCode` and `SUBLIST`.
 
-## OCI AnyTLS Node
+## Responsibility Boundary
 
-- `oci-node.json` is independent from `config.json` and is available only through authenticated `GET`/`POST /admin/oci-node.json`.
-- `GET` masks the password and uses `Cache-Control: no-store`; `POST` validates fields before saving.
-- When enabled, mixed output receives one Shadowrocket-compatible `anytls://` URI using `peer`, optional `insecure`, `udp=1` and the server certificate pin as `hpkp`; Sing-box JSON receives one `anytls` outbound and selector reference, and final Clash/Mihomo YAML receives one `💎 OCI-🇸🇬Singapore` proxy definition plus one reference in the existing `🚀 节点选择` group. Converter source requests are explicitly marked and skip mixed OCI injection, while the final Clash patch removes any converter residue matching the OCI server/port before writing the canonical pair. The generated ACL4SSR rules remain the client-side routing source; no OCI-specific client rule set is created.
-- The current OCI record uses a self-signed certificate, so `skipCertVerify` is enabled and serializes as `insecure=1`, `insecure: true` or `skip-cert-verify: true` per client format. The SHA-256 certificate fingerprint remains pinned; this setting is limited to the OCI AnyTLS node.
-- Surge, Quantumult X and Loon outputs are left unchanged because their native AnyTLS serialization is not reliable here; emitting incompatible syntax would invalidate the whole subscription.
-- Production validation uses the custom-domain subscription ingress; the Pages default host may serve an unrelated Nginx page and must not be used as the subscription URL.
-- The production custom-domain subscription ingress is `https://proxy.kreeper.cc`.
+EdgeTunnel only generates and converts its own tunnel subscription. It does not import OCI nodes, query OCI provider balances, inject OCI nodes into any output format, or expose OCI usage in its admin page.
+
+QingZhou is the separate native control plane for OCI node provisioning, user entitlements, subscription distribution, provider balance queries and per-user accounting. A QingZhou OCI subscription is not an EdgeTunnel subscription and must be configured and consumed through QingZhou.
+
+The production EdgeTunnel subscription ingress is `https://proxy.kreeper.cc`; the QingZhou subscription ingress is maintained independently.
 
 ## QingZhou Remote Control Plane
 
-QingZhou manages OCI users, quotas, subscriptions and per-user accounting through its remote sing-box controller (`QZ_SINGBOX_LOCAL=false`). Subscription entitlement follows `node → node_group_members → plan_groups → active user plan`; administrator login alone does not grant node access. The OCI node and active administrator plan now share a group and produce nonempty Clash/Sing-box output. EdgeTunnel source aggregation and per-user Cloudflare request quotas remain separate, unfinished work.
+QingZhou manages OCI users, quotas, subscriptions and per-user accounting through its native sing-box controller. Subscription entitlement follows `node → node_group_members → plan_groups → active user plan`; administrator login alone does not grant node access. QingZhou and EdgeTunnel remain separate control planes with separate subscriptions and usage systems.
 
 Transport readiness requires both the host firewall and OCI cloud ingress rules to permit the configured AnyTLS TCP port. A running listener, successful panel login or nonempty subscription does not prove connectivity. Verify a real authenticated proxy request using the emitted node, then inspect per-user counters without resetting them. QingZhou owns the destructive stats poll and persists its deltas on its configured interval; do not consume those counters in a diagnostic tool. Deployment endpoints, firewall backups and current verification evidence belong to the [project authority](../../agent.md#运行态与事故模式).
 
@@ -52,14 +49,11 @@ Without `x-qingzhou-template-groups: true`, QingZhou retains its default behavio
 
 Mihomo ignores one upstream `ProxyMedia.list` Amazon `URL-REGEX` rule because that rule type is unsupported; do not claim byte-for-byte routing equivalence for it. All providers otherwise load. `sub_singbox_template` is separate JSON and has not been migrated to ACL4SSR. This client-side routing change does not modify node-security private-egress controls or complete EdgeTunnel aggregation/request accounting. Clients must refresh the QingZhou Clash/Mihomo subscription and use rule mode to receive these settings. The implementation lives in QingZhou `internal/subconv/clash.go`; template-owned group, zero-node, profile, AI and collision behavior is covered by `internal/subconv/clash_template_groups_test.go`. Runtime verification and rollback evidence belong to the [project authority](../../agent.md#运行态与事故模式).
 
-## Independent Usage Accounting
+## Cloudflare Usage Accounting
 
-- `Subscription-Userinfo` represents OCI egress bytes only: `download` is the current UTC-month estimate and `total` is the shared tenancy allowance of 10 TB. It never stores Cloudflare request counts.
-- `POST /oci-usage` accepts the current UTC month, cumulative byte estimate and interface name only when its `Authorization: Bearer` value matches the `OCI_USAGE_TOKEN` binding. Invalid tokens, non-current months and values above 10 TB are rejected before KV writes.
-- `oci-usage-current.json` is independent from both `oci-node.json` and `config.json`. The estimate is supplied by `ops/oci-usage-reporter.sh` from the OCI default interface's transmit counter, and can differ from Oracle billing because it includes all outgoing interface traffic.
-- Authenticated `GET /admin/usage.json` returns separate `oci` byte/month and `cloudflare` request/day objects. The injected `/admin` panel reads this endpoint with `no-store` and keeps their units and reporting periods distinct.
-- The same panel exposes Account ID and Analytics API Token fields. `GET /admin/cf-usage-config.json` returns only the Account ID, configured flag and mode; it never returns the token. Saving and clearing use the existing authenticated `POST /admin/cf.json` contract.
-- When Cloudflare API usage is available, subscriptions also include `X-Kreeper-CF-Usage` with the account-wide Workers Free daily request count. Static delivery has no equivalent byte quota for this display.
+- Authenticated `GET /admin/usage.json` returns Cloudflare request/day data only; the injected admin panel displays this single usage source.
+- `GET /admin/cf-usage-config.json` returns only the Cloudflare Account ID, configured flag and mode; it never returns the Analytics API token. Saving and clearing use the existing authenticated `POST /admin/cf.json` contract.
+- When Cloudflare API usage is available, subscriptions include `X-Kreeper-CF-Usage` with the account-wide Workers Free daily request count.
 
 ## Save Workflow
 

@@ -11,7 +11,7 @@ Release facts and rollback ownership: [Project Authority](../../agent.md).
 
 - Project: `creeperxladders`.
 - Branch: `main`.
-- Runtime bindings: `ADMIN` and `KV`, plus production secret `OCI_USAGE_TOKEN` for the OCI reporter; its value must not appear in source, Wiki or logs.
+- Runtime bindings: `ADMIN` and `KV`; no OCI credentials, node records or reporter binding belong to this Worker.
 
 ## Release gate
 
@@ -24,9 +24,9 @@ The project authority owns release facts and the complete rollback contract. Thi
 5. Deploy with `wrangler pages deploy <目录> --project-name creeperxladders --branch main`.
 6. Confirm Production status, deployment ID, source commit and bindings through `wrangler pages deployment list`.
 7. Verify `/login`; verify `/admin` when the change reaches authenticated UI.
-8. If OCI reporting is enabled, install the reviewed `ops/` service on the OCI instance, start its timer and verify authenticated `/admin/usage.json`, `Subscription-Userinfo` and `X-Kreeper-CF-Usage` responses without exposing the reporting token.
+8. Verify authenticated `/admin/usage.json` returns only Cloudflare statistics and that subscription responses do not contain the retired OCI node, OCI endpoint markers or `Subscription-Userinfo`.
 
-The current OCI instance has `kreeper-oci-usage.timer` enabled on `enp0s6`; its first baseline report was accepted with 0 B for the current UTC month.
+OCI node provisioning, subscription distribution and provider balance queries are owned by QingZhou and are not deployed from this repository.
 
 ## Last Verified Release
 
