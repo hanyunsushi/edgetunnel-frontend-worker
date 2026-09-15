@@ -1,7 +1,7 @@
 ---
 title: Wiki Schema
 updated: 2026-09-15
-last_synced_commit: 07a7f9a
+last_synced_commit: 122ac66
 commit_policy: committed
 authority_entry: ../agent.md
 ---
@@ -34,7 +34,7 @@ authority_entry: ../agent.md
 - _worker.js - Worker runtime and injected frontend
 - tests/ - behavior, frontend contract and frontend index tests
 - tools/ - frontend index generator
-- ops/ - OCI egress reporter and systemd units
+- ops/ - reserved for operational artifacts; retired OCI reporter and systemd units are removed
 - wrangler.toml - Cloudflare configuration
 - .frontend-index/ - generated local analysis artifact
 
