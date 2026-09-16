@@ -9945,7 +9945,8 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		if ('${页面类型}' !== 'admin' || !document.body) return null;
 		var panel = document.getElementById('kreeper-usage-panel');
 		if (panel) return panel;
-		var host = document.querySelector('.card-container') || document.querySelector('.page-wrapper') || document.body;
+		var host = document.querySelector('.card-container') || document.querySelector('.page-wrapper');
+		if (!host) return null;
 		panel = document.createElement('section');
 		panel.id = 'kreeper-usage-panel';
 		panel.className = 'et-usage-panel';
@@ -9969,6 +9970,15 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		loadEtUsagePanel(panel);
 		observeEtUsageRefresh();
 		return panel;
+	}
+	function scheduleEtUsagePanel() {
+		if ('${页面类型}' !== 'admin' || window.__edgetunnelUsagePanelRetryReady) return;
+		window.__edgetunnelUsagePanelRetryReady = true;
+		[0, 180, 600, 1400, 3000].forEach(function (delay) {
+			window.setTimeout(function () {
+				if (!document.getElementById('kreeper-usage-panel')) ensureEtUsagePanel();
+			}, delay);
+		});
 	}
 	function navLabelFromSection(section, fallback) {
 		var source = section.querySelector('.module-title, .section-title, .page-title, h1, h2, h3') || section;
@@ -10533,10 +10543,11 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 	function refreshEtShellLife() {
 		if (!document.body) return;
 		observeEtCurrentBody();
-		ensureEtShell();
-		syncBrandText(document.body);
-		syncEtOverviewTitle(document.body);
-		ensureEtUsagePanel();
+	ensureEtShell();
+	syncBrandText(document.body);
+	syncEtOverviewTitle(document.body);
+	ensureEtUsagePanel();
+	scheduleEtUsagePanel();
 		revealEtNetworkValues();
 		observeEtNetworkValues();
 		stripEtHeaderButtonIcons();
@@ -10609,6 +10620,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			document.title = brandText;
 			syncEtOverviewTitle(document.body);
 			if (!document.querySelector('.et-zero-shell')) shouldRefreshRail = true;
+			if ('${页面类型}' === 'admin' && !document.getElementById('kreeper-usage-panel')) ensureEtUsagePanel();
 			if (shouldRefreshRail) {
 					ensureEtShell();
 				stripEtHeaderButtonIcons();
