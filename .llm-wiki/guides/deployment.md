@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-09-15
+updated: 2026-09-16
 ---
 
 # Cloudflare Pages Deployment
@@ -30,11 +30,11 @@ OCI node provisioning, subscription distribution and provider balance queries ar
 
 ## Last Verified Release
 
-- Production deployment: `223c57c8-cb63-4bbf-806a-03515f4b174f` (verified 2026-09-15).
-- Preview URL: `https://223c57c8.creeperxladders.pages.dev`.
-- Source commit: `1296b77`.
+- Production deployment: `dc9a1db8-1617-4595-bb29-9e294f06b870` (verified 2026-09-16).
+- Preview URL: `https://dc9a1db8.creeperxladders.pages.dev`.
+- Source commit: `372db72`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
-- Public `/login` returned current front-end injection and Cloudflare usage panel markers on both the preview URL and `https://proxy.kreeper.cc/login`.
+- Public `/login` returned current front-end injection and Cloudflare usage panel markers on both the preview URL and `https://proxy.kreeper.cc/login`. Pages `ADMIN` Secret was updated separately and became effective after this Production redeployment.
 - Unauthenticated `/admin/usage.json` redirects to `/login` on both hosts. Retired `/oci-usage` and `/admin/oci-node.json` return `410 Gone` before authentication or host fallback.
 - The authenticated `/admin` browser session was unavailable, so this release does not claim a screenshot or persisted admin-form acceptance.
 
