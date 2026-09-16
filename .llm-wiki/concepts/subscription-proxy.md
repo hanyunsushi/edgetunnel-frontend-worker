@@ -54,6 +54,7 @@ Mihomo ignores one upstream `ProxyMedia.list` Amazon `URL-REGEX` rule because th
 - Authenticated `GET /admin/usage.json` returns Cloudflare request/day data only; the injected admin panel displays this single usage source.
 - `GET /admin/cf-usage-config.json` returns only the Cloudflare Account ID, configured flag and mode; it never returns the Analytics API token. Saving and clearing use the existing authenticated `POST /admin/cf.json` contract.
 - When Cloudflare API usage is available, subscriptions include `X-Kreeper-CF-Usage` with the account-wide Workers Free daily request count.
+- Diagnose missing balances by distinguishing the EdgeTunnel KV credential configuration, the official API result, and the rendered admin card. `renderEtUsagePanel` currently labels any unavailable result as unconfigured, including fetch or API failures; that label alone does not prove credentials were deleted. QingZhou has its own encrypted Cloudflare profile and does not automatically inherit EdgeTunnel configuration.
 
 ## Save Workflow
 
