@@ -1,5 +1,10 @@
 # Agent 项目规则
 
+<!-- PROJECT-DOCS:START -->
+- 开始项目任务前先读取 `agent.md`。
+- 代码、配置、基础设施、验证、部署或发布事实发生有意义变化后，必须使用 `llm-wiki` 同步项目权威文档与 `.llm-wiki/`；无文档影响时允许核对后 no-op。
+<!-- PROJECT-DOCS:END -->
+
 本项目维护路径：
 
 ```text
