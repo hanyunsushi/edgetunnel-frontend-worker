@@ -3,7 +3,6 @@ title: EdgeTunnel Frontend Worker System Architecture
 updated: 2026-09-18
 sources:
   - _worker.js
-  - proxy-compat-worker.js
 ---
 
 # System Architecture
@@ -16,15 +15,13 @@ sources:
 | --- | --- | --- |
 | Worker runtime | `_worker.js` | 请求路由、隧道/订阅逻辑和页面响应。 |
 | Frontend injection | `_worker.js#注入前端页面` | 登录与管理页的样式和少量交互。 |
-| Subscription compatibility Worker | `proxy-compat-worker.js` | 在 `proxy.kreeper.cc/sub*` 上兼容旧 Edge 和 QingZhou 两类订阅入口。 |
-| Contract verification | `tests/`, `tools/build-frontend-index.mjs` | 保护代理语义、订阅回源和前端 locator/index。 |
+| Contract verification | `tests/`, `tools/build-frontend-index.mjs` | 保护代理语义和前端 locator/index。 |
 
 ## Data Flow
 
 1. Worker runtime：请求路由、隧道/订阅逻辑和页面响应。
-2. Subscription compatibility Worker：`/sub?token=...` 转发到 `edge.kreeper.cc`，`/sub/{token}` 转发到 `qz.kreeper.cc`；不记录 token。
-3. Frontend injection：登录与管理页的样式和少量交互。
-4. Contract verification：保护代理语义、兼容路由、订阅回源和前端 locator/index。
+2. Frontend injection：登录与管理页的样式和少量交互。
+3. Contract verification：保护代理语义和前端 locator/index。
 
 ## Boundaries
 

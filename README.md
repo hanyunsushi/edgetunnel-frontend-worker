@@ -3,7 +3,7 @@
 这是 `hanyunsushi/edgetunnel-frontend-worker` 的本地维护版，用于维护
 edgetunnel 的 Cloudflare Worker/Pages 前端定制。
 
-生产入口：EdgeTunnel 使用 `https://edge.kreeper.cc`；`https://proxy.kreeper.cc/sub?token=...` 通过独立兼容 Worker 继续承载历史 Edge 订阅，QingZhou 使用 `https://proxy.kreeper.cc`，历史 `https://qz.kreeper.cc` 保持可用。`proxy.kreeper.cc` 已不再登记为 Pages 自定义域。
+生产入口：EdgeTunnel 使用 `https://edge.kreeper.cc`；QingZhou 使用 `https://proxy.kreeper.cc`。两者分别由各自的 Cloudflare Pages 与 OCI Tunnel 原生提供服务，不再经过旧的跨域兼容转发层。
 
 原始运行逻辑保持不变；本仓库的主要定制是 `_worker.js` 中的前端注入层，用
 Kreeproxy 品牌与知识库 `dev/通用` 下的 Claude / Anthropic 风格重写远程

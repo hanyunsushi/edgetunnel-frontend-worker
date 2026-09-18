@@ -1,7 +1,0 @@
-name = "edgetunnel-proxy-compat"
-main = "proxy-compat-worker.js"
-compatibility_date = "2025-11-04"
-workers_dev = false
-routes = [
-	{ pattern = "proxy.kreeper.cc/sub*", zone_name = "kreeper.cc" }
-]

@@ -13,7 +13,6 @@ Release facts and rollback ownership: [Project Authority](../../agent.md).
 - Branch: `main`.
 - Runtime bindings: `ADMIN` and `KV`; no OCI credentials, node records or reporter binding belong to this Worker.
 - Pages custom domain: `edge.kreeper.cc`.
-- Subscription compatibility Worker: `edgetunnel-proxy-compat`, configured by `wrangler.proxy-compat.toml`, with route `proxy.kreeper.cc/sub*`.
 - The old `proxy.kreeper.cc` Pages custom-domain registration was removed after the DNS cutover; it is no longer a Pages domain.
 
 ## Release gate
@@ -35,10 +34,10 @@ OCI node provisioning, subscription distribution and provider balance queries ar
 
 - `edge.kreeper.cc` remains the EdgeTunnel Pages domain.
 - `proxy.kreeper.cc` is now the QingZhou public domain and resolves through the existing OCI Tunnel to `127.0.0.1:8081`; its DNS CNAME is proxied to the Tunnel `ded82380-e4c1-4597-a34e-11b25b42e2eb`.
-- `qz.kreeper.cc` remains the historical QingZhou domain and continues to resolve through the same Tunnel.
-- `proxy.kreeper.cc/sub?token=...` is handled by `edgetunnel-proxy-compat` and forwards to `edge.kreeper.cc`; `proxy.kreeper.cc/sub/{token}` forwards to `qz.kreeper.cc`.
-- The compatibility Worker was deployed as version `01d161e8-7866-4474-9554-31eabe193243` on 2026-09-18. The OCI `/etc/cloudflared/config.yml` backup for adding `proxy.kreeper.cc` is retained on the host under `/etc/cloudflared/config.yml.bak-20260918-095430`; QingZhou database backup before changing `public_base` is `/opt/qingzhou/backups/public-base-proxy-20260918-020951.db`.
-- QingZhou `settings.public_base` is `https://proxy.kreeper.cc`; no historical `qz` routes or subscription records were deleted.
+- The retired `qz.kreeper.cc` hostname and temporary `qz-origin.kreeper.cc` alias are removed from the OCI Tunnel and DNS. QingZhou subscriptions use `https://proxy.kreeper.cc` directly.
+- The temporary `edgetunnel-proxy-compat` Worker and its `proxy.kreeper.cc/sub*` route were deleted on 2026-09-18. Edge subscriptions use `https://edge.kreeper.cc` directly.
+- The OCI `/etc/cloudflared/config.yml` backups for the domain migration are retained on the host; QingZhou database backup before changing `public_base` is `/opt/qingzhou/backups/public-base-proxy-20260918-020951.db`.
+- QingZhou `settings.public_base` is `https://proxy.kreeper.cc`; no public `qz` DNS or Tunnel route remains.
 
 ## Last Verified Release
 
@@ -49,7 +48,7 @@ OCI node provisioning, subscription distribution and provider balance queries ar
 - Public `/login` returned current front-end injection and Cloudflare usage panel markers on both the preview URL and `https://proxy.kreeper.cc/login`. Pages `ADMIN` Secret was updated separately and became effective after this Production redeployment.
 - Unauthenticated `/admin/usage.json` redirects to `/login` on both hosts. Retired `/oci-usage` and `/admin/oci-node.json` return `410 Gone` before authentication or host fallback.
 - The authenticated `/admin` browser session was unavailable, so this release does not claim a screenshot or persisted admin-form acceptance.
-- Domain migration verification on 2026-09-18: `qz.kreeper.cc/api/health` and `proxy.kreeper.cc/api/health` returned QingZhou `v0.2.80-kreeper-e75381d`; the first valid QingZhou token returned identical `200`/`text/plain` subscription payloads through both hosts; an invalid Edge token through `proxy.kreeper.cc/sub?token=...` matched the direct `edge.kreeper.cc` response; `edge.kreeper.cc/login` returned `200`.
+- Final domain verification on 2026-09-18: `proxy.kreeper.cc/api/health` returned QingZhou `v0.2.80-kreeper-e75381d`; `edge.kreeper.cc/login` returned `200`; the OCI Tunnel configuration validated with only `proxy.kreeper.cc` mapped to `127.0.0.1:8081`; and the old `qz`/temporary alias routes were removed.
 
 ## Rollback
 
