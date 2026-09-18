@@ -6,7 +6,7 @@ edgetunnel 的 Cloudflare Worker/Pages 前端定制。
 生产入口：EdgeTunnel 使用 `https://edge.kreeper.cc`；QingZhou 使用 `https://proxy.kreeper.cc`。两者分别由各自的 Cloudflare Pages 与 OCI Tunnel 原生提供服务，不再经过旧的跨域兼容转发层。
 
 原始运行逻辑保持不变；本仓库的主要定制是 `_worker.js` 中的前端注入层，用
-Kreeproxy 品牌与知识库 `dev/通用` 下的 Claude / Anthropic 风格重写远程
+KreepEdge 品牌与知识库 `dev/通用` 下的 Claude / Anthropic 风格重写远程
 `/login` 和 `/admin` 页面。
 
 修改前请先阅读权威 Obsidian 维护文档：

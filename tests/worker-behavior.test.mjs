@@ -117,7 +117,7 @@ function makeConfig({ globalProxy = false } = {}) {
 				指定端口: -1
 			},
 			SUB: null,
-			SUBNAME: 'Kreeproxy',
+			SUBNAME: 'KreepEdge',
 			SUBUpdateTime: 3,
 			TOKEN: 'test-token'
 		},
@@ -388,7 +388,7 @@ const injectedResponse = await context.__testAPI.注入前端页面(new Response
 	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
 ), 'admin');
 const injectedHtml = await injectedResponse.text();
-assert.match(injectedHtml, /Kreeproxy/);
+assert.match(injectedHtml, /KreepEdge/);
 assert.match(injectedHtml, /et-zero-rail/);
 assert.match(injectedHtml, /panel\.id = 'kreeper-usage-panel'/, 'admin injection must provide the independent usage panel');
 assert.match(injectedHtml, /fetch\('\/admin\/usage\.json', \{ credentials: 'same-origin', cache: 'no-store' \}\)/, 'usage panel must use the authenticated, uncached endpoint');

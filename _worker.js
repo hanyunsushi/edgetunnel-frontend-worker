@@ -7321,7 +7321,7 @@ body[data-et-page="login"] .page-wrapper {
 	box-shadow: none !important;
 }
 .card-container::after {
-	content: "Kreeproxy" !important;
+	content: "KreepEdge" !important;
 	position: absolute !important;
 	right: 18px !important;
 	bottom: 14px !important;
@@ -9497,7 +9497,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 	}
 	syncLogoLink('link[rel~="icon"]', 'icon');
 	syncLogoLink('link[rel="apple-touch-icon"]', 'apple-touch-icon');
-	var brandText = 'Kreeproxy';
+	var brandText = 'KreepEdge';
 	var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	var shift5Root = document.documentElement;
 	var shift5Overlay = null;
@@ -9716,7 +9716,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		if ('${页面类型}' !== 'admin') return;
 		var title = (root || document).querySelector ? (root || document).querySelector('#pageTitle') : null;
 		if (!title) title = document.getElementById('pageTitle');
-		if (title && title.textContent !== 'Kreeproxy设置总览') title.textContent = 'Kreeproxy设置总览';
+		if (title && title.textContent !== 'KreepEdge设置总览') title.textContent = 'KreepEdge设置总览';
 	}
 	try {
 		var savedTheme = window.localStorage && localStorage.getItem('theme');
@@ -9737,7 +9737,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		setEtSidebarReady(false);
 		shell.removeAttribute('aria-hidden');
 		var staticRailSections = [
-			'Kreeproxy设置总览',
+			'KreepEdge设置总览',
 			'余额',
 			'当前网络信息',
 			'获取节点链接',
@@ -9760,7 +9760,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			+ '<div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">Other</span></div>'
 			+ staticRailSections.slice(7).map(function (label, index) { return renderStaticRailLink(label, index + 7); }).join('');
 		shell.setAttribute('data-et-sidebar-ready', 'true');
-		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="Kreeproxy"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">Kreeproxy</span><div class="relative"></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">Admin interface</span></div>' + staticRailMarkup + '</div></nav></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<div class="et-zero-topbar" data-testid="et-zero-topbar" aria-hidden="true"></div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail w-[220px] -translate-x-full lg:translate-x-0" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="KreepEdge"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">KreepEdge</span><div class="relative"></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">Admin interface</span></div>' + staticRailMarkup + '</div></nav></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 		renderEtVersionBadge(shell);
 		setEtSidebarReady(true);
 	}

@@ -68,8 +68,8 @@ for (const forbiddenThemeToken of [
 }
 assert.match(injection, /id="edgetunnel-kreeper-co-theme"/, 'theme style id must remain stable');
 assert.match(injection, /edgetunnel-frontend-injection/, 'injection marker must remain stable');
-assert.match(injection, /brandText = 'Kreeproxy'/, 'brand text must use Kreeproxy');
-assert.match(injection, /Kreeproxy/, 'Kreeproxy brand text must be present in the injected shell');
+assert.match(injection, /brandText = 'KreepEdge'/, 'brand text must use KreepEdge');
+assert.match(injection, /KreepEdge/, 'KreepEdge brand text must be present in the injected shell');
 assert.match(injection, /brandLogoDataUri/, 'desktop global logo data URI must be wired through a neutral brand variable');
 assert.match(injection, /data:image\/png;base64,/, 'desktop logo must use the project PNG data URI');
 assert.match(injection, /iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAYAAAB\/HSuD/, 'desktop logo must embed the 1024px project ko-logo-transparent.png source');
@@ -91,10 +91,10 @@ assert.match(injection, /class="sidebar-header" data-testid="et-zero-brand"/, 'i
 assert.match(injection, /class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"/, 'brand mark must retain the AppSidebar logo container structure');
 assert.match(injection, /function normalizeEtSidebarChrome\(shell\)/, 'sidebar chrome must normalize remote shell markup after each recreation');
 assert.match(injection, /var staticTitle = document\.createElement\('span'\);[\s\S]*staticTitle\.setAttribute\('data-testid', 'et-zero-brand-name'\);[\s\S]*brandTitle\.replaceWith\(staticTitle\);/, 'sidebar brand name must be converted to non-interactive text');
-assert.match(injection, /<span class="sidebar-brand-title" data-testid="et-zero-brand-name"[^>]*>Kreeproxy<\/span>/, 'sidebar brand name must be static in the initial shell');
+assert.match(injection, /<span class="sidebar-brand-title" data-testid="et-zero-brand-name"[^>]*>KreepEdge<\/span>/, 'sidebar brand name must be static in the initial shell');
 assert.doesNotMatch(injection, /<a class="sidebar-brand-title"/, 'initial shell must not render an interactive brand title');
 assert.match(injection, /function fillEtShell\(shell\) \{[\s\S]*setEtSidebarReady\(false\);[\s\S]*shell\.innerHTML = [\s\S]*setEtSidebarReady\(true\);/, 'sidebar shell must reveal only after complete static markup is written');
-assert.match(injection, /var staticRailSections = \[[\s\S]*'Kreeproxy设置总览'[\s\S]*'查看操作日志'/, 'sidebar labels must be emitted in the initial shell');
+assert.match(injection, /var staticRailSections = \[[\s\S]*'KreepEdge设置总览'[\s\S]*'查看操作日志'/, 'sidebar labels must be emitted in the initial shell');
 assert.match(injection, /data-et-rail-index/, 'static sidebar links must expose their stable indexes before upstream sections settle');
 assert.match(injection, /function setEtSidebarReady\(ready\)/, 'sidebar reveal state must be explicit');
 assert.doesNotMatch(injection, /scheduleEtSidebarReveal|__edgetunnelSidebarRevealTimer|\}, 180\);/, 'sidebar must not defer a later reveal after rendering');
@@ -192,7 +192,7 @@ assert.match(injection, /host\.querySelector\('\.page-header, \.header'\)/, 'usa
 assert.match(injection, /var klHeader = document\.querySelector\('\.card-container > \.header, \.card-container > \.page-header/, 'KL settings header must be identified as the first sidebar section');
 assert.match(injection, /var usagePanel = document\.getElementById\('kreeper-usage-panel'\)/, 'usage panel must be available as the second sidebar section');
 assert.match(injection, /\[klHeader, usagePanel\]\.forEach\(function \(section\)/, 'sidebar section order must start with KL settings then usage');
-assert.match(injection, /staticRailSections = \[[\s\S]*'Kreeproxy设置总览',[\s\S]*'余额'/, 'first sidebar item must be emitted as Kreeproxy overview before runtime section discovery');
+assert.match(injection, /staticRailSections = \[[\s\S]*'KreepEdge设置总览',[\s\S]*'余额'/, 'first sidebar item must be emitted as KreepEdge overview before runtime section discovery');
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*display: inline-block !important;/, 'module collapse controls must remain visible after decorative SVG removal');
 assert.match(injection, /\.module-title \.collapse-icon \{[\s\S]*background-color: currentColor !important;[\s\S]*mask:/, 'module collapse controls must use the design-system caret mask');
 assert.match(injection, /\.module\.collapsed \.module-title \.collapse-icon \{[\s\S]*transform: translateY\(1px\) rotate\(-90deg\) !important;/, 'module collapse controls must rotate with the Sub2API caret motion');
@@ -266,7 +266,7 @@ assert.match(injection, /window\.toggleUserMode = function \(\) \{ runEtShift5Mo
 assert.match(injection, /html\.shift5-route-transition-pending body > [*]:not\(#edgetunnel-zero-shell\):not\(\.shift5-route-transition\)/, 'pending gate must hide page content until reveal');
 assert.match(injection, /body\[data-et-page="login"\] \.sidebar,[\s\S]*display: none !important;/, 'login page must not expose the sidebar');
 assert.match(injection, /body\[data-et-page="login"\] \.et-zero-shell\s*\{\s*display: none !important;/, 'login shell must remain hidden');
-assert.match(injection, /function syncEtOverviewTitle\(root\)[\s\S]*Kreeproxy设置总览/, 'admin page title must match the first sidebar label exactly');
+assert.match(injection, /function syncEtOverviewTitle\(root\)[\s\S]*KreepEdge设置总览/, 'admin page title must match the first sidebar label exactly');
 assert.match(injection, /#pageTitle::after \{\s*content: none !important;/, 'admin overview title must not add a decorative suffix that differs from the sidebar label');
 assert.match(injection, /var selectors = '\.header-buttons button, #modeToggleBtn, \.btn-reset, \.btn-qrcode, \.btn-all-logs, \.btn-ech-help, \.btn-notification-config, \.btn-clear-config, \.module button'/, 'ECH and notification buttons must share icon cleanup');
 assert.match(injection, /body\[data-et-page="admin"\] \.btn-all-logs\s*\{[\s\S]*background: transparent !important;[\s\S]*text-decoration: underline !important;/, 'all logs must use the design-system underlined text action');
