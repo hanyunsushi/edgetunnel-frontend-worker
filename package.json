@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "check": "node --check _worker.js",
-    "test": "node tests/worker-behavior.test.mjs && node tests/frontend-contract.test.mjs && node tests/frontend-index.test.mjs",
+    "test": "node tests/worker-behavior.test.mjs && node tests/proxy-compat-worker.test.mjs && node tests/frontend-contract.test.mjs && node tests/frontend-index.test.mjs",
     "index:build": "node tools/build-frontend-index.mjs",
     "verify": "npm run check && npm test && npm run index:build"
   },

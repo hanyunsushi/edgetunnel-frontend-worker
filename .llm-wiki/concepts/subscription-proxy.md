@@ -1,9 +1,11 @@
 ---
 title: Subscription and Proxy Semantics
-updated: 2026-09-15
+updated: 2026-09-18
 sources:
   - _worker.js
+  - proxy-compat-worker.js
   - tests/worker-behavior.test.mjs
+  - tests/proxy-compat-worker.test.mjs
 ---
 
 # Subscription and Proxy Semantics
@@ -25,7 +27,9 @@ EdgeTunnel only generates and converts its own tunnel subscription. It does not 
 
 QingZhou is the separate native control plane for OCI node provisioning, user entitlements, subscription distribution, provider balance queries and per-user accounting. A QingZhou OCI subscription is not an EdgeTunnel subscription and must be configured and consumed through QingZhou.
 
-The production EdgeTunnel subscription ingress is `https://proxy.kreeper.cc`; the QingZhou subscription ingress is maintained independently.
+The production EdgeTunnel subscription ingress is `https://edge.kreeper.cc`. The QingZhou subscription ingress is `https://proxy.kreeper.cc`, while the historical `https://qz.kreeper.cc` hostname remains active.
+
+For backwards compatibility, the independent `edgetunnel-proxy-compat` Worker owns the `proxy.kreeper.cc/sub*` route. A request to `/sub?token=...` is forwarded to `edge.kreeper.cc` so existing EdgeTunnel links continue working. A request to `/sub/{token}` is forwarded to `qz.kreeper.cc` so QingZhou links remain valid during and after the domain migration. The compatibility Worker only changes the upstream hostname and preserves the request path and query string; it does not expose or log subscription tokens.
 
 ## QingZhou Remote Control Plane
 
