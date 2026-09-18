@@ -41,14 +41,14 @@ OCI node provisioning, subscription distribution and provider balance queries ar
 
 ## Last Verified Release
 
-- Production deployment: `dc9a1db8-1617-4595-bb29-9e294f06b870` (verified 2026-09-16).
-- Preview URL: `https://dc9a1db8.creeperxladders.pages.dev`.
-- Source commit: `372db72`.
+- Production deployment: `c4b9598d-bc6e-4ab8-80f7-4b1dc3462f7d` (verified 2026-09-18).
+- Preview URL: `https://c4b9598d.creeperxladders.pages.dev`.
+- Source commit: `b168118`.
 - The subscription custom domain is `https://proxy.kreeper.cc`; the `pages.dev` host is not the subscription ingress for this project.
-- Public `/login` returned current front-end injection and Cloudflare usage panel markers on both the preview URL and `https://proxy.kreeper.cc/login`. Pages `ADMIN` Secret was updated separately and became effective after this Production redeployment.
+- Public `/login` returned the deployed `KreepEdge` branding on both the preview URL and `https://edge.kreeper.cc/login`; the old visible `Kreeproxy` branding was absent. Pages `ADMIN` Secret and KV bindings were not changed.
 - Unauthenticated `/admin/usage.json` redirects to `/login` on both hosts. Retired `/oci-usage` and `/admin/oci-node.json` return `410 Gone` before authentication or host fallback.
 - The authenticated `/admin` browser session was unavailable, so this release does not claim a screenshot or persisted admin-form acceptance.
-- Final domain verification on 2026-09-18: `proxy.kreeper.cc/api/health` returned QingZhou `v0.2.80-kreeper-e75381d`; `edge.kreeper.cc/login` returned `200`; the OCI Tunnel configuration validated with only `proxy.kreeper.cc` mapped to `127.0.0.1:8081`; and the old `qz`/temporary alias routes were removed.
+- Final domain verification on 2026-09-18: `edge.kreeper.cc/login` returned `200` and contained `KreepEdge`; the Pages deployment list reported Production source `b168118` and the deployment above. QingZhou `proxy.kreeper.cc/api/health` and OCI Tunnel state remain separate and were not changed by this release.
 
 ## Rollback
 
