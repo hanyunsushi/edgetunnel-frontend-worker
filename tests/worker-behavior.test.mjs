@@ -22,7 +22,7 @@ async function loadWorkerSource() {
 const source = await loadWorkerSource();
 const runnableSource = source
 	.replace('export default {', 'globalThis.__workerDefault = {')
-	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面 };\n');
+	.concat('\nglobalThis.__testAPI = { 读取config_JSON, 注入前端页面, 校验Edge用户UUID };\n');
 
 const context = {
 	console,
@@ -43,7 +43,9 @@ const context = {
 	crypto: {
 		getRandomValues: webcrypto.getRandomValues.bind(webcrypto),
 		randomUUID: webcrypto.randomUUID.bind(webcrypto),
-		subtle: {
+		 subtle: {
+			importKey: webcrypto.subtle.importKey.bind(webcrypto.subtle),
+			sign: webcrypto.subtle.sign.bind(webcrypto.subtle),
 			digest: async (algorithm, data) => {
 				const name = typeof algorithm === 'string' ? algorithm : algorithm?.name;
 				if (String(name).toUpperCase() === 'MD5') {
@@ -205,6 +207,10 @@ const globalConfig = await readConfigFromKV(makeConfig({ globalProxy: true }));
 assert.equal(globalConfig.反代.SOCKS5.全局, true, 'global SOCKS5 setting must be preserved');
 assert.equal(globalConfig.完整节点路径, '/socks5://142.54.239.1:4145');
 assert.match(decodeURIComponent(globalConfig.LINK), /path=\/socks5:\/\/142\.54\.239\.1:4145/);
+
+const edgeCredential = await context.__testAPI.校验Edge用户UUID('00000000-0000-402a-adc4-e557ecff1e44', 'test-secret');
+assert.equal(edgeCredential?.userID, 42, 'Worker must decode the QingZhou-generated Edge user id');
+assert.equal(edgeCredential?.uuid, '00000000-0000-402a-adc4-e557ecff1e44', 'Worker must preserve the canonical Edge credential');
 
 assert.doesNotMatch(source, /oci-usage-current\.json|添加OCI节点|读取OCI用量|构造OCIAnyTLS链接/, 'EdgeTunnel must not retain the legacy OCI import or reporter implementation');
 assert.match(source, /访问路径 === 'oci-usage' \|\| 访问路径 === 'admin\/oci-node\.json'/, 'retired OCI routes must be explicitly intercepted before normal routing');

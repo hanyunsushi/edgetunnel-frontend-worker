@@ -84,6 +84,92 @@ async function 请求Auth有效(request, 加密秘钥, 管理员密码, UA) {
 	return authCookies.includes(旧版UAAuth);
 }
 const Cloudflare每日请求上限 = 100_000;
+const Edge请求批量间隔毫秒 = 15 * 60 * 1000;
+const Edge请求状态 = { 计数: new Map(), 阻断: new Set(), 下次刷新时间: 0, 刷新任务: null };
+
+function EdgeUUID字节(uuid) {
+	const clean = String(uuid || '').replace(/-/g, '');
+	if (!/^[0-9a-f]{32}$/i.test(clean)) return null;
+	const bytes = new Uint8Array(16);
+	for (let i = 0; i < 16; i++) bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+	return bytes;
+}
+
+async function 校验Edge用户UUID(uuid, secret) {
+	if (!secret) return null;
+	const bytes = EdgeUUID字节(uuid);
+	if (!bytes || (bytes[6] & 0xf0) !== 0x40 || (bytes[8] & 0xc0) !== 0x80) return null;
+	let userID = 0;
+	for (let i = 0; i < 6; i++) userID = userID * 256 + bytes[i];
+	userID = userID * 256 + (bytes[6] & 0x0f);
+	userID = userID * 256 + bytes[7];
+	if (!Number.isSafeInteger(userID) || userID <= 0) return null;
+	const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(secret)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+	const message = new Uint8Array(13);
+	message.set(new TextEncoder().encode('edge:'), 0);
+	let remaining = userID;
+	for (let i = 7; i >= 0; i--) {
+		message[5 + i] = remaining % 256;
+		remaining = Math.floor(remaining / 256);
+	}
+	const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, message));
+	if (bytes[8] !== ((mac[0] & 0x3f) | 0x80)) return null;
+	for (let i = 1; i < 8; i++) if (bytes[8 + i] !== mac[i]) return null;
+	return { userID, uuid: String(uuid).toLowerCase() };
+}
+
+function Edge请求批次ID() {
+	try { return crypto.randomUUID(); } catch (_) { return `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+}
+
+async function 回传Edge请求批次(env, snapshot, periodStart, periodEnd) {
+	const endpoint = String(env.EDGE_QZ_USAGE_URL || '').trim();
+	const token = String(env.EDGE_QZ_USAGE_TOKEN || '').trim();
+	if (!endpoint || !token || snapshot.length === 0) return { success: false, retry: false };
+	try {
+		const response = await fetch(endpoint, {
+			method: 'POST',
+			headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+			body: JSON.stringify({ source: 'edgetunnel', batch_id: Edge请求批次ID(), period_start: periodStart, period_end: periodEnd, items: snapshot.map(([externalID, requests]) => ({ external_id: externalID, requests })) }),
+		});
+		if (!response.ok) throw new Error(`QingZhou usage callback HTTP ${response.status}`);
+		let result = {};
+		try { result = await response.json(); } catch (_) { }
+		for (const id of Array.isArray(result.blocked_external_ids) ? result.blocked_external_ids : []) Edge请求状态.阻断.add(String(id));
+		return { success: true, retry: false };
+	} catch (error) {
+		console.error(`[Edge用量] 批量回传失败: ${error?.message || error}`);
+		return { success: false, retry: true };
+	}
+}
+
+async function 刷新Edge请求批次(env) {
+	if (Edge请求状态.刷新任务) return Edge请求状态.刷新任务;
+	const snapshot = [...Edge请求状态.计数.entries()];
+	if (snapshot.length === 0) return;
+	for (const [id] of snapshot) Edge请求状态.计数.delete(id);
+	const periodEnd = Math.floor(Date.now() / 1000);
+	const periodStart = periodEnd - Math.floor(Edge请求批量间隔毫秒 / 1000);
+	Edge请求状态.刷新任务 = 回传Edge请求批次(env, snapshot, periodStart, periodEnd).then(result => {
+		if (result.retry) for (const [id, requests] of snapshot) Edge请求状态.计数.set(id, (Edge请求状态.计数.get(id) || 0) + requests);
+	}).finally(() => { Edge请求状态.刷新任务 = null; });
+	return Edge请求状态.刷新任务;
+}
+
+function 记录Edge请求(env, ctx, userID) {
+	if (!env.EDGE_QZ_USAGE_URL || !env.EDGE_QZ_USAGE_TOKEN || !userID || Edge请求状态.阻断.has(String(userID))) return;
+	const key = String(userID);
+	Edge请求状态.计数.set(key, (Edge请求状态.计数.get(key) || 0) + 1);
+	const now = Date.now();
+	if (!Edge请求状态.下次刷新时间) {
+		Edge请求状态.下次刷新时间 = now + Edge请求批量间隔毫秒;
+		return;
+	}
+	if (now >= Edge请求状态.下次刷新时间) {
+		Edge请求状态.下次刷新时间 = now + Edge请求批量间隔毫秒;
+		ctx.waitUntil(刷新Edge请求批次(env));
+	}
+}
 
 ///////////////////////////////////////////////////////查杀特征码///////////////////////////////////////////////
 const 特征码字典 = [
@@ -128,6 +214,11 @@ export default {
 		const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
 		const envUUID = env.UUID || env.uuid;
 		const userID = (envUUID && uuidRegex.test(envUUID)) ? envUUID.toLowerCase() : [userIDMD5.slice(0, 8), userIDMD5.slice(8, 12), '4' + userIDMD5.slice(13, 16), '8' + userIDMD5.slice(17, 20), userIDMD5.slice(20)].join('-');
+		const edgeUserParam = url.searchParams.get('edge_user');
+		const edgeUser = edgeUserParam ? await 校验Edge用户UUID(edgeUserParam, env.EDGE_QZ_SECRET) : null;
+		if (edgeUserParam && !edgeUser) return new Response('Invalid Edge user credential', { status: 403, headers: { 'Cache-Control': 'no-store' } });
+		if (edgeUser && Edge请求状态.阻断.has(String(edgeUser.userID))) return new Response('Edge request quota exhausted', { status: 429, headers: { 'Cache-Control': 'no-store' } });
+		const proxyUserID = edgeUser ? edgeUser.uuid : userID;
 		const hosts = env.HOST ? (await 整理成数组(env.HOST)).map(h => h.toLowerCase().replace(/^https?:\/\//, '').split('/')[0].split(':')[0]) : [url.hostname];
 		const host = hosts[0];
 		const 访问路径 = url.pathname.slice(1).toLowerCase();
@@ -164,19 +255,21 @@ export default {
 				if (请求前8总和 === 目标前8总和 && 请求UUID.slice(-12) === 目标UUID.slice(-12)) return new Response(JSON.stringify({ Version: Number(String(Version).replace(/\D+/g, '')) }), { status: 200, headers: { 'Content-Type': 'application/json;charset=utf-8' } });
 			}
 		} else if (管理员密码 && upgradeHeader === 'websocket') {// WebSocket代理
-			const 反代上下文 = await 反代参数获取(url, userID, 默认反代IP, 默认反代兜底);
+			if (edgeUser) 记录Edge请求(env, ctx, edgeUser.userID);
+			const 反代上下文 = await 反代参数获取(url, proxyUserID, 默认反代IP, 默认反代兜底);
 			log(`[WebSocket] 命中请求: ${url.pathname}${url.search}`);
-			return await 处理WS请求(request, userID, url, 反代上下文);
+			return await 处理WS请求(request, proxyUserID, url, 反代上下文);
 		} else if (管理员密码 && !访问路径.startsWith('admin/') && !['login'].includes(访问路径) && request.method === 'POST') {// gRPC/叉HTTP代理
-			const 反代上下文 = await 反代参数获取(url, userID, 默认反代IP, 默认反代兜底);
-			const { 头: 本机Padding头, 键: 本机Padding键 } = 获取叉HTTPPadding标识(userID);
+			if (edgeUser) 记录Edge请求(env, ctx, edgeUser.userID);
+			const 反代上下文 = await 反代参数获取(url, proxyUserID, 默认反代IP, 默认反代兜底);
+			const { 头: 本机Padding头, 键: 本机Padding键 } = 获取叉HTTPPadding标识(proxyUserID);
 			const 命中叉HTTP特征 = !!request.headers.get(本机Padding头) || !!url.searchParams.get(本机Padding键);
 			if (!命中叉HTTP特征 && contentType.startsWith('application/grpc')) {
 				log(`[gRPC] 命中请求: ${url.pathname}${url.search}`);
-				return await 处理gRPC请求(request, userID, 反代上下文);
+				return await 处理gRPC请求(request, proxyUserID, 反代上下文);
 			}
 			log(`[叉HTTP] 命中请求: ${url.pathname}${url.search}`);
-			return await 处理叉HTTP请求(request, userID, 反代上下文);
+			return await 处理叉HTTP请求(request, proxyUserID, 反代上下文);
 		} else {
 			if (url.protocol === 'http:') return Response.redirect(url.href.replace(`http://${url.hostname}`, `https://${url.hostname}`), 301);
 			if (!管理员密码) return fetch(Pages静态页面 + '/noADMIN').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });

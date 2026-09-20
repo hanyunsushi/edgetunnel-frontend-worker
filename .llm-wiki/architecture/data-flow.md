@@ -23,6 +23,10 @@ sources:
 4. For Clash/Mihomo, the Worker applies only its own conversion compatibility patch and returns the resulting EdgeTunnel subscription; no external node is appended.
 5. The conversion callback URL includes a configuration hash so changed proxy, address or local subscription data uses a new cache key.
 6. Cloudflare usage is read through the authenticated admin usage path and, when available, represented by the `X-Kreeper-CF-Usage` response header. OCI balances, OCI subscriptions and OCI counters never enter this Worker data flow.
+7. When QingZhou rewrites a user-specific Edge credential, the Worker validates
+   `edge_user` locally, counts one request per WebSocket/gRPC/XHTTP proxy
+   request, and sends a 15-minute batch to QingZhou. QingZhou is not in the
+   proxy chain and is not queried per request.
 
 ## Separate QingZhou Flow
 

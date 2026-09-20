@@ -19,6 +19,7 @@ updated: 2026-09-18
 
 - [Subscription and Proxy Semantics](concepts/subscription-proxy.md) - KV, conversion and cache behavior
 - [Authentication Compatibility](concepts/authentication.md) - Password input and cookie migration
+- [QingZhou Request Accounting](concepts/qingzhou-request-accounting.md) - Per-user Edge request identity and batched usage delivery
 
 # Guides
 
