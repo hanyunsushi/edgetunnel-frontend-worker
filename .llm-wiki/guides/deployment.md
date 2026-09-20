@@ -60,6 +60,7 @@ These values are encrypted Pages secrets and are not stored in this repository. 
 - The authenticated `/admin` browser session was unavailable, so this release does not claim a screenshot or persisted admin-form acceptance.
 - Final domain verification on 2026-09-18: `edge.kreeper.cc/login` returned `200` and contained `KreepEdge`; the Pages deployment list reported Production source `b168118` and the deployment above. QingZhou `proxy.kreeper.cc/api/health` and OCI Tunnel state remain separate and were not changed by this release.
 - The Edge usage callback configuration was completed after the Pages deployment. The active Pages deployment is `a00bae6e-3342-4f02-b1ed-97f3338ffa4d` from source `c8b2898`; secret listing confirms all three `EDGE_QZ_*` values are present.
+- The daily-quota Worker release is Production deployment `91a080db-54d9-4df7-b398-a1c56c0b6e79` from source `6a13cbb`, preview `https://91a080db.creeperxladders.pages.dev`. Both preview and `https://edge.kreeper.cc/login` returned HTTP 200 with `KreepEdge`.
 
 ## Rollback
 
