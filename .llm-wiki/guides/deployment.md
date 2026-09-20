@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-09-18
+updated: 2026-09-20
 ---
 
 # Cloudflare Pages Deployment
@@ -39,6 +39,16 @@ OCI node provisioning, subscription distribution and provider balance queries ar
 - The OCI `/etc/cloudflared/config.yml` backups for the domain migration are retained on the host; QingZhou database backup before changing `public_base` is `/opt/qingzhou/backups/public-base-proxy-20260918-020951.db`.
 - QingZhou `settings.public_base` is `https://proxy.kreeper.cc`; no public `qz` DNS or Tunnel route remains.
 
+## Edge Usage Callback Configuration
+
+The production Pages project has the complete Edge usage callback configuration:
+
+- `EDGE_QZ_SECRET` authenticates the HMAC-bound user identity.
+- `EDGE_QZ_USAGE_TOKEN` authenticates the machine callback.
+- `EDGE_QZ_USAGE_URL` is `https://proxy.kreeper.cc/api/internal/edge/usage`.
+
+These values are encrypted Pages secrets and are not stored in this repository. QingZhou production runs the matching `QZ_EDGE_SECRET`, `QZ_EDGE_USAGE_TOKEN` and `QZ_EDGE_USAGE_URL` configuration on `v0.2.80-kreeper-68f7055`. A signed empty-batch request returned `400`, confirming authentication and endpoint reachability without recording usage.
+
 ## Last Verified Release
 
 - Production deployment: `c4b9598d-bc6e-4ab8-80f7-4b1dc3462f7d` (verified 2026-09-18).
@@ -49,6 +59,7 @@ OCI node provisioning, subscription distribution and provider balance queries ar
 - Unauthenticated `/admin/usage.json` redirects to `/login` on both hosts. Retired `/oci-usage` and `/admin/oci-node.json` return `410 Gone` before authentication or host fallback.
 - The authenticated `/admin` browser session was unavailable, so this release does not claim a screenshot or persisted admin-form acceptance.
 - Final domain verification on 2026-09-18: `edge.kreeper.cc/login` returned `200` and contained `KreepEdge`; the Pages deployment list reported Production source `b168118` and the deployment above. QingZhou `proxy.kreeper.cc/api/health` and OCI Tunnel state remain separate and were not changed by this release.
+- The Edge usage callback configuration was completed after the Pages deployment. The active Pages deployment is `a00bae6e-3342-4f02-b1ed-97f3338ffa4d` from source `c8b2898`; secret listing confirms all three `EDGE_QZ_*` values are present.
 
 ## Rollback
 
