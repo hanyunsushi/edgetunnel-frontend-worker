@@ -87,6 +87,14 @@ const Cloudflare每日请求上限 = 100_000;
 const Edge请求批量间隔毫秒 = 15 * 60 * 1000;
 const Edge请求状态 = { 计数: new Map(), 阻断: new Set(), 下次刷新时间: 0, 刷新任务: null };
 
+function Edge请求日期(timestamp = Date.now()) {
+	return new Date(timestamp).toISOString().slice(0, 10);
+}
+
+function Edge请求键(day, userID) {
+	return `${day}:${String(userID)}`;
+}
+
 function EdgeUUID字节(uuid) {
 	const clean = String(uuid || '').replace(/-/g, '');
 	if (!/^[0-9a-f]{32}$/i.test(clean)) return null;
@@ -130,12 +138,14 @@ async function 回传Edge请求批次(env, snapshot, periodStart, periodEnd) {
 		const response = await fetch(endpoint, {
 			method: 'POST',
 			headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-			body: JSON.stringify({ source: 'edgetunnel', batch_id: Edge请求批次ID(), period_start: periodStart, period_end: periodEnd, items: snapshot.map(([externalID, requests]) => ({ external_id: externalID, requests })) }),
+			body: JSON.stringify({ source: 'edgetunnel', batch_id: Edge请求批次ID(), period_start: periodStart, period_end: periodEnd, items: snapshot.map(([externalID, usageDay, requests]) => ({ external_id: externalID, usage_day: usageDay, requests })) }),
 		});
 		if (!response.ok) throw new Error(`QingZhou usage callback HTTP ${response.status}`);
 		let result = {};
 		try { result = await response.json(); } catch (_) { }
-		for (const id of Array.isArray(result.blocked_external_ids) ? result.blocked_external_ids : []) Edge请求状态.阻断.add(String(id));
+		for (const id of Array.isArray(result.blocked_external_ids) ? result.blocked_external_ids : []) {
+			for (const [externalID, usageDay] of snapshot) if (externalID === String(id)) Edge请求状态.阻断.add(Edge请求键(usageDay, id));
+		}
 		return { success: true, retry: false };
 	} catch (error) {
 		console.error(`[Edge用量] 批量回传失败: ${error?.message || error}`);
@@ -145,20 +155,27 @@ async function 回传Edge请求批次(env, snapshot, periodStart, periodEnd) {
 
 async function 刷新Edge请求批次(env) {
 	if (Edge请求状态.刷新任务) return Edge请求状态.刷新任务;
-	const snapshot = [...Edge请求状态.计数.entries()];
+	const snapshot = [...Edge请求状态.计数.entries()].map(([key, requests]) => {
+		const separator = key.indexOf(':');
+		return [key.slice(separator + 1), key.slice(0, separator), requests];
+	});
 	if (snapshot.length === 0) return;
-	for (const [id] of snapshot) Edge请求状态.计数.delete(id);
+	for (const [id, usageDay] of snapshot) Edge请求状态.计数.delete(Edge请求键(usageDay, id));
 	const periodEnd = Math.floor(Date.now() / 1000);
 	const periodStart = periodEnd - Math.floor(Edge请求批量间隔毫秒 / 1000);
 	Edge请求状态.刷新任务 = 回传Edge请求批次(env, snapshot, periodStart, periodEnd).then(result => {
-		if (result.retry) for (const [id, requests] of snapshot) Edge请求状态.计数.set(id, (Edge请求状态.计数.get(id) || 0) + requests);
+		if (result.retry) for (const [id, usageDay, requests] of snapshot) {
+			const key = Edge请求键(usageDay, id);
+			Edge请求状态.计数.set(key, (Edge请求状态.计数.get(key) || 0) + requests);
+		}
 	}).finally(() => { Edge请求状态.刷新任务 = null; });
 	return Edge请求状态.刷新任务;
 }
 
 function 记录Edge请求(env, ctx, userID) {
-	if (!env.EDGE_QZ_USAGE_URL || !env.EDGE_QZ_USAGE_TOKEN || !userID || Edge请求状态.阻断.has(String(userID))) return;
-	const key = String(userID);
+	const usageDay = Edge请求日期();
+	if (!env.EDGE_QZ_USAGE_URL || !env.EDGE_QZ_USAGE_TOKEN || !userID || Edge请求状态.阻断.has(Edge请求键(usageDay, userID))) return;
+	const key = Edge请求键(usageDay, userID);
 	Edge请求状态.计数.set(key, (Edge请求状态.计数.get(key) || 0) + 1);
 	const now = Date.now();
 	if (!Edge请求状态.下次刷新时间) {
@@ -217,7 +234,7 @@ export default {
 		const edgeUserParam = url.searchParams.get('edge_user');
 		const edgeUser = edgeUserParam ? await 校验Edge用户UUID(edgeUserParam, env.EDGE_QZ_SECRET) : null;
 		if (edgeUserParam && !edgeUser) return new Response('Invalid Edge user credential', { status: 403, headers: { 'Cache-Control': 'no-store' } });
-		if (edgeUser && Edge请求状态.阻断.has(String(edgeUser.userID))) return new Response('Edge request quota exhausted', { status: 429, headers: { 'Cache-Control': 'no-store' } });
+		if (edgeUser && Edge请求状态.阻断.has(Edge请求键(Edge请求日期(), edgeUser.userID))) return new Response('Edge request quota exhausted for today', { status: 429, headers: { 'Cache-Control': 'no-store' } });
 		const proxyUserID = edgeUser ? edgeUser.uuid : userID;
 		const hosts = env.HOST ? (await 整理成数组(env.HOST)).map(h => h.toLowerCase().replace(/^https?:\/\//, '').split('/')[0].split(':')[0]) : [url.hostname];
 		const host = hosts[0];
