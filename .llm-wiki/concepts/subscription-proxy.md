@@ -41,7 +41,7 @@ Do not use QingZhou's built-in updater for this customized installation because 
 
 ### China return node for overseas users
 
-The production node `971` is named `🏠🇨🇳中国-境外回国` and remains in the existing entitlement, plan and all-nodes relationships. QingZhou's private template key `x-qingzhou-cn-return-node` adds a separate `🇨🇳 中国节点` `select` group to Clash/Mihomo output; its members are the node and `DIRECT`. China domain/IP rules target this group, so the user can manually select the China return node without changing other strategy groups or the shared subscription. The private key is removed before the client receives the rendered YAML.
+The production node `971` is named `🏠🇨🇳中国-境外回国` and remains in the existing entitlement, plan and all-nodes relationships. QingZhou's private template key `x-qingzhou-cn-return-node` adds a separate `🇨🇳 中国节点` `select` group to Clash/Mihomo output; it follows the ordinary node selector and defaults to `DIRECT`, with the return node as the second manual choice. China domain/IP rules target this group, so the user can manually select the China return node without changing other strategy groups or the shared subscription. The private key is removed before the client receives the rendered YAML.
 
 The node's Mac origin is a local VLESS+WebSocket sing-box listener on `127.0.0.1:18080`, exposed through the dedicated Cloudflare Tunnel hostname `cn-return.kreeper.cc`. The Tunnel connector is persisted by the macOS LaunchAgent `com.cloudflare.mac-cn-return`. The connector is healthy, but the public hostname is not complete until the authoritative DNS CNAME to the Tunnel target is present; do not claim public VLESS or China-egress verification before that DNS and handshake check passes.
 
