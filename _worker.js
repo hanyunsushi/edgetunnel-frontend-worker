@@ -107,18 +107,18 @@ async function 校验Edge用户UUID(uuid, secret) {
 	if (!secret) return null;
 	const bytes = EdgeUUID字节(uuid);
 	if (!bytes || (bytes[6] & 0xf0) !== 0x40 || (bytes[8] & 0xc0) !== 0x80) return null;
-	let userID = 0;
-	for (let i = 0; i < 6; i++) userID = userID * 256 + bytes[i];
-	userID = userID * 256 + (bytes[6] & 0x0f);
-	userID = userID * 256 + bytes[7];
-	if (!Number.isSafeInteger(userID) || userID <= 0) return null;
+	let userID = 0n;
+	for (let i = 0; i < 6; i++) userID = userID * 256n + BigInt(bytes[i]);
+	userID = userID * 16n + BigInt(bytes[6] & 0x0f);
+	userID = userID * 256n + BigInt(bytes[7]);
+	if (userID <= 0n) return null;
 	const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(secret)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 	const message = new Uint8Array(13);
 	message.set(new TextEncoder().encode('edge:'), 0);
 	let remaining = userID;
 	for (let i = 7; i >= 0; i--) {
-		message[5 + i] = remaining % 256;
-		remaining = Math.floor(remaining / 256);
+		message[5 + i] = Number(remaining % 256n);
+		remaining /= 256n;
 	}
 	const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, message));
 	if (bytes[8] !== ((mac[0] & 0x3f) | 0x80)) return null;

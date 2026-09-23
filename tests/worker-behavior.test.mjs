@@ -209,8 +209,12 @@ assert.equal(globalConfig.完整节点路径, '/socks5://142.54.239.1:4145');
 assert.match(decodeURIComponent(globalConfig.LINK), /path=\/socks5:\/\/142\.54\.239\.1:4145/);
 
 const edgeCredential = await context.__testAPI.校验Edge用户UUID('00000000-0000-402a-adc4-e557ecff1e44', 'test-secret');
-assert.equal(edgeCredential?.userID, 42, 'Worker must decode the QingZhou-generated Edge user id');
+assert.equal(edgeCredential?.userID, 42n, 'Worker must decode the QingZhou-generated Edge user id');
 assert.equal(edgeCredential?.uuid, '00000000-0000-402a-adc4-e557ecff1e44', 'Worker must preserve the canonical Edge credential');
+const largerEdgeCredential = await context.__testAPI.校验Edge用户UUID('00000000-001e-4240-a18e-2d99f7621eb5', 'test-secret');
+assert.equal(largerEdgeCredential?.userID, 123456n, 'Worker must preserve IDs across the UUID version nibble');
+const maxEdgeCredential = await context.__testAPI.校验Edge用户UUID('ffffffff-ffff-4fff-9f36-604627750b7d', 'test-secret');
+assert.equal(typeof maxEdgeCredential?.userID, 'bigint', 'Worker must decode the full declared 60-bit id range without Number precision loss');
 
 assert.doesNotMatch(source, /oci-usage-current\.json|添加OCI节点|读取OCI用量|构造OCIAnyTLS链接/, 'EdgeTunnel must not retain the legacy OCI import or reporter implementation');
 assert.match(source, /访问路径 === 'oci-usage' \|\| 访问路径 === 'admin\/oci-node\.json'/, 'retired OCI routes must be explicitly intercepted before normal routing');
