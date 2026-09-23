@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-09-20
+updated: 2026-09-24
 ---
 
 # Cloudflare Pages Deployment
@@ -50,6 +50,12 @@ The production Pages project has the complete Edge usage callback configuration:
 These values are encrypted Pages secrets and are not stored in this repository. QingZhou production runs the matching `QZ_EDGE_SECRET`, `QZ_EDGE_USAGE_TOKEN` and `QZ_EDGE_USAGE_URL` configuration on `v0.2.80-kreeper-68f7055`. A signed empty-batch request returned `400`, confirming authentication and endpoint reachability without recording usage.
 
 ## Last Verified Release
+
+- Production deployment: `1304de2d-3fc8-4540-9351-8cf5efaa464e` (verified 2026-09-24).
+- Preview URL: `https://1304de2d.creeperxladders.pages.dev`.
+- Source commit: `7302df5`.
+- The release fixes EdgeTunnel `edge_user` UUID v4 version-nibble decoding so the 60-bit user ID and HMAC input remain aligned. It was deployed as an EdgeTunnel-only release; QingZhou was not deployed or changed.
+- Pre-deployment `npm run verify`, `node --check _worker.js`, Worker tests and `git diff --check` passed. The preview `/login` and `https://edge.kreeper.cc/login` returned HTTP 200 and contained `KreepEdge`.
 
 - Production deployment: `c4b9598d-bc6e-4ab8-80f7-4b1dc3462f7d` (verified 2026-09-18).
 - Preview URL: `https://c4b9598d.creeperxladders.pages.dev`.
