@@ -21,14 +21,14 @@ The implementation is a vanilla DOM/CSS adaptation, not Vue/Naive UI or a copy o
 | --- | --- |
 | Typography | Four bilingual heading/body roles; real Inter and Courier Prime assets under `public/__kreeper-fonts/`; Courier Prime `size-adjust:125.53%`; existing remote font allowlist for CJK/Fraunces |
 | Page/surfaces | White page; transparent layout wrapper; `#fafafa` main modules; white nested cards; neutral shadow-only hover |
-| Shell | Complete flex sidebar, 264/72px desktop states, 300px mobile drawer, fixed 64px brand/footer, shared glass topbar, independent menu scroll |
-| Navigation | Static 11-link shell; anchors rebind after upstream discovery/mode changes; neutral SVGs; desktop collapse/mobile close; keyboard/overlay dismissal |
-| Controls | `data-kds-button` classifies normal/emphasis/arc/highlight/delete/text; native disabled semantics retained; field/selector/readonly/checkbox/radio contracts separated |
+| Shell | 264/72px desktop states, 300px borderless mobile drawer, fixed 64px brand/footer; 34px/8px filter, 32px/13px menu rows, 16px SVGs, native scroll and shared glass topbar |
+| Navigation | 11 stable anchors; independent overview and static groups; leaf/group filtering with same-track empty state; / and Escape; reading-origin scrollspy and aria-current; 40px collapsed faces with shared x=35.5px center; mobile close/focus return |
+| Controls | `data-kds-button="arc"` for all page/dialog/iframe actions, including primary classes, save/login/confirmation/clear; neutral 18px outline, 32/44px height and native disabled/handlers retained. Sidebar/menu/close/refresh and table headers retain their specialist geometry |
 | Context/feedback | `data-kds-surface`, `data-kds-notice`, `data-kds-badge`, `data-kds-status` classify dynamic markup; notices and code samples are not conflated |
 | Usage | Existing authenticated Cloudflare-only form and polling; responsive card/form, real remaining value/percentage, distinct loading/empty/error text; fixed Apple semantic bar colors |
 | Dialogs | Shared white 18px modal, viewport-bounded internal scroll, title association, close label, Escape/Tab containment and focus return; specific inner layouts retain their own responsibilities |
 | Editor/content | Original line editor/gutter/latency/save preserved; address/code roles use monospace; long native selected options get full explanatory text; tables scroll in local wrappers |
-| Embedded optimizer | `onlineOptimizeTemplate` is an independent document: it receives the same CSS and idempotent presentation classifier, without parent authentication state |
+| Embedded optimizer | `onlineOptimizeTemplate` is an independent document: it receives the same CSS and idempotent presentation classifier, without parent authentication state; starts after iframe DOM readiness, observes only a present body and disconnects on pagehide |
 | Scroll | Native body scroll; desktop 16px rail and centered 8px thumb; pointer/keyboard controls; mobile removes rail and slot; no Lenis download/wheel interception |
 | Authentication | Original password/form/submit retained in the KDS two-column layout; single column below 860px; permanent 28px feedback slot; no fabricated OAuth/register features |
 
@@ -38,13 +38,13 @@ The implementation is a vanilla DOM/CSS adaptation, not Vue/Naive UI or a copy o
 
 The head script observes only initial same-origin GETs for `/admin/config.json`, `/admin/usage.json` and `/admin/cf-usage-config.json`. It forwards the original arguments and original `Response`, observes a cloned body without storing/logging data, skips writes and restores `window.fetch` after preparation. Rejections are terminal states, not a false success.
 
-The runtime waits for DOM readiness, initial tracked requests, fonts/media and two quiet paints. It removes the 20px DotMatrix before Shift5 starts. KDS timings are 189ms overlay, 1008ms clip/text, 50/38ms block offsets and 176/16ms text offsets. Reduced motion keeps readiness but skips reveal movement. The watchdog releases the head gate only when runtime initialization is missing.
+The runtime waits for DOM readiness, initial tracked requests, fonts/media and two quiet paints. Initial refresh gates the entire shell (content, sidebar, topbar, authentication layout and page scrollbar). The 20×20px DotMatrix is mounted outside that shell, centered at `50% / 50dvh` with a zero-line-height flex box: neither sidebar width nor the topbar/scrollbar is deducted. It removes the DotMatrix before Shift5 starts. KDS timings are 189ms overlay, 1008ms clip/text, 50/38ms block offsets and 176/16ms text offsets. Reduced motion keeps readiness but skips reveal movement. The watchdog releases the head gate only when runtime initialization is missing.
 
 The legacy `__edgetunnelLenis*` names remain native-adapter compatibility markers, not an external Lenis dependency.
 
 ## Stable locators
 
-`et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero-rail-list`, `et-zero-rail-link-*`, `et-zero-side-index`, `et-usage-panel`, `et-cf-usage-config-toggle`, `common-version-badge-*` remain stable. New controls use `kds-sidebar-collapse`, `kds-page-scrollbar`, `kds-page-scrollbar-thumb`, `kds-auth-layout` or `kds-<upstream-id>`.
+`et-zero-shell`, `et-zero-topbar`, `et-zero-brand`, `et-zero-rail`, `et-zero-rail-list`, `et-zero-rail-link-*`, `et-zero-side-index`, `et-usage-panel`, `et-cf-usage-config-toggle`, `common-version-badge-*` remain stable. New controls use `kds-sidebar-filter`, `kds-sidebar-collapse`, `kds-page-scrollbar`, `kds-page-scrollbar-thumb`, `kds-auth-layout` or `kds-<upstream-id>`.
 
 ## Assets and deployment
 

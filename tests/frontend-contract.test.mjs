@@ -51,13 +51,19 @@ const contracts = [
   [/input\[type="checkbox"\]\{border-radius:4px!important/, '复选框4px'],
   [/\[data-kds-button\]\{[^}]*min-height:32px!important[^}]*font:500 13px\/20px/, '桌面按钮完整几何'],
   [/@media\(pointer:coarse\),\(max-width:480px\)\{[^}]*min-height:44px!important/, '44px触摸目标'],
-  [/\[data-kds-button="delete"\]:enabled:hover\{[^}]*box-shadow:none!important/, '删除hover不实心红不扩圈'],
+  [/\[data-kds-button\]\{[^}]*border-radius:18px!important[^}]*background:transparent!important/, '用户指定所有操作默认中性弧边'],
   [/\[data-kds-button\]:disabled\{[^}]*cursor:not-allowed!important/, '禁用状态'],
   [/\.modal-overlay \.modal\{[^}]*max-height:calc\(100dvh - 48px\)!important[^}]*overflow-y:auto!important/, '所有弹层视口夹取与滚动'],
   [/\[data-kds-badge\][^{]*\{[^}]*border-radius:6px!important/, '6px标签统一几何'],
   [/\.et-usage-panel__form\{display:grid/, '用量卡独立表单布局'],
   [/\.dot-matrix-loader::before/, 'DotMatrix真实九点图形'],
   [/html\[data-kds-embedded\]/, '内嵌优选页不是主题盲区'],
+  [/\.sidebar-filter input\[type="search"\]\{[^}]*height:34px!important[^}]*border-radius:8px!important/, '导航筛选34px/8px专项几何'],
+  [/\.sidebar \.et-zero-rail-link\{[^}]*grid-template-columns:24px minmax\(0,1fr\) 16px!important[^}]*height:32px!important[^}]*margin:0 0 2px!important[^}]*font:500 13px\/20px/, '侧栏32px行、24px图标列、13px字，不是通用动作按钮'],
+  [/\.sidebar-initial svg\{width:16px;height:16px/, '导航SVG16px'],
+  [/body\.et-zero-sidebar-collapsed \.sidebar-nav\{[^}]*scrollbar-gutter:stable both-edges/, '折叠原生槽对称'],
+  [/\.kds-page-loading\{[^}]*left:50%;top:50dvh;display:flex[^}]*width:20px;height:20px;line-height:0/, '整壳加载按全视口中心，无行内基线偏差'],
+  [/html\.shift5-route-transition-pending \.et-zero-shell/, '整页刷新连同侧栏顶栏一起门控'],
 ];
 for (const [pattern, message] of contracts) assert.match(css, pattern, message);
 assert.doesNotMatch(css, /::(?:before|after)::(?:before|after)/, '非法重复伪元素会让加载器源码存在但实际不绘制');
@@ -78,7 +84,7 @@ for (const forbiddenHook of ['saveProxy', 'confirmProxyAddress', 'confirmSelectP
   assert.doesNotMatch(injection, new RegExp(forbiddenHook), 'injection must not intercept upstream business handler: ' + forbiddenHook);
 }
 assert.doesNotMatch(injection, /\/admin\/oci-node\.json|\/oci-usage|OCI 节点|OCI 出站/, 'admin view must not add retired OCI paths or data');
-for (const category of ['展示卡片', '展示信息模块', '数字展示', '普通按钮', '强调按钮', '删除按钮', '填写框', '选择下拉菜单', '复制栏', '复选框', '单选框', '侧边栏', '顶栏', '页面滚动条', '加载反馈', '提示信息', '警告信息', '品牌标识']) {
+for (const category of ['展示卡片', '展示信息模块', '数字展示', '普通按钮', '标准默认弧边按钮', '填写框', '选择下拉菜单', '复制栏', '复选框', '单选框', '侧边栏', '顶栏', '页面滚动条', '加载反馈', '提示信息', '警告信息', '品牌标识']) {
   assert.ok(injection.includes(category + '：') || injection.includes(category + ' /') || injection.includes('/ ' + category), '分类责任注释缺失: ' + category);
 }
 assert.doesNotMatch(injection, /anthropic|lenis@|w-\[220px\]/, '旧主题类名、第三方滚轮接管和220px侧栏不得残留');
@@ -87,4 +93,8 @@ assert.match(injection, /setupEtAuthentication/, '认证模板必须实际接入
 assert.match(injection, /template.innerHTML \+= '<style data-kds-embedded-style>'/, 'template片段主题必须不依赖已被HTML解析移除的head/body标签');
 assert.match(injection, /role="scrollbar"/, '滚动位置可被键盘和辅助技术操作');
 assert.match(injection, /pointercancel/, '拖动取消必须清理');
+assert.doesNotMatch(css, /\[data-kds-button="(?:emphasis|highlight|delete|text)"\]/, '不得残留会把普通弧边重新高亮的旧按钮变体');
+assert.doesNotMatch(css, /left:calc\(50%\s*\+/, '整页刷新禁止按侧栏偏移加载器');
+assert.match(injection, /function filterEtRail\(\)/, '筛选不是仅有输入框的装饰');
+assert.match(injection, /aria-current/, '当前锚点同时有可访问状态');
 console.log(`Frontend injection contract tests passed: ${contracts.length} component contracts + classification and behavior guards`);

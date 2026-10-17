@@ -7390,7 +7390,7 @@ ${注入标记}
 	  color:var(--kds-text-2)!important;
 	  font:400 14px/20px var(--et-font-sans)!important
 	}
-	/* 普通按钮 / 强调按钮 / 标准默认弧边按钮 / 高亮弧边按钮 / 删除按钮：状态由分类属性驱动，禁止按全局.active重绘。 */
+	/* 普通按钮 / 标准默认弧边按钮：本项目所有操作按用户决定统一中性18px弧边；风险仍由原文案/确认流程表达。 */
 	[data-kds-button]     {
 	  display:inline-flex!important;
 	  align-items:center!important;
@@ -7400,7 +7400,7 @@ ${注入标记}
 	  padding:5px 10px!important;
 	  margin-top:0!important;
 	  border:1px solid var(--kds-border-strong)!important;
-	  border-radius:8px!important;
+	  border-radius:18px!important;
 	  background:transparent!important;
 	  color:var(--kds-text-3)!important;
 	  font:500 13px/20px var(--et-font-sans)!important;
@@ -7414,40 +7414,11 @@ ${注入标记}
 	[data-kds-button]::before,[data-kds-button]::after     {
 	  display:none!important
 	}
-	[data-kds-button]:enabled:hover,[data-kds-button]:enabled:active     {
+	[data-kds-button]:enabled:hover,[data-kds-button]:enabled:focus,[data-kds-button]:enabled:active     {
 	  color:var(--kds-text-2)!important;
 	  background:transparent!important;
 	  box-shadow:0 0 0 1px var(--kds-border-strong)!important;
 	  transform:none!important
-	}
-	[data-kds-button="arc"],[data-kds-button="highlight"],[data-kds-button="delete"]     {
-	  border-radius:18px!important
-	}
-	[data-kds-button="emphasis"],[data-kds-button="highlight"]     {
-	  background:var(--kds-accent)!important;
-	  color:#fff!important;
-	  border-color:var(--kds-accent)!important
-	}
-	[data-kds-button="emphasis"]:enabled:hover,[data-kds-button="emphasis"]:enabled:active,[data-kds-button="highlight"]:enabled:hover,[data-kds-button="highlight"]:enabled:active     {
-	  background:var(--kds-accent-hover)!important;
-	  color:#fff!important;
-	  border-color:var(--kds-accent-hover)!important;
-	  box-shadow:0 0 0 1px var(--kds-accent-hover)!important
-	}
-	[data-kds-button="delete"]     {
-	  background:transparent!important;
-	  color:var(--kds-danger)!important;
-	  border-color:transparent!important
-	}
-	[data-kds-button="delete"]:enabled:hover     {
-	  background:rgba(46,51,56,.09)!important;
-	  color:var(--kds-danger)!important;
-	  box-shadow:none!important
-	}
-	[data-kds-button="delete"]:enabled:active     {
-	  background:rgba(46,51,56,.13)!important;
-	  color:var(--kds-danger)!important;
-	  box-shadow:none!important
 	}
 	[data-kds-button]:focus-visible     {
 	  outline:2px solid var(--kds-accent)!important;
@@ -7459,19 +7430,6 @@ ${注入标记}
 	  cursor:not-allowed!important;
 	  box-shadow:none!important;
 	  transform:none!important
-	}
-	[data-kds-button="text"]     {
-	  padding-inline:0!important;
-	  border:0!important;
-	  background:none!important;
-	  color:var(--kds-accent)!important;
-	  text-decoration:underline!important;
-	  text-underline-offset:3px!important;
-	  box-shadow:none!important
-	}
-	[data-kds-button="text"]:enabled:hover     {
-	  color:var(--kds-accent)!important;
-	  box-shadow:none!important
 	}
 	[data-kds-button] svg     {
 	  width:16px!important;
@@ -7648,7 +7606,7 @@ ${注入标记}
 	  height:100%!important;
 	  object-fit:contain!important;
 	  border-radius:8px!important;
-	  filter:drop-shadow(0 4px 7px rgba(24,76,108,.14))!important
+	  filter:none!important
 	}
 	.sidebar-brand     {
 	  min-width:0;
@@ -7664,128 +7622,103 @@ ${注入标记}
 	.sidebar-brand>.relative     {
 	  position:relative
 	}
+	/* 侧边栏 / 填写框：筛选在唯一原生滚动区内；桌面右侧由稳定原生槽预留内轨。 */
 	.sidebar-nav     {
 	  flex:1 1 auto!important;
 	  min-height:0!important;
+	  width:100%; min-width:0; max-width:100%;
 	  overflow-x:hidden!important;
 	  overflow-y:auto!important;
-	  padding:16px!important;
+	  padding:0 0 20px 16px!important;
 	  scrollbar-gutter:stable;
-	  scrollbar-width:thin;
+	  scrollbar-width:auto;
+	  scrollbar-color:auto;
+	  contain:inline-size;
 	  overflow-anchor:none
 	}
-	.sidebar-section-title     {
-	  margin:18px 0 8px;
-	  padding:0 8px;
-	  color:var(--kds-text-3);
-	  font:500 12px/16px var(--et-font-sans)
+	.sidebar-nav::-webkit-scrollbar { width:auto; height:auto }
+	.sidebar-nav::-webkit-scrollbar-track { background:revert }
+	.sidebar-nav::-webkit-scrollbar-thumb { background:revert; border:revert; background-clip:revert; border-radius:revert }
+	.sidebar-filter { position:relative; margin:20px 0 }
+	.sidebar-filter input[type="search"] {
+	  width:100%!important; height:34px!important; min-height:34px!important;
+	  padding:6px 36px 6px 12px!important;
+	  border:1px solid var(--kds-border)!important; border-radius:8px!important;
+	  font:400 14px/20px var(--et-font-sans)!important
 	}
-	.sidebar-section-title:first-child     {
-	  margin-top:0
+	.sidebar-filter input::-webkit-search-cancel-button,.sidebar-filter input::-webkit-search-decoration { display:none; appearance:none }
+	.sidebar-filter input:focus { border-color:var(--kds-accent)!important; box-shadow:inset 0 0 0 1px var(--kds-accent)!important; outline:0!important }
+	.sidebar-filter kbd {
+	  position:absolute; top:50%; right:8px; transform:translateY(-50%);
+	  display:inline-flex; align-items:center; justify-content:center;
+	  min-width:20px; height:20px; padding:0 4px;
+	  border:1px solid var(--kds-border); border-radius:8px;
+	  background:oklch(98.5% 0 0); color:var(--kds-text-3);
+	  font:600 11px/1 var(--et-font-mono); pointer-events:none
 	}
-	.sidebar .et-zero-rail-link     {
-	  display:flex!important;
-	  align-items:center!important;
-	  gap:10px!important;
-	  min-height:32px!important;
-	  margin:0 0 4px!important;
-	  padding:6px 8px!important;
-	  border:0!important;
-	  border-radius:8px!important;
-	  background:transparent!important;
-	  color:var(--kds-text-2)!important;
-	  font:500 14px/20px var(--et-font-sans)!important;
-	  text-decoration:none!important;
-	  box-shadow:none!important;
-	  overflow:visible!important
+	.sidebar-filter kbd[hidden],.sidebar-search-empty[hidden],.sidebar-section-title[hidden] { display:none!important }
+	/* 提示信息：无结果占用原菜单结果轨道，不新建浮层。 */
+	.sidebar-search-empty { padding:12px; color:var(--kds-text-3); font:400 13px/20px var(--et-font-sans) }
+	/* 侧边栏 / 菜单归类级别：单项目平面锚点；静态分组无伪箭头、层级线或额外Logo。 */
+	.sidebar-section-title {
+	  margin:12px 0 0; padding:0 12px 4px;
+	  color:var(--kds-text-3); font:500 11px/16px var(--et-font-sans);
+	  letter-spacing:.05em; text-transform:uppercase
 	}
-	.sidebar .et-zero-rail-link:hover,.sidebar .et-zero-rail-link.is-active     {
-	  background:var(--kds-subtle)!important;
-	  color:var(--kds-text)!important
+	.sidebar-section-dot { display:none }
+	.sidebar .et-zero-rail-link {
+	  display:grid!important; grid-template-columns:24px minmax(0,1fr) 16px!important;
+	  align-items:center!important; gap:0!important;
+	  height:32px!important; min-height:32px!important;
+	  margin:0 0 2px!important; padding:6px 12px!important;
+	  border:0!important; border-radius:8px!important;
+	  background:transparent!important; color:var(--kds-text)!important;
+	  font:500 13px/20px var(--et-font-sans)!important;
+	  text-decoration:none!important; box-shadow:none!important;
+	  overflow:hidden!important
 	}
-	.sidebar .et-zero-rail-link[hidden]     {
-	  display:none!important
+	.sidebar .et-zero-rail-link:hover,.sidebar .et-zero-rail-link.is-active { background:var(--kds-subtle)!important }
+	.sidebar .et-zero-rail-link.is-active { font-weight:600!important }
+	.sidebar .et-zero-rail-link:focus-visible,.et-zero-rail-toggle:focus-visible { outline:2px solid oklch(14.5% 0 0 / .35)!important; outline-offset:-2px!important }
+	.sidebar .et-zero-rail-link[hidden] { display:none!important }
+	.sidebar-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+	.sidebar-initial {
+	  display:flex!important; align-items:center; justify-content:center;
+	  width:16px; height:16px; margin-right:8px; color:var(--kds-text-3)
 	}
-	.sidebar-label     {
-	  min-width:0;
-	  overflow-wrap:anywhere
-	}
-	.sidebar-initial     {
-	  display:flex!important;
-	  align-items:center;
-	  justify-content:center;
-	  flex:0 0 18px;
-	  width:18px;
-	  height:18px
-	}
-	.sidebar-footer     {
-	  height:64px;
-	  flex:0 0 64px;
-	  padding:16px;
-	  border-top:1px solid var(--kds-border)
-	}
-	.et-zero-rail-toggle     {
-	  display:flex;
-	  width:100%;
-	  align-items:center;
-	  justify-content:center;
-	  gap:10px;
-	  min-height:32px;
-	  border:0;
-	  border-radius:8px;
-	  background:transparent;
-	  color:var(--kds-text-3);
-	  cursor:pointer;
+	.sidebar-initial svg { width:16px; height:16px; flex:none }
+	.sidebar .et-zero-rail-link.is-active .sidebar-initial { color:var(--kds-accent) }
+	/* 侧边栏 / 折叠按钮：64px footer、32px专项按钮、18×20双chevron，不套通用弧边动作。 */
+	.sidebar-footer { height:64px; min-height:64px; max-height:64px; flex:0 0 64px; padding:19px 16px 12px; border-top:1px solid var(--kds-border) }
+	.et-zero-rail-toggle {
+	  display:flex; width:100%; min-width:0; height:32px; align-items:center;
+	  justify-content:flex-start; gap:8px; padding:0 12px;
+	  border:0; border-radius:8px; background:transparent;
+	  color:var(--kds-text-3); cursor:pointer; text-align:left;
 	  font:500 13px/20px var(--et-font-sans)
 	}
-	.et-zero-rail-toggle:hover     {
-	  background:var(--kds-subtle);
-	  color:var(--kds-text)
-	}
-	.et-zero-rail-toggle svg     {
-	  width:18px;
-	  height:18px
-	}
-	body.et-zero-sidebar-collapsed .sidebar.et-zero-rail     {
-	  width:72px!important
-	}
-	body.et-zero-sidebar-collapsed .page-wrapper     {
-	  margin-left:72px!important
-	}
-	body.et-zero-sidebar-collapsed .sidebar-header     {
-	  padding-inline:15px!important;
-	  gap:0!important
-	}
-	body.et-zero-sidebar-collapsed .sidebar-brand     {
-	  width:0;
-	  opacity:0;
-	  visibility:hidden;
-	  pointer-events:none
-	}
-	body.et-zero-sidebar-collapsed .sidebar-nav     {
-	  padding-inline:15px!important;
-	  scrollbar-gutter:auto
-	}
-	body.et-zero-sidebar-collapsed .sidebar-section-title     {
-	  display:none
-	}
-	body.et-zero-sidebar-collapsed .sidebar-label     {
-	  display:none
-	}
-	body.et-zero-sidebar-collapsed .sidebar-initial     {
-	  display:block!important
-	}
-	body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link     {
-	  justify-content:center;
-	  min-height:40px!important;
-	  padding:6px!important
-	}
-	body.et-zero-sidebar-collapsed .sidebar-footer     {
-	  padding:16px 15px
-	}
-	body.et-zero-sidebar-collapsed .sidebar-collapse-label     {
-	  display:none
-	}
+	.et-zero-rail-toggle:hover { background:var(--kds-subtle); color:var(--kds-text) }
+	.sidebar-collapse-mark { display:inline-flex; align-items:center; flex:0 0 18px; width:18px; height:20px }
+	.sidebar-collapse-mark svg { width:14px; height:14px; flex:none }
+	.sidebar-collapse-mark svg+svg { margin-left:-8px }
+	body.et-zero-sidebar-collapsed .sidebar.et-zero-rail { width:72px!important }
+	body.et-zero-sidebar-collapsed .page-wrapper { margin-left:72px!important }
+	body.et-zero-sidebar-collapsed .sidebar-header { justify-content:center!important; padding-inline:15px!important; gap:0!important }
+	body.et-zero-sidebar-collapsed .sidebar-brand { width:0; max-width:0; opacity:0; visibility:hidden; pointer-events:none }
+	body.et-zero-sidebar-collapsed .sidebar-nav { padding:8px 0 20px!important; scrollbar-gutter:stable both-edges }
+	body.et-zero-sidebar-collapsed .sidebar-section { width:40px; max-width:100%; margin-inline:auto }
+	body.et-zero-sidebar-collapsed .sidebar-filter { display:none }
+	body.et-zero-sidebar-collapsed .sidebar-section-title { height:16px; margin:6px 0 2px; padding:0; display:flex; align-items:center; justify-content:center }
+	body.et-zero-sidebar-collapsed .sidebar-section-title-text { display:none }
+	body.et-zero-sidebar-collapsed .sidebar-section-dot { display:block; width:4px; height:4px; border-radius:50%; background:var(--kds-text-3) }
+	body.et-zero-sidebar-collapsed .sidebar-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+	body.et-zero-sidebar-collapsed .sidebar-initial { margin:0 }
+	body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link { width:40px; grid-template-columns:minmax(0,1fr)!important; place-items:center; padding:6px 0!important }
+	body.et-zero-sidebar-collapsed .sidebar-footer { padding:19px 8px 12px }
+	body.et-zero-sidebar-collapsed .et-zero-rail-toggle { justify-content:center; padding:0 }
+	body.et-zero-sidebar-collapsed .sidebar-collapse-mark { transform:rotate(180deg) }
+	body.et-zero-sidebar-collapsed .sidebar-collapse-label { display:none }
+
 	/* 顶栏：64px共享玻璃，移动开关不覆盖Drawer内的品牌。 */
 	.et-zero-topbar     {
 	  position:fixed;
@@ -8482,8 +8415,14 @@ ${注入标记}
 	}
 	.kds-page-loading     {
 	  position:fixed;
-	  left:calc(50% + 132px);
+	  left:50%;
 	  top:50dvh;
+	  display:flex;
+	  align-items:center;
+	  justify-content:center;
+	  width:20px;
+	  height:20px;
+	  line-height:0;
 	  z-index:10000;
 	  color:var(--kds-accent);
 	  transform:translate(-50%,-50%);
@@ -8492,7 +8431,8 @@ ${注入标记}
 	body[data-et-page="login"] .kds-page-loading     {
 	  left:50%
 	}
-	html.shift5-route-transition-pending .page-wrapper     {
+	/* 加载反馈：初次刷新隐藏整个壳，点阵独立挂在body，不扣除顶栏/侧栏/滚动槽。 */
+	html.shift5-route-transition-pending .page-wrapper,html.shift5-route-transition-pending .et-zero-shell,html.shift5-route-transition-pending .kds-auth-layout,html.shift5-route-transition-pending .kds-page-scrollbar     {
 	  visibility:hidden!important
 	}
 	/* 展示信息模块：内嵌优选页复用相同主题，原网络探测、表格和业务脚本保持原样。 */
@@ -8961,6 +8901,7 @@ ${注入标记}
 	  .sidebar.et-zero-rail,body.et-zero-sidebar-collapsed .sidebar.et-zero-rail     {
 	    width:300px!important;
 	    max-width:calc(100vw - 32px)!important;
+	    border-right:0!important;
 	    transform:translateX(-100%)!important;
 	    visibility:hidden;
 	    transition:transform .2s ease-out,visibility .2s!important
@@ -9014,41 +8955,21 @@ ${注入标记}
 	  .sidebar-nav::-webkit-scrollbar     {
 	    display:none
 	  }
-	  .sidebar-footer     {
-	    padding:16px!important
-	  }
-	  .et-zero-rail-toggle     {
-	    display:flex!important
-	  }
-	  .sidebar-header,body.et-zero-sidebar-collapsed .sidebar-header     {
-	    padding:10px 16px!important;
-	    gap:10px!important
-	  }
-	  body.et-zero-sidebar-collapsed .sidebar-brand     {
-	    width:auto;
-	    visibility:visible;
-	    opacity:1;
-	    pointer-events:auto
-	  }
-	  body.et-zero-sidebar-collapsed .sidebar-label     {
-	    display:block
-	  }
-	  body.et-zero-sidebar-collapsed .sidebar-initial     {
-	    display:flex!important;
-	    align-items:center;
-	    justify-content:center;
-	    flex:0 0 18px;
-	    width:18px;
-	    height:18px
-	  }
-	  body.et-zero-sidebar-collapsed .sidebar-section-title     {
-	    display:block
-	  }
-	  body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link     {
-	    justify-content:flex-start;
-	    min-height:32px!important;
-	    padding:6px 8px!important
-	  }
+	  .sidebar-footer,body.et-zero-sidebar-collapsed .sidebar-footer { padding:19px 16px 12px!important }
+	  .et-zero-rail-toggle,body.et-zero-sidebar-collapsed .et-zero-rail-toggle { display:flex!important; justify-content:flex-start; padding:0 12px }
+	  body.et-zero-sidebar-collapsed .sidebar-collapse-mark { transform:none }
+	  body.et-zero-sidebar-collapsed .sidebar-collapse-label { display:block }
+	  .sidebar-header,body.et-zero-sidebar-collapsed .sidebar-header { justify-content:flex-start!important; padding:10px 16px!important; gap:10px!important }
+	  body.et-zero-sidebar-collapsed .sidebar-brand { width:auto; max-width:none; visibility:visible; opacity:1; pointer-events:auto }
+	  body.et-zero-sidebar-collapsed .sidebar-section { width:auto; margin:0 }
+	  body.et-zero-sidebar-collapsed .sidebar-filter { display:block }
+	  body.et-zero-sidebar-collapsed .sidebar-label { position:static; width:auto; height:auto; clip-path:none; overflow:hidden }
+	  body.et-zero-sidebar-collapsed .sidebar-initial { display:flex!important; width:16px; height:16px; margin-right:8px }
+	  body.et-zero-sidebar-collapsed .sidebar-section-title { display:block; height:auto; margin:12px 0 0; padding:0 12px 4px }
+	  body.et-zero-sidebar-collapsed .sidebar-section-title-text { display:inline }
+	  body.et-zero-sidebar-collapsed .sidebar-section-dot { display:none }
+	  body.et-zero-sidebar-collapsed .sidebar .et-zero-rail-link { width:auto; grid-template-columns:24px minmax(0,1fr) 16px!important; place-items:normal; align-items:center!important; padding:6px 12px!important }
+
 	  .module,.et-usage-panel     {
 	    padding:14px!important;
 	    margin-bottom:12px!important
@@ -9162,9 +9083,7 @@ ${注入标记}
 	    width:44px!important;
 	    height:44px!important
 	  }
-	  .sidebar .et-zero-rail-link     {
-	    min-height:44px!important
-	  }
+	  /* 侧边栏：菜单32px行是专项合同，不随通用操作按钮扩大为44px。 */
 	  .sidebar-version-dropdown__head     {
 	    min-height:44px
 	  }
@@ -9600,17 +9519,15 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			'查看操作日志'
 		];
 		var renderStaticRailLink = function (label, index) {
-			var group = index < 4 ? 'primary' : (index < 7 ? 'settings' : 'other');
-			var linkClass = group === 'primary' ? 'sidebar-link mb-1' : (group === 'settings' ? 'sidebar-link sidebar-subsection-link sidebar-system-child-link mb-0.5 py-1.5' : 'sidebar-link sidebar-subsection-link sidebar-other-child-link mb-0.5 py-1.5');
-			return '<a class="' + linkClass + ' et-zero-rail-link' + (index === 0 ? ' sidebar-link-active is-active' : '') + '" data-testid="et-zero-rail-link-' + (index + 1) + '" data-et-rail-index="' + index + '" href="#et-zero-section-' + (index + 1) + '" title="' + label + '"><span class="sidebar-initial' + (group === 'primary' ? '' : ' sidebar-child-initial') + '" aria-hidden="true">' + label.trim().slice(0, 1).toUpperCase() + '</span><span class="sidebar-label et-zero-rail-label">' + label + '</span></a>';
+			return '<a class="sidebar-link et-zero-rail-link' + (index === 0 ? ' sidebar-link-active is-active' : '') + '" data-testid="et-zero-rail-link-' + (index + 1) + '" data-et-rail-index="' + index + '" href="#et-zero-section-' + (index + 1) + '" title="' + label + '" aria-label="' + label + '"' + (index === 0 ? ' aria-current="location"' : '') + '><span class="sidebar-initial" aria-hidden="true"></span><span class="sidebar-label et-zero-rail-label">' + label + '</span></a>';
 		};
-		var staticRailMarkup = staticRailSections.slice(0, 4).map(renderStaticRailLink).join('')
-			+ '<div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="settings"><span class="sidebar-section-title-text">配置</span></div>'
-			+ staticRailSections.slice(4, 7).map(function (label, index) { return renderStaticRailLink(label, index + 4); }).join('')
-			+ '<div class="sidebar-section-title sidebar-subsection-title" data-et-sidebar-group="other"><span class="sidebar-section-title-text">其他</span></div>'
-			+ staticRailSections.slice(7).map(function (label, index) { return renderStaticRailLink(label, index + 7); }).join('');
+		var renderRailGroup = function (label, from, to) {
+			return '<div class="sidebar-section-title" data-et-group-start="' + from + '" data-et-group-end="' + to + '"><i class="sidebar-section-dot" aria-hidden="true"></i><span class="sidebar-section-title-text">' + label + '</span></div>' + staticRailSections.slice(from,to).map(function (text, index) { return renderStaticRailLink(text, index + from); }).join('');
+		};
+		// 侧边栏 / 菜单归类级别：概览单独叶子，保留其余既有平面分组和11个稳定业务锚点。
+		var staticRailMarkup = renderStaticRailLink(staticRailSections[0],0) + renderRailGroup('管理',1,4) + renderRailGroup('配置',4,7) + renderRailGroup('其他',7,11);
 		shell.setAttribute('data-et-sidebar-ready', 'true');
-		shell.innerHTML = '<!-- 顶栏：64px共享玻璃，页面标题不重复操作。 --><div class="et-zero-topbar" data-testid="et-zero-topbar">管理控制台</div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail" data-testid="et-zero-rail" aria-label="Page navigation"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="KreepEdge"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">KreepEdge</span><div class="relative"></div></div></div><nav class="sidebar-nav scrollbar-hide" aria-label="Page sections"><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list"><div class="sidebar-section-title"><span class="sidebar-section-title-text">管理</span></div>' + staticRailMarkup + '</div></nav><!-- 折叠按钮：统一32px几何，移动端不显示。 --><footer class="sidebar-footer"><button type="button" class="et-zero-rail-toggle" data-testid="kds-sidebar-collapse" aria-label="收起侧栏" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 6 8 12l6 6"/></svg><span class="sidebar-collapse-label">收起侧栏</span></button></footer></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
+		shell.innerHTML = '<!-- 顶栏：64px共享玻璃，页面标题不重复操作。 --><div class="et-zero-topbar" data-testid="et-zero-topbar">管理控制台</div><button class="et-zero-mobile-toggle" data-testid="et-zero-mobile-toggle" type="button" aria-label="打开导航" aria-expanded="false"><span aria-hidden="true"></span></button><aside class="sidebar et-zero-rail" data-testid="et-zero-rail" aria-label="页面导航"><div class="sidebar-header" data-testid="et-zero-brand"><a class="sidebar-home-link sidebar-logo-link" data-testid="et-zero-brand-link" data-sub2api-testid="layout-app-sidebar-router-link-handle-menu-item-click" href="#top" aria-label="KreepEdge"><div class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg" data-testid="et-zero-brand-mark"><img src="' + brandLogoDataUri + '" alt="Logo" class="h-full w-full object-contain" /></div></a><div class="sidebar-brand" aria-hidden="false"><span class="sidebar-brand-title" data-testid="et-zero-brand-name" data-sub2api-testid="layout-app-sidebar-router-link-brand-title">KreepEdge</span><div class="relative"></div></div></div><nav id="et-sidebar-nav" class="sidebar-nav" aria-label="页面章节"><!-- 填写框：导航筛选只影响可见入口，不修改模块或配置。 --><div class="sidebar-filter"><input type="search" data-testid="kds-sidebar-filter" aria-label="筛选导航" placeholder="筛选导航" autocomplete="off"><kbd aria-hidden="true">/</kbd></div><!-- 提示信息：非空查询无匹配。 --><div class="sidebar-search-empty" role="status" hidden>无结果</div><div class="sidebar-section" data-et-sidebar-group="admin" data-testid="et-zero-rail-list">' + staticRailMarkup + '</div></nav><!-- 侧边栏 / 折叠按钮：桌面收起轨道；移动同款footer关闭抽屉。 --><footer class="sidebar-footer"><button type="button" class="et-zero-rail-toggle" data-testid="kds-sidebar-collapse" aria-controls="et-sidebar-nav" aria-label="收起侧栏" title="收起侧栏" aria-expanded="true"><span class="sidebar-collapse-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14 6-6 6 6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14 6-6 6 6 6"/></svg></span><span class="sidebar-collapse-label">收起侧栏</span></button></footer></aside><div class="et-zero-mobile-overlay fixed inset-0 z-30 lg:hidden" data-testid="et-zero-mobile-overlay" aria-hidden="true"></div><div class="et-zero-side-index" data-testid="et-zero-side-index" aria-hidden="true"></div>';
 		renderEtVersionBadge(shell);
 		setEtSidebarReady(true);
 	}
@@ -9671,9 +9588,12 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		if (theme && template.dataset.kdsTheme !== 'true') {
 			// 展示信息模块：template按HTML片段解析，不保证保留html/head/body；禁止依赖这些结束标签替换。
 			var embeddedLoader = '<span class="dot-matrix-loader" role="status" aria-label="网络检测中"></span>';
-			var embeddedRuntime = 'document.documentElement.setAttribute("data-kds-embedded","");(' + applyEtDesignSystem.toString() + ')();' +
-				'new MutationObserver(function(){requestAnimationFrame(' + applyEtDesignSystem.toString() + ')}).observe(document.body,{childList:true,subtree:true});' +
-				'var wait=document.querySelector(".boot-loading-card");if(wait)wait.insertAdjacentHTML("beforeend",' + JSON.stringify(embeddedLoader) + ');';
+			// 组件绘制动画：srcdoc解析与销毁期间body可能尚不存在；挂载后才观察，离开时释放，禁止空节点observe。
+			var embeddedRuntime = 'document.documentElement.setAttribute("data-kds-embedded","");(function(){var apply=' + applyEtDesignSystem.toString() + ';' +
+				'function start(){if(!document.body)return;apply();var observer=new MutationObserver(function(){requestAnimationFrame(apply)});observer.observe(document.body,{childList:true,subtree:true});' +
+				'window.addEventListener("pagehide",function(){observer.disconnect()},{once:true});' +
+				'var wait=document.querySelector(".boot-loading-card");if(wait)wait.insertAdjacentHTML("beforeend",' + JSON.stringify(embeddedLoader) + ');}' +
+				'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();})();';
 			template.innerHTML += '<style data-kds-embedded-style>' + theme.textContent + '</style><script>' + embeddedRuntime + '</' + 'script>';
 			template.dataset.kdsTheme = 'true';
 		}
@@ -9815,7 +9735,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		panel.setAttribute('data-testid', 'et-usage-panel');
 		panel.dataset.etUsageState = 'loading';
 		panel.dataset.etUsagePercentReady = 'false';
-		panel.innerHTML = '<!-- 展示信息模块：Cloudflare余额；与上游代理表单隔离。 --><div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div></div><div class="et-usage-panel__items"><!-- 展示卡片 / 数字展示：二级白面，真实余额数值独立等宽。 --><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><!-- 填写框 / 强调按钮 / 删除按钮：沿用已认证的统计配置流程。 --><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
+		panel.innerHTML = '<!-- 展示信息模块：Cloudflare余额；与上游代理表单隔离。 --><div class="et-usage-panel__head"><div><p class="et-usage-panel__kicker">SUBSCRIPTION USAGE</p><h2>用量</h2></div></div><div class="et-usage-panel__items"><!-- 展示卡片 / 数字展示：二级白面，真实余额数值独立等宽。 --><section class="et-usage-panel__item"><p class="et-usage-panel__label">Cloudflare Worker</p><p class="et-usage-panel__value" data-et-usage-value="cf-main">正在读取</p><div class="et-usage-panel__progress" role="progressbar" aria-label="Cloudflare 每日请求用量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="et-usage-panel__progress-bar et-usage-panel__progress-bar--cf" data-et-usage-progress="cf"></span></div><p class="et-usage-panel__meta" data-et-usage-value="cf-meta">按日统计</p></section></div><!-- 填写框 / 标准默认弧边按钮：保存与清除均沿用已认证的统计配置及确认流程。 --><details class="et-usage-panel__config"><summary class="et-usage-panel__config-summary" data-testid="et-cf-usage-config-toggle">Cloudflare 统计配置</summary><div class="et-usage-panel__config-body"><form class="et-usage-panel__form" data-et-cf-usage-form><label class="et-usage-panel__field"><span>Account ID</span><input data-et-cf-account-id name="accountId" autocomplete="off" spellcheck="false" placeholder="Cloudflare Account ID" required></label><label class="et-usage-panel__field"><span>Analytics Token</span><input data-et-cf-api-token name="apiToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Account Analytics: Read" required></label><button class="et-usage-panel__button et-usage-panel__button--save" data-testid="et-cf-usage-save" type="submit">保存</button><button class="et-usage-panel__button" data-testid="et-cf-usage-clear" data-et-cf-usage-clear type="button">清除</button></form><p class="et-usage-panel__config-status" data-et-cf-usage-config-status>正在读取配置。</p></div></details>';
 		var balanceTitle = panel.querySelector('.et-usage-panel__kicker');
 		var balanceHeading = panel.querySelector('.et-usage-panel__head h2');
 		if (balanceTitle) balanceTitle.textContent = 'SUBSCRIPTION BALANCE';
@@ -9932,6 +9852,60 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		markEtRuntimeState('scroll-root', describeEtScrollRoot(root));
 		nativeEtScrollTo(section, { root:root, offset:-76 });
 	}
+	// 侧边栏 / 提示信息：筛选只控制入口；原模块显隐与11个锚点的索引互不污染。
+	function filterEtRail() {
+		var nav = document.querySelector('.sidebar-nav');
+		if (!nav) return;
+		var input = nav.querySelector('.sidebar-filter input');
+		var query = input ? input.value.trim().toLowerCase() : '';
+		var links = Array.prototype.slice.call(nav.querySelectorAll('.et-zero-rail-link'));
+		var groups = Array.prototype.slice.call(nav.querySelectorAll('[data-et-group-start]'));
+		links.forEach(function (link, index) {
+			var group = groups.find(function (title) { return index >= Number(title.dataset.etGroupStart) && index < Number(title.dataset.etGroupEnd); });
+			var text = (link.textContent + ' ' + (link.getAttribute('data-et-search-alias') || '') + ' ' + (group ? group.textContent : '')).toLowerCase();
+			link.hidden = link.dataset.etSectionHidden === 'true' || (!!query && text.indexOf(query) === -1);
+		});
+		groups.forEach(function (title) {
+			title.hidden = !links.slice(Number(title.dataset.etGroupStart), Number(title.dataset.etGroupEnd)).some(function (link) { return !link.hidden; });
+		});
+		var empty = nav.querySelector('.sidebar-search-empty');
+		var noResults = !!query && !links.some(function (link) { return !link.hidden; });
+		if (empty) empty.hidden = !noResults;
+		var list = nav.querySelector('[data-testid="et-zero-rail-list"]');
+		if (list) list.hidden = noResults;
+		var key = nav.querySelector('.sidebar-filter kbd');
+		if (key) key.hidden = !!query;
+	}
+	function attachEtRailFilter() {
+		var input = document.querySelector('.sidebar-filter input');
+		if (!input || input.dataset.etReady === 'true') return;
+		input.dataset.etReady = 'true';
+		input.addEventListener('input', filterEtRail);
+		input.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape' && input.value) { input.value = ''; filterEtRail(); event.preventDefault(); event.stopPropagation(); }
+		});
+		var nav = input.closest('nav');
+		nav.addEventListener('keydown', function (event) {
+			if (!event.target.closest('.et-zero-rail-link') || !['ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+			var links = Array.prototype.filter.call(nav.querySelectorAll('.et-zero-rail-link'), function (link) { return !link.hidden; });
+			var index = links.indexOf(document.activeElement);
+			var next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length - 1 : (index + (event.key === 'ArrowUp' ? -1 : 1) + links.length) % links.length;
+			if (links[next]) { event.preventDefault(); links[next].focus(); }
+		});
+		// 侧边栏：壳可被上游重建；全局快捷键只注册一次，每次定位当前输入而非保留已卸载节点。
+		if (window.__etRailFilterKeysReady) return;
+		window.__etRailFilterKeysReady = true;
+		document.addEventListener('keydown', function (event) {
+			if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || (event.target.closest && event.target.closest('input,textarea,select,[contenteditable="true"],.modal'))) return;
+			var input = document.querySelector('.sidebar-filter input');
+			if (!input) return;
+			event.preventDefault();
+			if (matchMedia('(max-width:768px)').matches) {
+				if (!document.body.classList.contains('et-zero-mobile-open')) document.querySelector('.et-zero-mobile-toggle').click();
+			} else if (document.body.classList.contains('et-zero-sidebar-collapsed')) document.querySelector('.et-zero-rail-toggle').click();
+			requestAnimationFrame(function () { input.focus({preventScroll:true}); });
+		});
+	}
 	function attachEtRailToggle(toggle) {
 		if (!toggle || toggle.dataset.etReady === 'true') return;
 		toggle.dataset.etReady = 'true';
@@ -9944,8 +9918,8 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			document.body.classList.toggle('et-zero-sidebar-collapsed', collapsed);
 			toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
 			toggle.setAttribute('aria-label', collapsed ? '展开侧栏' : '收起侧栏');
-			var mark = toggle.querySelector('.sidebar-collapse-mark');
-			if (mark) mark.textContent = collapsed ? '›' : '‹';
+			if (collapsed) { var filter = document.querySelector('.sidebar-filter input'); if (filter) filter.value = ''; }
+			filterEtRail();
 			syncEtRailCollapsedState();
 		});
 	}
@@ -10068,7 +10042,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		});
 	}
 	function syncEtRailCollapsedState() {
-		var collapsed = document.body.classList.contains('et-zero-sidebar-collapsed');
+		var collapsed = !matchMedia('(max-width:768px)').matches && document.body.classList.contains('et-zero-sidebar-collapsed');
 		var rail = document.querySelector('.sidebar.et-zero-rail');
 		if (rail) {
 			rail.classList.toggle('w-[72px]', collapsed);
@@ -10095,8 +10069,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 				label.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
 			}
 			if (initial) initial.setAttribute('aria-hidden', collapsed ? 'false' : 'true');
-			if (collapsed && link.classList.contains('et-zero-rail-link')) link.title = label ? label.textContent : '';
-			else if (link.classList.contains('et-zero-rail-link')) link.removeAttribute('title');
+			if (link.classList.contains('et-zero-rail-link')) link.title = label ? label.textContent : '';
 		});
 	}
 	function attachEtMobileToggle(toggle, overlay) {
@@ -10125,7 +10098,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			var sections = collectEtSections();
 			var section = sections[index] || document.querySelector(link.getAttribute('href'));
 			if (section) scrollToEtSection(section);
-			document.querySelectorAll('.sidebar .et-zero-rail-link').forEach(function (item) { item.classList.toggle('is-active', item === link); item.classList.toggle('sidebar-link-active', item === link); });
+			document.querySelectorAll('.sidebar .et-zero-rail-link').forEach(function (item) { item.classList.toggle('is-active', item === link); item.classList.toggle('sidebar-link-active', item === link); if (item === link) item.setAttribute('aria-current','location'); else item.removeAttribute('aria-current'); });
 		});
 	}
 	function rebuildEtRail() {
@@ -10139,6 +10112,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		var mobileOverlay = document.querySelector('.et-zero-mobile-overlay');
 		if (!list) return;
 		attachEtRailToggle(toggle);
+		attachEtRailFilter();
 		attachEtVersionBadge();
 		attachEtMobileToggle(mobileToggle, mobileOverlay);
 		Array.prototype.slice.call(list.querySelectorAll('.et-zero-rail-link')).forEach(function (link) {
@@ -10161,23 +10135,35 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		railLinks.forEach(function (link, index) {
 			var section = sections[index];
 			link.setAttribute('data-testid', 'et-zero-rail-link-' + (index + 1));
+			if (index === 6) link.setAttribute('data-et-search-alias', 'ECH');
 			if (section) link.href = '#' + section.id;
-			link.hidden = !section || !visibleEtSection(section);
+			link.dataset.etSectionHidden = String(!section || !visibleEtSection(section));
 			bindEtRailLink(link, index, mobileToggle, mobileOverlay);
 		});
+		filterEtRail();
 		syncEtRailCollapsedState();
-		if ('IntersectionObserver' in window) {
-			var links = railLinks.slice(0, sections.length);
-			window.__edgetunnelRailObserver = new IntersectionObserver(function (entries) {
-				entries.forEach(function (entry) {
-					if (!entry.isIntersecting) return;
-					links.forEach(function (link) { var active = link.getAttribute('href') === '#' + entry.target.id; link.classList.toggle('is-active', active); link.classList.toggle('sidebar-link-active', active); });
-				});
-			}, { root: null, rootMargin: '-24% 0px -64% 0px', threshold: 0.01 });
-			sections.filter(visibleEtSection).forEach(function (section) { window.__edgetunnelRailObserver.observe(section); });
-		}
+		syncEtRailActive();
 		setEtSidebarReady(true);
 	}
+	// 侧边栏：当前章节以顶栏下方的真实阅读起点判断；页面顶部不能因余额卡占屏较多而误选余额。
+	function syncEtRailActive() {
+		var sections = collectEtSections();
+		var activeIndex = 0;
+		var bottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+		sections.forEach(function (section, index) {
+			if (visibleEtSection(section) && (bottom || section.getBoundingClientRect().top <= 112)) activeIndex = index;
+		});
+		document.querySelectorAll('.et-zero-rail-link').forEach(function (link, index) {
+			var active = index === activeIndex;
+			link.classList.toggle('is-active', active); link.classList.toggle('sidebar-link-active', active);
+			if (active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+		});
+	}
+	var etRailScrollFrame = 0;
+	window.addEventListener('scroll', function () {
+		if (etRailScrollFrame) return;
+		etRailScrollFrame = requestAnimationFrame(function () { etRailScrollFrame = 0; syncEtRailActive(); });
+	}, {passive:true});
 	function scheduleEtRailRefresh() {
 		clearTimeout(window.__edgetunnelRailRefreshTimer);
 		window.__edgetunnelRailRefreshTimer = setTimeout(rebuildEtRail, 90);
@@ -10197,7 +10183,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		};
 		// 展示卡片：一级模块250、内嵌卡片255；浮层本身是白色专项表面。
 		mark('.sub-module,.settings-section,.form-section,.stats-card,.auth-help-card,.proxyip-route-card,.chain-verify-card,.auth-example-item,.ip-detail-item,.api-results-container', 'data-kds-surface', 'nested');
-				// 侧边栏 / 卡片SVG：导航用中性18px描边图标，不使用折叠态首字母代替图标。
+				// 侧边栏 / 卡片SVG：导航用中性16px描边图标，不使用折叠态首字母代替图标。
 		var navigationIcons = [
 		 '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
 		 '<path d="M3 6h17v14H3zM3 6V4h14v2M15 12h6v4h-6z"/>',
@@ -10213,7 +10199,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		];
 		document.querySelectorAll('.sidebar-initial').forEach(function (icon, index) {
 			if (icon.dataset.kdsIcon) return; icon.dataset.kdsIcon = 'true';
-			icon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + navigationIcons[index % navigationIcons.length] + '</svg>';
+			icon.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + navigationIcons[index % navigationIcons.length] + '</svg>';
 		});
 // 提示信息 / 警告信息：空值、网络错误和真实成功保持各自文案，不改成成功标签。
 		mark('.auth-help-tip,.auth-help-summary,.cf-info-box,.sstls-modal-note,.path-template-hint,.proxyip-note,.network-tip-box', 'data-kds-notice', 'info');
@@ -10229,15 +10215,9 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		mark('.logic-node.dimmed', 'data-kds-status', 'inactive');
 		mark('.version-state-tip.is-preview', 'data-kds-status', 'info');
 		mark('.tag-con,.version-state-tip.is-outdated,.optimize-card-badge-orange', 'data-kds-status', 'warning');
-		// 普通按钮 / 强调按钮：先用现有类型分类，再用明确用途处理例外，disabled由原控件保留。
+		// 标准默认弧边按钮：页面、弹层和iframe操作统一中性；不继承上游primary，不改disabled、事件或确认语义。
 		document.querySelectorAll('.btn,.et-usage-panel__button,.sidebar-version-dropdown__action,.sidebar-version-dropdown__refresh,.link-btn,.inline-hint-btn,.btn-search-proxy,html[data-kds-embedded] button').forEach(function (button) {
-			var kind = (button.classList.contains('btn-primary') || button.classList.contains('primary')) ? 'emphasis' : 'arc';
-			if (button.matches('.btn-mode-toggle,.btn-online-optimize,.btn-api-optimize,.et-usage-panel__button--save')) kind = 'emphasis';
-			if (button.matches('.btn-reset,.btn-secondary,.btn-qrcode,.btn-chain-proxy,.btn-ech-help,.btn-proxyip-help,.btn-search-proxy,.btn-path-template-config,.btn-notification-config')) kind = 'arc';
-			if (button.matches('.btn-clear-config,[data-et-cf-usage-clear]')) kind = 'delete';
-			if (button.id === 'loginBtn' || button.id === 'networkWarningConfirmBtn' || button.matches('.btn-confirm-reset,.btn-confirm-api,.btn-confirm-alpn,.btn-confirm-skip-verify,.btn-hosts-confirm,.btn-confirm-skip-verify')) kind = 'highlight';
-			if (button.matches('.btn-all-logs')) kind = 'text';
-			if (button.getAttribute('data-kds-button') !== kind) button.setAttribute('data-kds-button', kind);
+			if (button.getAttribute('data-kds-button') !== 'arc') button.setAttribute('data-kds-button', 'arc');
 		});
 		// 加载反馈：只在原登录处理器声明loading时挂点阵，disabled但未请求不冒充等待。
 		var loginButton = document.getElementById('loginBtn');
@@ -10384,6 +10364,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 		else if (collapse) collapse.setAttribute('aria-label', document.body.classList.contains('et-zero-sidebar-collapsed') ? '展开侧栏' : '收起侧栏');
 		var collapseLabel = rail.querySelector('.sidebar-collapse-label');
 		if (collapseLabel) collapseLabel.textContent = mobile ? '关闭导航' : '收起侧栏';
+		if (collapse) { collapse.title = collapse.getAttribute('aria-label'); collapse.setAttribute('aria-expanded', mobile ? String(open) : String(!document.body.classList.contains('et-zero-sidebar-collapsed'))); }
 		rail.inert = mobile && !open;
 		if (page) page.inert = mobile && open;
 		if (mobile && open && !rail.dataset.kdsFocusOpen) {
@@ -10418,7 +10399,7 @@ var brandLogoDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACA
 			document.body.classList.remove('et-zero-mobile-open');
 			var toggle = document.querySelector('.et-zero-mobile-toggle'); if (toggle) toggle.setAttribute('aria-expanded','false');
 		}
-		applyEtDesignSystem(); syncEtMobileAccessibility();
+		applyEtDesignSystem(); syncEtMobileAccessibility(); syncEtRailCollapsedState(); syncEtRailActive();
 	});
 	syncEtMobileAccessibility();
 
