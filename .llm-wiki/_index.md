@@ -25,6 +25,7 @@ updated: 2026-09-20
 
 - [Setup and Verification](guides/setup.md) - Local setup, build and test entry points
 - [Testing](guides/testing.md) - Behavior, frontend contract and index checks
+- [Frontend Design Audit](guides/frontend-design-audit.md) - Per-area repair and visual evidence
 - [Cloudflare Deployment](guides/deployment.md) - Clean upload, verification and rollback
 
 # Documentation Metadata

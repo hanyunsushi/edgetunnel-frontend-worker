@@ -1,6 +1,6 @@
 ---
 title: EdgeTunnel Request and Injection Flow
-updated: 2026-09-06
+updated: 2026-10-18
 sources:
   - _worker.js
 ---
@@ -12,8 +12,9 @@ sources:
 1. `/login` or `/admin` reaches the Worker router.
 2. The Worker fetches the corresponding page from `https://edt-pages.github.io`.
 3. `注入前端页面(...)` rewrites the HTML response.
-4. Injected CSS and JavaScript add the Kreeper first design-system theme, brand, side rail, Lenis integration and runtime markers.
-5. Business forms and upstream save functions continue to own their original state and payload.
+4. Injected CSS and JavaScript add the Kreeper first design-system theme, brand, complete shell, native page scrollbar, initial readiness and runtime markers.
+5. Fixed frontend font/license paths are served through the implicit Pages `ASSETS` binding; existing CJK/Fraunces font routes keep their fixed website allowlist.
+6. Business forms and upstream save functions continue to own their original state and payload.
 
 ## Configuration and Subscription
 

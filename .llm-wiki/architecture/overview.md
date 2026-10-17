@@ -1,6 +1,6 @@
 ---
 title: EdgeTunnel Frontend Worker System Architecture
-updated: 2026-09-18
+updated: 2026-10-18
 sources:
   - _worker.js
 ---
@@ -15,6 +15,7 @@ sources:
 | --- | --- | --- |
 | Worker runtime | `_worker.js` | 请求路由、隧道/订阅逻辑和页面响应。 |
 | Frontend injection | `_worker.js#注入前端页面` | 登录与管理页的样式和少量交互。 |
+| Frontend assets | `public/`, `tools/prepare-pages.mjs` | 固定字体/许可证白名单与显式Pages上传目录，不参与业务路由。 |
 | Contract verification | `tests/`, `tools/build-frontend-index.mjs` | 保护代理语义和前端 locator/index。 |
 
 ## Data Flow

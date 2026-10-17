@@ -11,7 +11,7 @@ Release facts and rollback ownership: [Project Authority](../../agent.md).
 
 - Project: `creeperxladders`.
 - Branch: `main`.
-- Runtime bindings: `ADMIN` and `KV`; no OCI credentials, node records or reporter binding belong to this Worker.
+- Preserve existing `ADMIN`, `KV` and `EDGE_QZ_*` configuration. Pages implicitly provides `ASSETS` for the fixed public font/license allowlist; no OCI credentials, node records or reporter binding belong to this Worker.
 - Pages custom domain: `edge.kreeper.cc`.
 - The old `proxy.kreeper.cc` Pages custom-domain registration was removed after the DNS cutover; it is no longer a Pages domain.
 
@@ -22,8 +22,8 @@ The project authority owns release facts and the complete rollback contract. Thi
 1. Run `npm run verify` and `git diff --check`.
 2. Complete the required `/login` browser check and `/admin` check for authenticated UI changes.
 3. Commit and push the intended source, keeping user changes and secrets out of the release.
-4. Build a clean temporary upload directory from explicit deployment files; dereference `MAINTENANCE.md` so the upload contains no broken local symlink.
-5. Deploy with `wrangler pages deploy <目录> --project-name creeperxladders --branch main`.
+4. Run `node tools/prepare-pages.mjs` to build a clean temporary directory containing only `_worker.js`, self-hosted fonts, licenses and `_routes.json`. Do not upload only the Worker or the whole checkout.
+5. With explicit release authorization, deploy the returned directory using `wrangler pages deploy <目录> --project-name creeperxladders --branch main`. Verify the three `/__kreeper-fonts/*.ttf` files in addition to HTML after release.
 6. Confirm Production status, deployment ID, source commit and bindings through `wrangler pages deployment list`.
 7. Verify `/login`; verify `/admin` when the change reaches authenticated UI.
 8. Verify authenticated `/admin/usage.json` returns only Cloudflare statistics, retired `/oci-usage` and `/admin/oci-node.json` return `410`, and subscription responses do not contain OCI nodes or `Subscription-Userinfo`.

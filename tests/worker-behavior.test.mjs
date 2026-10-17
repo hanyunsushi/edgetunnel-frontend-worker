@@ -198,6 +198,17 @@ async function readConfigFromKV(storedConfig) {
 	);
 }
 
+// 品牌标识 / 数字展示：只读字体路由不需要ADMIN，不读取KV，也不暴露任意静态路径。
+for (const method of ['GET', 'HEAD']) {
+  let assetRequest;
+  const response = await context.__workerDefault.fetch(new Request('https://example.test/__kreeper-fonts/inter.ttf', { method }), {
+    ASSETS: { fetch: async request => { assetRequest = request; return new Response(method === 'HEAD' ? null : 'font bytes'); } },
+    KV: { get: () => { throw new Error('font route must not read KV'); } }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'font/ttf');
+  assert.equal(assetRequest.method, method);
+}
 const nonGlobalConfig = await readConfigFromKV(makeConfig({ globalProxy: false }));
 assert.equal(nonGlobalConfig.反代.SOCKS5.全局, false, 'non-global SOCKS5 setting must be preserved');
 assert.equal(nonGlobalConfig.完整节点路径, '/socks5=142.54.239.1:4145');
@@ -438,7 +449,9 @@ for (const token of [
 }
 
 assert.doesNotMatch(injectedHtml, /querySelectorAll\('button,\s*\.btn/, 'frontend injection must not mutate admin button text');
-assert.doesNotMatch(injectedHtml, /querySelectorAll\([^)]*\.modal/, 'frontend injection must not mutate modal text');
+// 弹层允许样式分类和ARIA补全，但不能覆写正文或原生按钮业务。
+const adapter = injectedHtml.slice(injectedHtml.indexOf('function applyEtDesignSystem'), injectedHtml.indexOf('function setupEtAuthentication'));
+assert.doesNotMatch(adapter, /(?:modal|title|button)\.(?:innerHTML|textContent)\s*=/, 'modal classification must not replace original content');
 assert.doesNotMatch(injectedHtml, /\n\.active,\n/, 'theme CSS must not target every global .active element');
 assert.doesNotMatch(injectedHtml, /html\.dark-mode \.active,\n/, 'dark theme CSS must not target every global .active element');
 
