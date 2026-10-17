@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-09-24
+updated: 2026-10-18
 ---
 
 # Cloudflare Pages Deployment
@@ -50,6 +50,13 @@ The production Pages project has the complete Edge usage callback configuration:
 These values are encrypted Pages secrets and are not stored in this repository. QingZhou production runs the matching `QZ_EDGE_SECRET`, `QZ_EDGE_USAGE_TOKEN` and `QZ_EDGE_USAGE_URL` configuration on `v0.2.80-kreeper-68f7055`. A signed empty-batch request returned `400`, confirming authentication and endpoint reachability without recording usage.
 
 ## Last Verified Release
+
+- Production deployment: `902f250b-1718-4642-940d-90a5ceb61928` (verified 2026-10-18).
+- Preview URL: `https://902f250b.creeperxladders.pages.dev`.
+- Source commit: `43cdfd5`; Wrangler confirmed `Environment=Production`, `Branch=main`, and source `43cdfd5`.
+- This release deployed only `_worker.js` for the Kreeper first design-system frontend reconstruction. Pages bindings, `ADMIN`, `KV`, authentication, subscription/proxy handlers and QingZhou resources were not changed.
+- `npm run verify` and `git diff --check` passed before deployment. Preview and `https://edge.kreeper.cc/login` returned HTTP 200 with `KreepEdge`. Production `/oci-usage` and `/admin/oci-node.json` returned `410 Gone`; unauthenticated `/admin` and `/admin/usage.json` redirected to `/login`.
+- The authenticated production `/admin` browser session was unavailable during this release, so this record does not claim a production admin screenshot or persisted-form acceptance. Local static `/admin` browser checks passed before deployment.
 
 - Production deployment: `1304de2d-3fc8-4540-9351-8cf5efaa464e` (verified 2026-09-24).
 - Preview URL: `https://1304de2d.creeperxladders.pages.dev`.
