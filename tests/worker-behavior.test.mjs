@@ -406,6 +406,14 @@ assert.doesNotMatch(injectedHtml, /oci-node|OCI 出站|OCI 节点|\/admin\/oci-n
 assert.match(injectedHtml, /data-et-cf-usage-form/, 'usage panel must provide a Cloudflare usage configuration form');
 assert.match(injectedHtml, /fetch\('\/admin\/cf\.json', \{ method: 'POST'/, 'Cloudflare usage form must save through the existing authenticated endpoint');
 
+const upstreamControls = '<form id="proxySettings"><input id="nodePATH" name="PATH" onchange="markModified(\'config\')"><textarea id="customIPs" name="ADD.txt"></textarea><button id="saveSubBtn" onclick="saveSub()">Save subscription</button></form>';
+const preservedControlsResponse = await context.__testAPI.注入前端页面(new Response(
+	'<!doctype html><html><head><title>admin</title></head><body><main class="card-container">' + upstreamControls + '</main></body></html>',
+	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+), 'admin');
+const preservedControlsHtml = await preservedControlsResponse.text();
+assert.ok(preservedControlsHtml.includes(upstreamControls), 'frontend styling must preserve upstream form markup, fields, and save handlers byte-for-byte');
+
 const injectedBodyLiteralResponse = await context.__testAPI.注入前端页面(new Response(
 	'<!doctype html><html><head><title>edgetunnel</title></head><body><script>window.__bodyLiteral = "</body>";</script><main class="card-container"><h1>Edge Tunnel</h1><p>Ready</p></main></body></html>',
 	{ headers: { 'Content-Type': 'text/html; charset=utf-8' } }
