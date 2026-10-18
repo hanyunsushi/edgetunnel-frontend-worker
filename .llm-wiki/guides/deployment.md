@@ -49,6 +49,10 @@ The production Pages project has the complete Edge usage callback configuration:
 
 These values are encrypted Pages secrets and are not stored in this repository. QingZhou production runs the matching `QZ_EDGE_SECRET`, `QZ_EDGE_USAGE_TOKEN` and `QZ_EDGE_USAGE_URL` configuration on `v0.2.80-kreeper-68f7055`. A signed empty-batch request returned `400`, confirming authentication and endpoint reachability without recording usage.
 
+## Current Release Gate
+
+The attempted release of `59d63a8` was rejected by Cloudflare with `8000119` (Pages project blocked); no new deployment was created. The canonical deployment remains the release below. The [Project Authority](../../agent.md#生产部署与回滚) owns the rejection evidence, binding comparison and recovery requirement. Clear the platform block before preparing a fresh upload directory and publishing again; a successful asset upload or Worker compile does not establish a successful release.
+
 ## Last Verified Release
 
 - Production deployment: `902f250b-1718-4642-940d-90a5ceb61928` (verified 2026-10-18).

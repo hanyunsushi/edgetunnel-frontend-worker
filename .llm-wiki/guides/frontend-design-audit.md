@@ -111,7 +111,7 @@ sources:
 - 普通弹层已实测手机内部滚动、焦点进入容器而非危险确认、Escape/Tab责任；其余弹层按上表共享基础计算值检查。可选`version-ping.browser.mjs`改为独立KDS合同，但本轮未通过外部Playwright执行，不能算已跑测试。
 - 清洁浏览器会话未出现注入层TypeError/SyntaxError/MutationObserver/RangeError。上游第三方网络探测在fixture中的失败/warn单独保留，不伪称全控制台零错误或代理性能已验证。
 
-截图位于本地忽略目录`tmp/visual-audit/`，不是生产证据。没有部署本轮修复；没有逐个验证真实保存、第三方服务和所有条件分支。
+本轮临时审计媒体、fixture、脚本和日志已清理，审计预览服务已停止；保留本页文字测量与限制。后续按 [项目规则](../../AGENTS.md) 不生成截图、录屏或动图。发布状态见 [部署指南](deployment.md#current-release-gate)；没有逐个验证真实保存、第三方服务和所有条件分支。
 
 ## See Also
 
