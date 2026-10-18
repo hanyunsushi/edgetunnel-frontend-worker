@@ -62,7 +62,7 @@ vm.runInNewContext(embeddedScript, { document: embeddedDocument, requestAnimatio
   MutationObserver: class { observe(node) { assert.ok(node, 'never observe a null iframe body'); observedEmbeddedBody = node; } disconnect() { disconnectedEmbedded = true; } },
   window: { addEventListener(name, handler) { if (name === 'pagehide') onEmbeddedHide = handler; } } });
 assert.equal(observedEmbeddedBody, undefined, 'iframe waits until its body exists');
-embeddedDocument.body = {}; onEmbeddedReady();
+embeddedDocument.body = { setAttribute() {} }; onEmbeddedReady();
 assert.equal(observedEmbeddedBody, embeddedDocument.body);
 onEmbeddedHide(); assert.equal(disconnectedEmbedded, true, 'iframe teardown releases its observer');
 console.log('Headless template fragment theme insertion passed');
@@ -88,7 +88,7 @@ const buttons = ['modeToggleBtn', 'copy-node', 'apiOptimizeBtn', 'saveSubBtn', '
 const handlers = buttons.map(button => button.handler);
 vm.runInNewContext(runtime.slice(actionStart, actionEnd), { document: { querySelectorAll: () => buttons } });
 for (const [index, button] of buttons.entries()) {
-  assert.equal(button.attributes['data-kds-button'], 'arc', button.id);
+  assert.equal(button.attributes['data-kds-button'], button.id === 'modeToggleBtn' ? 'emphasis' : 'arc', button.id);
   assert.equal(button.handler, handlers[index], 'presentation must not replace handlers');
 }
 assert.equal(buttons[3].disabled, true, 'disabled save remains disabled');
@@ -126,7 +126,7 @@ const spyLinks = sectionsForSpy.map(() => ({
 }));
 const spyWindow = { scrollY: 0, innerHeight: 816 };
 const spyContext = { window: spyWindow, visibleEtSection: () => true, collectEtSections: () => sectionsForSpy,
-  document: { documentElement: { scrollHeight: 2000 }, querySelectorAll: () => spyLinks } };
+  document: { documentElement: { scrollHeight: 2000 }, querySelector: () => null, querySelectorAll: () => spyLinks } };
 vm.runInNewContext(runtime.slice(activeStart, activeEnd) + ';globalThis.sync=syncEtRailActive', spyContext);
 spyContext.sync();
 assert.equal(spyLinks[0].current, 'location', 'page top selects overview, not the taller balance card');

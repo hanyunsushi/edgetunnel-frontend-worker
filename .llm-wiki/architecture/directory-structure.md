@@ -6,8 +6,10 @@ updated: 2026-10-18
 # Directory Structure
 
 - `_worker.js` - Worker runtime and injected frontend
-- `tests/` - behavior, frontend contract and frontend index tests
-- `tools/` - frontend index generator and explicit Pages upload preparation
+- `tests/` - behavior, component, readiness, source-motion/native-select boundary and index tests
+- `tools/` - index generator, pinned UI bundler/hash checker and explicit Pages upload preparation
+- `frontend/kreeper/` - original Motion tree/variants with EdgeTunnel bridge, native select presentation, source/bundle hashes and attribution
+- `frontend/package.json` - isolated pinned build dependencies; no root npm install required
 - `public/__kreeper-fonts/` - real Inter and Courier Prime fonts
 - `public/licenses/` - font and reused-code licenses/attribution
 - `wrangler.toml` - Cloudflare configuration

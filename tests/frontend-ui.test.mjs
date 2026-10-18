@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import vm from 'node:vm';
+const base=new URL('../frontend/kreeper/',import.meta.url);
+const source=await readFile(new URL('sidebar-motion-react.tsx',base),'utf8');
+const metadata=JSON.parse(await readFile(new URL('source.json',base),'utf8'));
+// 侧边栏：防止把已指定的SharedLayoutBg改回CSS近似，桥接差异单独记录在来源清单。
+const shared=source.slice(source.indexOf('const SharedLayoutBg ='),source.indexOf('// 侧边栏：EdgeTunnel'));
+assert.equal(createHash('sha256').update(shared).digest('hex'),metadata.sharedLayoutSha256,'SharedLayoutBg must remain the actual supplied React Motion implementation');
+const variants=await readFile(new URL('sidebar-motion.ts',base),'utf8');
+assert.match(variants,/stiffness: 360, damping: 32, mass: .6/);
+assert.match(variants,/staggerChildren: .03, delayChildren: .02/);
+assert.match(variants,/duration: .2/);
+assert.ok(!source.includes('renderVue'),'the DOM bridge must not introduce a second framework');
+assert.match(source,/data-testid=\{item.testId\}/,'original stable locators are forwarded');
+assert.match(source,/href=\{String\(item.href/,'original native anchor targets remain');
+assert.match(source,/<MenuContent item=\{item\}\/\><\/motion.span>/,'labels stay mounted while their exit opacity/x variants execute');
+const select=await readFile(new URL('select.ts',base),'utf8');
+assert.match(select,/select\.dispatchEvent\(new Event\('input',\{bubbles:true\}\)\)/);
+assert.match(select,/select\.dispatchEvent\(new Event\('change',\{bubbles:true\}\)\)/);
+assert.doesNotMatch(select,/innerHTML\s*=/,'option text must not become executable markup');
+assert.doesNotMatch(select,/fetch\(|saveSub|saveProxy|config\.json/,'select presentation never owns persistence or proxy behavior');
+assert.match(select,/originalTab/,'enhancement preserves the native control tabindex for teardown');
+assert.match(select,/select\.validity\.valid/,'native validity remains the authority');
+// 选择器事件合同：重复选择不把原表单误标为已修改，改变选择才派发一次input/change，禁用项不变更。
+const native={selectedIndex:1,events:[],dispatchEvent(event){this.events.push([event.type,event.bubbles])}};
+const nativeOptions=[{index:0,disabled:false},{index:1,disabled:false},{index:2,disabled:true}];
+const chooseContext={owner:native,visibleOptions:()=>nativeOptions,disabled:option=>option.disabled,Event,close(){},controls:new Map([[native,{sync(){}}]])};
+const chooseSource=select.slice(select.indexOf('function choose('),select.indexOf('function open(')).replace('index:number','index');
+vm.runInNewContext(chooseSource+';globalThis.choose=choose;',chooseContext);
+chooseContext.choose(1);assert.deepEqual(native.events,[],'same option emits no change');
+chooseContext.choose(0);assert.equal(native.selectedIndex,0);assert.deepEqual(native.events,[['input',true],['change',true]]);
+chooseContext.choose(2);assert.equal(native.selectedIndex,0);assert.equal(native.events.length,2);
+console.log('Original Motion source, variants, stable anchors and native select event/validity boundaries passed');

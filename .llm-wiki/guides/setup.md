@@ -1,6 +1,6 @@
 ---
 title: EdgeTunnel Frontend Worker Setup and Verification
-updated: 2026-09-03
+updated: 2026-10-18
 ---
 
 # Setup and Verification
@@ -9,7 +9,7 @@ updated: 2026-09-03
 
 - 先读取 [Project Authority](../../agent.md) 和项目规则文件。
 - 保留现有工作区改动，不把凭证、运行态或本机配置写入 Wiki。
-- 本页命令来自当前 `package.json`、CI 和项目规则；本项目无 npm 依赖，不需要安装依赖。
+- 本页命令来自当前 `package.json`、CI 和项目规则；根目录无 npm 依赖，运行常规验证不需要安装。仅修改 `frontend/kreeper/` 时使用独立 `frontend/package.json` 的固定构建依赖。
 
 ## Workflow
 
@@ -23,9 +23,21 @@ updated: 2026-09-03
 
 ### 3. 验证
 
-快速检查使用 `npm run check`；行为/契约检查使用 `npm test`；源码结构变化时运行 `npm run index:build`。提交、推送或发布前使用 `npm run verify`（已包含前三项）和 `git diff --check`。涉及 UI 时按 [Testing](testing.md) 做 `/login`、`/admin` 浏览器验收。
+快速检查使用 `npm run check`；行为/契约检查使用 `npm test`；源码结构变化时运行 `npm run index:build`。提交、推送或发布前使用 `npm run verify`（包含注入包哈希、语法、测试和索引）和 `git diff --check`。涉及 UI 时按 [Testing](testing.md) 做 `/login`、`/admin` 浏览器验收。
 
-### 4. 发布边界
+### 4. 重建侧栏/选择器表现包
+
+只修改 `_worker.js` 中普通注入 CSS/JS 时不需要重编组件。修改 `frontend/kreeper/`、其依赖或构建器后：
+
+```sh
+npm install --prefix frontend --package-lock=false
+npm run ui:build
+npm run verify
+```
+
+不在根目录安装依赖，也不提交 `node_modules`。可用 `KREEPER_BUILD_MODULES=/absolute/path/to/node_modules npm run ui:build` 使用已存在且版本完全一致的构建环境；构建器核对版本，不读取另一项目业务源码。编译产物直接嵌在Worker注入函数中，与 `bundle.json` 一并提交；CI的 `ui:check` 只查源/产物哈希。来源、依赖许可及桥接边界见 [Frontend Injection](../modules/frontend-injection.md)。
+
+### 5. 发布边界
 
 只有明确准备发布时才运行 Wrangler 或制作上传包；部署、绑定、KV 备份和回滚以 [Project Authority](../../agent.md) 为准。文档类改动不需要打包。
 

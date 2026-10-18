@@ -1,0 +1,10 @@
+{
+  "sourceHash": "9e3422c846b5dd6b9481a2efb48167dc6768a9f469fb0e7f8d651d2cade8adac",
+  "injectionHash": "8a12cb163d941c686656c8bf4f3f26734e4ca84900942a80f1bdecf85779072e",
+  "bytes": 357077,
+  "versions": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "framerMotion": "14.3.0"
+  }
+}

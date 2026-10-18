@@ -10,7 +10,8 @@ updated: 2026-10-18
 | Syntax | `npm run check` | Worker JavaScript syntax |
 | Contracts | `npm test` | Worker business guards, frontend component contracts, generated-JS/readiness tests and index |
 | Index | `npm run index:build` | Generated local analysis registry, not a runtime artifact |
-| Full | `npm run verify` | Syntax, contracts and index before commit/release |
+| UI integrity | `npm run ui:check` | Hash source/build script and embedded presentation output; no installed dependencies needed |
+| Full | `npm run verify` | UI integrity, syntax, contracts and index before commit/release |
 | Diff | `git diff --check` | Whitespace/conflict hygiene |
 
 ## Test ownership
@@ -18,6 +19,7 @@ updated: 2026-10-18
 - `worker-behavior.test.mjs`: proxy/subscription/authentication/retired-OCI preservation, unchanged upstream form markup and fixed font `ASSETS` dispatch without KV access.
 - `frontend-contract.test.mjs`: 47 component contracts, classification comments, stable locators, input specificity, iframe warning surfaces, forbidden business hooks and invalid repeated pseudo-elements; neutral arc action policy, sidebar row/filter geometry and full-viewport loader gate/position.
 - `frontend-loading.test.mjs`: generated browser-script syntax; real font headers; initial GET/body tracking without altering request options or original Response; write exclusion/fetch restoration; template fragments without head/body, iframe DOM-ready/null-body guard and pagehide observer release; stable section slots before/after async usage insertion; actual neutral classification without changing disabled/handlers, leaf/group/empty filtering and scrollspy reading-origin/page-bottom behavior.
+- `frontend-ui.test.mjs`: original SharedLayoutBg hash, source spring/stagger/width values, stable native anchors, label exit mounting and select native event/validity boundaries (same selection emits nothing, changed selection emits one bubbling input/change pair, disabled selection does not change).
 - `frontend-index.test.mjs`: route and locator registry plus absence of business hooks in the injection layer.
 - `version-ping.browser.mjs`: optional, user-invoked standalone browser helper using an existing `BROWSER_MODULE_ROOT`; no Sub2API/Tailwind dependency. Not part of `npm run verify` and not executed in this audit.
 

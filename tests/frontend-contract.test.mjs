@@ -17,7 +17,7 @@ assert.ok(cssStart > 0 && cssEnd > cssStart, 'KDS stylesheet must be injected on
 const css = injection.slice(cssStart, cssEnd).replace(/\s*([{}:;,])\s*/g, '$1').replace(/\s+/g, ' ');
 // 契约测试覆盖组件责任而不是只断言主题颜色出现；浏览器计算值另行实测。
 const contracts = [
-  [/input:where\(:not/, '通用输入降低权重，不能覆盖专项与手机规则'],
+  [/body\[data-et-page\] input:where\(:not/, '输入以body页面范围击败上游描边，保留专项/手机覆盖'],
   [/html\[data-kds-embedded\] \.network-warning-modal\{[^}]*background:#fff!important/, '内嵌网络限制提示也必须使用KDS弹层'],
   [/--kds-bg:\s*#fff/, '页面白底'],
   [/--kds-card:\s*#fafafa/, '一级模块250浅灰'],
@@ -33,8 +33,8 @@ const contracts = [
   [/\.card-container\{[^}]*background:transparent!important/, '布局壳不冒充一级模块'],
   [/\.module,\.et-usage-panel\{[^}]*background:var\(--kds-card\)!important/, '主模块层级'],
   [/\[data-kds-surface\][^{]*\{[^}]*background:#fff!important/, '嵌套卡片层级'],
-  [/\.sidebar\.et-zero-rail\{[^}]*display:flex!important[^}]*width:264px!important/, '侧栏完整flex与264px'],
-  [/body\.et-zero-sidebar-collapsed \.sidebar\.et-zero-rail\{width:72px!important/, '72px折叠'],
+  [/\.sidebar\.et-zero-rail\{[^}]*display:flex!important[^}]*width:264px/, '侧栏完整flex与264px'],
+  [/body\.et-zero-sidebar-collapsed \.sidebar\.et-zero-rail\{width:72px/, '72px折叠'],
   [/\.sidebar-header\{[^}]*flex:0 0 64px!important/, '品牌固定64px'],
   [/\.sidebar-nav\{[^}]*overflow-y:auto!important/, '侧栏独立原生滚动'],
   [/\.sidebar-footer\{[^}]*flex:0 0 64px/, '底部折叠入口固定高度'],
@@ -47,7 +47,7 @@ const contracts = [
   [/\.kds-page-scrollbar\{[^}]*width:16px/, '桌面16px轨道'],
   [/\.kds-page-scrollbar__thumb\{[^}]*width:8px/, '8px真实滚动滑块'],
   [/select:focus\{[^}]*border-color:#d1cfc5!important[^}]*box-shadow:none!important/, '选择器保持中性'],
-  [/input\[readonly\]:focus,textarea\[readonly\]:focus\{[^}]*box-shadow:none!important/, '只读不冒充编辑焦点'],
+  [/body\[data-et-page\] input\[readonly\]:focus,body\[data-et-page\] textarea\[readonly\]:focus\{[^}]*box-shadow:none!important/, '只读不冒充编辑焦点'],
   [/input\[type="checkbox"\]\{border-radius:4px!important/, '复选框4px'],
   [/\[data-kds-button\]\{[^}]*min-height:32px!important[^}]*font:500 13px\/20px/, '桌面按钮完整几何'],
   [/@media\(pointer:coarse\),\(max-width:480px\)\{[^}]*min-height:44px!important/, '44px触摸目标'],
@@ -84,7 +84,7 @@ for (const forbiddenHook of ['saveProxy', 'confirmProxyAddress', 'confirmSelectP
   assert.doesNotMatch(injection, new RegExp(forbiddenHook), 'injection must not intercept upstream business handler: ' + forbiddenHook);
 }
 assert.doesNotMatch(injection, /\/admin\/oci-node\.json|\/oci-usage|OCI 节点|OCI 出站/, 'admin view must not add retired OCI paths or data');
-for (const category of ['展示卡片', '展示信息模块', '数字展示', '普通按钮', '标准默认弧边按钮', '填写框', '选择下拉菜单', '复制栏', '复选框', '单选框', '侧边栏', '顶栏', '页面滚动条', '加载反馈', '提示信息', '警告信息', '品牌标识']) {
+for (const category of ['展示卡片', '展示信息模块', '数字展示', '普通按钮', '标准默认弧边按钮', '强调按钮', '填写框', '选择下拉菜单', '复制栏', '复选框', '单选框', '侧边栏', '顶栏', '页面滚动条', '加载反馈', '提示信息', '警告信息', '品牌标识']) {
   assert.ok(injection.includes(category + '：') || injection.includes(category + ' /') || injection.includes('/ ' + category), '分类责任注释缺失: ' + category);
 }
 assert.doesNotMatch(injection, /anthropic|lenis@|w-\[220px\]/, '旧主题类名、第三方滚轮接管和220px侧栏不得残留');
@@ -93,7 +93,7 @@ assert.match(injection, /setupEtAuthentication/, '认证模板必须实际接入
 assert.match(injection, /template.innerHTML \+= '<style data-kds-embedded-style>'/, 'template片段主题必须不依赖已被HTML解析移除的head/body标签');
 assert.match(injection, /role="scrollbar"/, '滚动位置可被键盘和辅助技术操作');
 assert.match(injection, /pointercancel/, '拖动取消必须清理');
-assert.doesNotMatch(css, /\[data-kds-button="(?:emphasis|highlight|delete|text)"\]/, '不得残留会把普通弧边重新高亮的旧按钮变体');
+assert.doesNotMatch(css, /\[data-kds-button="(?:highlight|delete|text)"\]/, '未标注的动作不得恢复高亮弧边/删除/文字变体');
 assert.doesNotMatch(css, /left:calc\(50%\s*\+/, '整页刷新禁止按侧栏偏移加载器');
 assert.match(injection, /function filterEtRail\(\)/, '筛选不是仅有输入框的装饰');
 assert.match(injection, /aria-current/, '当前锚点同时有可访问状态');

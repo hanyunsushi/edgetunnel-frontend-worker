@@ -1,0 +1,17 @@
+{
+  "source": "kreeper-first-design-system/assets/components/sidebar-motion-react.tsx",
+  "sha256": "e56cae6982cfb882e42fd1c6b8134edcb395004f09db05aa0b61f492d54fe5d2",
+  "sharedLayoutSha256": "03d6819cbff8e9c11cf7115fee05514872ea67df23acb8e9af3524c8a00651b8",
+  "versions": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "framer-motion": "14.3.0"
+  },
+  "adaptation": [
+    "Vue leaf bridge replaced by React text/static SVG",
+    "Leaf anchor retains EdgeTunnel locator and navigation",
+    "Label content remains mounted during closed variants",
+    "Static group metadata maps existing filter sections"
+  ],
+  "business": "No QingZhou store, account, API or new routes"
+}

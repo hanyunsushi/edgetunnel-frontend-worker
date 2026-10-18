@@ -1,0 +1,57 @@
+/* 侧边栏 / 组件绘制动画：补齐源Motion树用到的utility几何，不引入Tailwind全局样式。 */
+.sidebar[data-kds-motion] { transition:none!important; contain:inline-size }
+.sidebar[data-kds-motion] .relative { position:relative }
+.sidebar[data-kds-motion] .absolute { position:absolute }
+.sidebar[data-kds-motion] .inset-y-0 { top:0; bottom:0 }
+.sidebar[data-kds-motion] .pointer-events-none { pointer-events:none }
+.sidebar[data-kds-motion] .z-10 { z-index:10 }
+.sidebar[data-kds-motion] .h-full { height:100% }
+.sidebar[data-kds-motion] .w-full { width:100% }
+.sidebar[data-kds-motion] .sidebar-motion-list { margin:0; padding:0; list-style:none }
+.sidebar[data-kds-motion] .sidebar-hover-projection,.sidebar[data-kds-motion] .sidebar-active-projection { background:var(--kds-subtle) }
+.sidebar[data-kds-motion] .et-zero-rail-link { position:relative; margin:0!important; overflow:visible!important }
+.sidebar[data-kds-motion] .et-zero-rail-link:hover,.sidebar[data-kds-motion] .et-zero-rail-link.is-active { background:transparent!important }
+.sidebar[data-kds-motion] .et-zero-rail-link[aria-current="location"] { font-weight:600!important }
+.sidebar[data-kds-motion] .et-zero-rail-link[aria-current="location"] .sidebar-initial { color:var(--kds-accent) }
+.sidebar[data-kds-motion] .sidebar-label { position:absolute; top:6px; left:36px; width:190px; height:20px; clip-path:none; overflow:hidden; pointer-events:none; z-index:2 }
+.sidebar[data-kds-motion] .sidebar-initial { position:relative; z-index:2 }
+.sidebar[data-kds-motion] .n-menu-item-group-title { height:auto; display:block }
+body.et-zero-sidebar-collapsed .sidebar[data-kds-motion] .n-menu-item-group-title { display:flex; height:16px; align-items:center; justify-content:center }
+body[data-kds-motion-ready] .page-wrapper { margin-left:var(--kds-sidebar-width,264px)!important; transition:none!important }
+body[data-kds-motion-ready] .et-zero-topbar { left:var(--kds-sidebar-width,264px); transition:none }
+/* 选择下拉菜单：触发器为中性1px边线，面板16px、内距12，选项40px/8px，不使用原生操作系统菜单。 */
+.kds-select { position:relative; display:inline-flex; flex:1 1 auto; width:100%; min-width:0; max-width:100%; vertical-align:middle }
+.kds-select[hidden] { display:none!important }
+body[data-et-page] select[data-kds-select] { position:absolute!important; width:1px!important; min-height:1px!important; height:1px!important; padding:0!important; border:0!important; margin:0!important; opacity:0!important; clip-path:inset(50%); pointer-events:none }
+.kds-select-trigger {
+  display:flex; align-items:center; gap:8px; justify-content:space-between;
+  width:100%; min-width:0; min-height:34px; padding:6px 12px;
+  border:1px solid #d1cfc5; border-radius:18px; background:#fff; color:var(--kds-text);
+  font:400 14px/20px var(--et-font-sans); text-align:left; cursor:pointer;
+  box-shadow:none; outline:none; transform:none;
+  transition:background-color .25s var(--kds-ease),border-color .25s var(--kds-ease)
+}
+.kds-select-trigger:hover,.kds-select-trigger:focus,.kds-select-trigger[aria-expanded="true"] { border:1px solid #d1cfc5; background:#fff; box-shadow:none; outline:none }
+.kds-select-trigger:focus-visible { outline:2px solid var(--kds-accent); outline-offset:-3px }
+.kds-select-trigger:disabled { opacity:.5; cursor:not-allowed }
+.kds-select-value { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0 }
+.kds-select-chevron { width:6px; height:6px; margin:0 3px 3px; border-right:1.5px solid var(--kds-text-3); border-bottom:1.5px solid var(--kds-text-3); transform:rotate(45deg); flex:none; transition:transform .2s var(--kds-ease) }
+.kds-select-trigger[aria-expanded="true"] .kds-select-chevron { transform:translateY(3px) rotate(225deg) }
+.kds-select-menu { position:fixed; z-index:2000; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:12px; border:1px solid var(--kds-border); border-radius:16px; background:#fff; box-shadow:0 4px 24px rgba(0,0,0,.05); color:var(--kds-text); font:400 14px/20px var(--et-font-sans); transform-origin:top }
+.kds-select-option { position:relative; display:flex; align-items:center; min-height:40px; padding:8px 12px; border-radius:8px; cursor:pointer; overflow-wrap:anywhere; line-height:1.45 }
+.kds-select-option>span { position:relative; z-index:1; white-space:normal }
+.kds-select-option::before { content:''; position:absolute; inset:3px; border-radius:8px; background:transparent }
+.kds-select-option.is-pending::before,.kds-select-option[aria-selected="true"]::before { background:var(--kds-subtle) }
+.kds-select-option[aria-disabled="true"] { opacity:.4; cursor:not-allowed }
+.kds-select-group { padding:8px 12px 4px; color:var(--kds-text-3); font:500 12px/16px var(--et-font-sans) }
+@media(max-width:768px) {
+  body[data-kds-motion-ready] .page-wrapper { margin-left:0!important }
+  body[data-kds-motion-ready] .et-zero-topbar { left:0 }
+  .sidebar[data-kds-motion] .sidebar-label { width:220px }
+  body.et-zero-sidebar-collapsed .sidebar[data-kds-motion] .n-menu-item-group-title { height:auto; display:block }
+}
+@media(pointer:coarse),(max-width:480px) {
+  .kds-select-trigger { min-height:44px; font-size:16px }
+  .kds-select-option { min-height:44px }
+}
+@media(prefers-reduced-motion:reduce) { .kds-select-trigger,.kds-select-chevron { transition:none } }

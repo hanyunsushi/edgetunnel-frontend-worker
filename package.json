@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "check": "node --check _worker.js",
-    "test": "node tests/worker-behavior.test.mjs && node tests/frontend-contract.test.mjs && node tests/frontend-loading.test.mjs && node tests/frontend-index.test.mjs",
+    "test": "node tests/worker-behavior.test.mjs && node tests/frontend-contract.test.mjs && node tests/frontend-loading.test.mjs && node tests/frontend-ui.test.mjs && node tests/frontend-index.test.mjs",
     "index:build": "node tools/build-frontend-index.mjs",
-    "verify": "npm run check && npm test && npm run index:build"
+    "ui:build": "node tools/build-kreeper-ui.mjs",
+    "ui:check": "node tools/build-kreeper-ui.mjs --check",
+    "verify": "npm run ui:check && npm run check && npm test && npm run index:build"
   },
   "engines": {
     "node": ">=20"
