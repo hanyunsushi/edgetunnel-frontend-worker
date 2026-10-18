@@ -25,7 +25,7 @@ updated: 2026-10-18
 
 ## Visual/runtime evidence
 
-[Frontend Design Audit](frontend-design-audit.md) separates the current 1167/390/360px correction measurements from earlier six-viewport baseline evidence and limitations. CSS strings, build success and HTTP 200 are not visual proof. Read the rendered DOM, inspect actual geometry/typography/focus/overflow and capture screenshots after readiness.
+[Frontend Design Audit](frontend-design-audit.md) separates the current 1167/390/360px correction measurements from earlier six-viewport baseline evidence and limitations. CSS strings, build success and HTTP 200 are not visual proof. Read the rendered DOM and inspect actual geometry/typography/focus/overflow after readiness. Report measurements, interaction results and limitations in text; follow the user's no-screenshot/no-video rule in [Project Rules](../../AGENTS.md).
 
 Use CUA browser tools for this agent's interaction tests. Local fixture data never establishes production authentication, real saves, third-party API success or proxy availability. Do not mask upstream probe errors to manufacture a clean console; distinguish them from injection exceptions.
 

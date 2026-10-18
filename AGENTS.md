@@ -41,4 +41,5 @@
 - 本项目采用 `kreeper-first-design-system`。新增/修改 UI 先读其 `SKILL.md`、`references/foundations.md`、`semantics.md`、`maintenance.md` 和受影响专页；不再沿用已退役的 Anthropic / IKB 主题。
 - 模板、CSS 和 JS 的视觉责任边界须有设计系统中文分类注释；未知分类须先拟名并请用户确认，不静默发明。拟实现偏离规范时主动提醒是否同步修改规范；修复实现缺陷不改写设计规范。
 - 同时验证桌面/手机、触摸目标、键盘和减少动态效果；字符串契约或 HTTP 200 不能替代真实浏览器验收。
+- 用户不需要截图、录屏或动图；不要生成或交付这些审计文件。浏览器验收仍需执行，以文字报告实际 DOM、计算样式、交互结果和验证限制。
 - 视觉相关字体允许通过固定白名单交给 Pages `ASSETS`；不得泛化为任意静态路径或影响认证、代理与 KV。生产包使用 `node tools/prepare-pages.mjs`，必须包含自托管字体及许可证。
