@@ -1,6 +1,6 @@
 ---
 title: Cloudflare Pages Deployment
-updated: 2026-10-18
+updated: 2026-10-20
 ---
 
 # Cloudflare Pages Deployment
@@ -51,7 +51,7 @@ These values are encrypted Pages secrets and are not stored in this repository. 
 
 ## Current Release Gate
 
-The current frontend release remains unpublished. A retry of `e35d730` using Wrangler returned HTTP 400 and `8000119`; the signed-in dashboard also rejected Save and Deploy with the same Pages-project-blocked message after all nine files uploaded successfully. Account membership and the `pages:write` grant were verified, and the existing deployment and bindings remain unchanged. This establishes a rejected publication through both supported interfaces, not an account-wide ban or an outage of existing Workers or deployments. The API and dashboard do not disclose the reason or full restriction scope. The [Project Authority](../../agent.md#生产部署与回滚) owns the exact evidence and platform investigation requirement. A successful upload or Worker compile does not establish a successful release; rebuild the clean upload directory for any further authorized attempt because the temporary folder and zip were removed.
+The current frontend release remains unpublished. The 2026-10-20 retry of `cf1ca6c` passed full verification, asset upload and Worker compilation, then returned `8000119` at deployment creation. The earlier signed-in dashboard attempt also rejected Save and Deploy with the same Pages-project-blocked message after all nine files uploaded successfully. The existing deployment and bindings remain unchanged, and `/login` remains reachable. This establishes rejected publication through both supported interfaces, not an account-wide ban or an outage of existing Workers or deployments. The API and dashboard do not disclose the reason or full restriction scope. The [Project Authority](../../agent.md#生产部署与回滚) owns the exact evidence and platform investigation requirement. A successful upload or Worker compile does not establish a successful release; rebuild the clean upload directory for any further authorized attempt because temporary upload artifacts were removed.
 
 The signed-in Blocked Content and Abuse Reports pages contain no entries, and visible Pages audit records add no rejection reason. The support-ticket list could not be opened because of a separate support-account linking error. These observations do not establish why deployment was blocked; the authority records their scope and limits.
 
