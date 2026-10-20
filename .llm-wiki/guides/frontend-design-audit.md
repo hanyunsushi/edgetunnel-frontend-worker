@@ -1,6 +1,6 @@
 ---
 title: Kreeper Frontend Design Audit
-updated: 2026-10-18
+updated: 2026-10-20
 sources:
   - _worker.js#注入前端页面
   - tests/frontend-contract.test.mjs
@@ -34,6 +34,19 @@ sources:
 - 360px菜单宽308px、左右26px，长项两行、无页面横溢。登录360px输入40px/16px/1px无shadow，登录按钮44px默认弧边。内嵌优选body标记embedded，选择器与数字输入复用同一1px规则，原网络限制保留。
 - 模拟低动态JavaScript分支实测折叠72px、标签transform none/opacity0；未改变操作系统偏好，不把它冒称CSS媒体偏好的真实设备验证。首屏慢GET仍以完整1167×816视口中心(583.5,408)显示20px点阵，整壳隐藏。
 - 组件源、生成脚本、源/产物哈希、原请求/Response身份和业务保护由 `npm run verify` 验证。源码检查不代替浏览器证据，fixture不证明生产认证、真实保存、第三方网络探测或代理可用。
+
+## 源码增量与依赖核对
+
+以 `f447299` 工作树对照视觉重构前 `0d61f7f` 和生产源码 `43cdfd5`：
+
+- `_worker.js` 在 `注入前端页面` 以外，除 9 行固定字体/许可证分发外逐字节相同；认证、代理、订阅、KV、QingZhou 回传及其他业务逻辑没有本轮差异。已有 Cloudflare 统计配置的读取、保存和清除函数也与两基线一致。
+- 本轮并非纯 CSS：引入 357077 字节的 React/React DOM/Framer Motion 前端脚本，以及 12486 字节的组件 CSS；侧栏外还有原生 select 的表现桥、首屏 GET 准备观察器与可访问性交互。完整 Worker 为 931368 字节，生产基线为 467777 字节。该体积成本不能描述为“没有加运行时代码”。主页面与独立优选 iframe 复用同一脚本，模板字符串也携带其内容。
+- 使用现存固定版本依赖在内存中重建，可执行脚本逐字节一致；许可段包含全部 6 个打包依赖，只有许可排列随安装路径变化。依赖为 React19.2.0、React DOM19.2.0、Framer Motion14.3.0、motion-dom14.3.0、motion-utils14.1.1、scheduler0.27.0，构建器为 esbuild0.25.12；没有引入青舟业务模块。
+- 打包脚本内未检出 fetch、sendBeacon、XMLHttpRequest、WebSocket、eval、new Function、document.cookie、本地存储或 serviceWorker 的调用字面量；手写注入层相对基线未增加外部请求地址，撤掉 Lenis CDN 下载。SVG/XML 命名空间和库版权/错误文档 URL 不是数据接收接口。此项是源码差异与构建核对，不作绝对安全保证或生产流量结论。
+- 首屏观察器仅跟踪三个同源 GET 的响应克隆终态，不发起额外请求，不记录响应内容；写入参数、原响应和旧统计保存函数保持原样。生产打包仍只有 Worker、三份字体、四份许可证和路由文件；临时媒体、审计文档、测试与索引不在发布目录。
+- 入口旁的多语言“自称安全”长注释和“查杀特征码”段在 2026-05-20 的 `c0404a5` 已存在，本轮未新增或改动；注释的自我声明不能作为安全或平台合规证据。是否与 Pages `8000119` 有关没有证据。
+
+本次完整 `npm run verify` 通过；只读重建未写回 Worker、未生成新审计附件，也未重新部署。
 
 ## 区域逐项责任
 
