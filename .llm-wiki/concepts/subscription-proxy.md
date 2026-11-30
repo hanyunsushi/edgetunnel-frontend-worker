@@ -1,6 +1,6 @@
 ---
 title: Subscription and Proxy Semantics
-updated: 2026-09-20
+updated: 2026-11-30
 sources:
   - _worker.js
   - tests/worker-behavior.test.mjs
@@ -65,6 +65,10 @@ Mihomo ignores one upstream `ProxyMedia.list` Amazon `URL-REGEX` rule because th
 ## Save Workflow
 
 Online optimization writes candidate values into the custom-address field and marks the subscription section modified. The user must still invoke the subscription save action to persist `/admin/ADD.txt`.
+
+A plain custom address pins the client dial target, not the Worker egress. When one VLESS-over-WebSocket node requires an explicit egress, the custom list can hold a full share URI for just that entry. Keep the verified address, TLS SNI and WebSocket Host, and put the per-node override in the WebSocket path query, not in the outer share-URI query. Use the existing mixed-subscription UUID placeholder rather than persisting a live credential. Do not change the deployment-wide fallback to fix one entry.
+
+For an imported QingZhou profile, confirm the corrected path in Edge mixed output, then in the QingZhou subscription used by the client. A client refresh cannot pull a new copy of the upstream source before QingZhou refreshes that source. See the [operation and validation boundary](../../agent.md#运行态与事故模式).
 
 The injected admin page restores the `反代优选列表 v4` online-optimization library from `https://raw.githubusercontent.com/cmliu/ACL4SSR/main/baipiao.txt`; it is added to the upstream iframe template before initialization and uses the existing import, latency, speed, selection, and save flow.
 
