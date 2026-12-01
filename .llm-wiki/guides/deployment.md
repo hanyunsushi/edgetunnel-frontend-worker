@@ -51,7 +51,9 @@ These values are encrypted Pages secrets and are not stored in this repository. 
 
 ## Current Release Gate
 
-The upstream compatibility release remains unpublished. Cloudflare Pages rejected deployment creation with `8000119` after asset preparation and Worker compilation succeeded. The preflight and post-attempt canonical deployment, latest deployment and production configuration match. Exact source, checks, and the previous dashboard result are maintained in the [Project Authority](../../agent.md#生产部署与回滚). Asset upload and compilation are not proof of deployment; rebuild the clean upload directory for any further authorized attempt.
+The upstream compatibility release is deployed only to the isolated replacement candidate, not to `edge.kreeper.cc`. The original project rejected deployment creation with `8000119` after asset preparation and Worker compilation succeeded. See the [Project Authority](../../agent.md#生产部署与回滚) for verified deployment and cutover status. A successful asset upload or Worker compile is not proof of deployment.
+
+Validate a replacement with a separate KV namespace and throwaway credentials, with production QingZhou callbacks disabled. Before a domain cutover, verify the original node UUID, production secret sources and runtime binding targets. A staging login and subscription do not validate production credentials, geographic egress or usage accounting. Keep the previous project available as the rollback target until the new production hostname passes those checks.
 
 The signed-in Blocked Content and Abuse Reports pages contain no entries, and visible Pages audit records add no rejection reason. The support-ticket list could not be opened because of a separate support-account linking error. These observations do not establish why deployment was blocked; the authority records their scope and limits.
 
