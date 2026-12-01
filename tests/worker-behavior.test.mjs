@@ -36,6 +36,7 @@ const context = {
 	Request,
 	FormData,
 	Blob,
+	AbortController,
 	atob,
 	btoa,
 	setTimeout,
@@ -218,6 +219,60 @@ const globalConfig = await readConfigFromKV(makeConfig({ globalProxy: true }));
 assert.equal(globalConfig.反代.SOCKS5.全局, true, 'global SOCKS5 setting must be preserved');
 assert.equal(globalConfig.完整节点路径, '/socks5://142.54.239.1:4145');
 assert.match(decodeURIComponent(globalConfig.LINK), /path=\/socks5:\/\/142\.54\.239\.1:4145/);
+
+assert.equal(nonGlobalConfig.ALPN, '', 'legacy settings must not force ALPN');
+assert.equal(new URL(nonGlobalConfig.LINK).searchParams.has('alpn'), false);
+assert.equal(nonGlobalConfig.连接复用.启用, false, 'multiplexing must stay opt-in');
+
+const identity = '12345678-1234-4234-9234-123456789abc';
+const nodeHost = 'creeperxladders.pages.dev';
+const nodeSettings = makeConfig();
+nodeSettings.ALPN = ' h2,http/1.1 ';
+nodeSettings.优选订阅生成.本地IP库.随机IP = false;
+nodeSettings.连接复用 = { 启用: true, xmux: { maxConnections: 6 } };
+const testCtx = { waitUntil() {} };
+const { store: nodeStore, kv: nodeKV } = createKV(nodeSettings);
+const nodeEnv = { ADMIN: 'test-admin', UUID: identity, PROXYIP: 'auto', KV: nodeKV };
+const pinnedPath = '/custom?proxyip=203.0.113.9%3A443';
+const customUri = `vless://00000000-0000-4000-8000-000000000000@203.0.113.8:443?security=tls&type=ws&host=creeperxladders.pages.dev&sni=creeperxladders.pages.dev&path=${encodeURIComponent(pinnedPath)}#Pinned-egress`;
+await nodeKV.put('ADD.txt', `198.51.100.2:443#Generated\n${customUri}`);
+const nodeToken = (await context.__testAPI.读取config_JSON(nodeEnv, nodeHost, identity)).优选订阅生成.TOKEN;
+const versionResponse = await context.__workerDefault.fetch(withCf(new Request(`https://${nodeHost}/version?uuid=${identity}`)), nodeEnv, testCtx);
+assert.equal((await versionResponse.json()).Version, 20261110232646, 'the existing version API stays numeric');
+
+for (const transport of ['ws', 'grpc', 'xhttp']) {
+	nodeSettings.传输协议 = transport;
+	await nodeKV.put('config.json', JSON.stringify(nodeSettings));
+	const configBeforeRead = nodeStore.get('config.json');
+	const config = await context.__testAPI.读取config_JSON(nodeEnv, nodeHost, identity);
+	assert.equal(nodeStore.get('config.json'), configBeforeRead, 'reading legacy or new options must not rewrite stored settings');
+	const panel = new URL(config.LINK);
+	const mixed = await context.__workerDefault.fetch(withCf(new Request(`https://${nodeHost}/sub?b64&token=${nodeToken}`, { headers: { 'User-Agent': 'Shadowrocket/2.2' } })), nodeEnv, testCtx);
+	assert.equal(mixed.status, 200);
+	const links = atob(await mixed.text()).split('\n');
+	const generated = new URL(links.find(link => link.endsWith('#Generated')));
+	const pinned = links.find(link => link.endsWith('#Pinned-egress'));
+	assert.equal(pinned, customUri.replace('00000000-0000-4000-8000-000000000000', identity), 'custom complete node link must preserve the per-node route and parameters');
+	for (const link of [panel, generated]) {
+		assert.equal(link.searchParams.get('alpn'), 'h2,http/1.1');
+		assert.equal(link.searchParams.get('type'), transport);
+		if (transport !== 'xhttp') {
+			assert.equal(link.searchParams.has('extra'), false, 'must not add xmux to WS or gRPC');
+			continue;
+		}
+		assert.deepEqual(JSON.parse(link.searchParams.get('extra')).xmux, {
+			maxConnections: 6, maxConcurrency: 0, cMaxReuseTimes: 0,
+			hMaxRequestTimes: 0, hMaxReusableSecs: 3600, hKeepAlivePeriod: 0
+		});
+		const extra = JSON.parse(link.searchParams.get('extra'));
+		assert.equal(extra.xPaddingHeader, identity.slice(1, 7));
+		assert.equal(extra.xPaddingKey, `_${identity.slice(25, 31)}`);
+	}
+}
+delete nodeSettings.连接复用;
+await nodeKV.put('config.json', JSON.stringify(nodeSettings));
+const optOut = new URL((await context.__testAPI.读取config_JSON(nodeEnv, nodeHost, identity)).LINK);
+assert.equal('xmux' in JSON.parse(optOut.searchParams.get('extra')), false, 'old XHTTP configurations must not turn mux on');
 
 const edgeCredential = await context.__testAPI.校验Edge用户UUID('00000000-0000-402a-adc4-e557ecff1e44', 'test-secret');
 assert.equal(edgeCredential?.userID, 42n, 'Worker must decode the QingZhou-generated Edge user id');
@@ -463,11 +518,13 @@ const { kv: convertedKV } = createKV(convertedConfig);
 await convertedKV.put('ADD.txt', '104.19.54.22:443#US 官方优选 153ms\n198.41.223.42:443#US 官方优选 153ms');
 
 let capturedConvertUrl = null;
+let capturedConvertUA = null;
 const originalFetch = context.fetch;
-context.fetch = async (input) => {
+context.fetch = async (input, options) => {
 	const requestUrl = typeof input === 'string' ? input : input.url;
 	if (requestUrl.startsWith('https://subapi.example.test/sub?')) {
 		capturedConvertUrl = new URL(requestUrl);
+		capturedConvertUA = new Headers(options?.headers).get('User-Agent');
 		return new Response('proxies:\n  - name: "Existing node"\n    type: vless\n    server: example.com\n    port: 443\nproxy-groups:\n  - name: 🚀 节点选择\n    type: select\n    proxies:\n      - "Existing node"\n      - DIRECT\nrules:\n  - MATCH,🚀 节点选择\n', {
 			status: 200,
 			headers: { 'Content-Type': 'application/x-yaml; charset=utf-8' }
@@ -477,12 +534,13 @@ context.fetch = async (input) => {
 };
 
 try {
-	const convertedToken = (await readConfigFromKV(convertedConfig)).优选订阅生成.TOKEN;
+	const convertEnv = { ADMIN: 'test-admin', UUID: identity, PROXYIP: 'auto', KV: convertedKV };
+	const convertedToken = (await context.__testAPI.读取config_JSON(convertEnv, nodeHost, identity)).优选订阅生成.TOKEN;
 	const convertedResponse = await context.__workerDefault.fetch(
 		withCf(new Request(`https://creeperxladders.pages.dev/sub?token=${convertedToken}&clash`, {
 			headers: { 'User-Agent': 'ClashMetaForAndroid/2.10' }
 		})),
-		{ ADMIN: 'test-admin', UUID: '00000000-0000-4000-8000-000000000000', PROXYIP: 'auto', KV: convertedKV },
+		convertEnv,
 		{ waitUntil() {} }
 	);
 	assert.equal(convertedResponse.status, 200);
@@ -494,6 +552,9 @@ try {
 	assert.ok(sourceUrl.searchParams.get('token'), 'converter source URL must include its dedicated token');
 	assert.ok(sourceUrl.searchParams.get('cnIspCode'), 'converter source URL must keep operator context');
 	assert.equal(capturedConvertUrl.searchParams.get('list'), 'false', 'converter URL must preserve SUBLIST default');
+	assert.equal(capturedConvertUrl.searchParams.has('expand'), false, 'legacy config must keep the converter default');
+	assert.match(capturedConvertUA, /Uid\/0x000000 Version\/20261110232646$/);
+	assert.doesNotMatch(capturedConvertUA, /234567/, 'do not send UUID-derived markers to the converter');
 	const convertedText = await convertedResponse.text();
 	assert.doesNotMatch(convertedText, /140\.245\.43\.76:8881|💎 OCI|kreeper-oci-node|oci-node/i, 'converted Clash output must not contain the removed OCI node');
 	assert.match(convertedText, /- MATCH,🚀 节点选择/, 'converter output must preserve its rules');
@@ -506,12 +567,58 @@ try {
 		withCf(new Request(`https://creeperxladders.pages.dev/sub?token=${convertedToken}&clash`, {
 			headers: { 'User-Agent': 'ClashMetaForAndroid/2.10' }
 		})),
-		{ ADMIN: 'test-admin', UUID: '00000000-0000-4000-8000-000000000000', PROXYIP: 'auto', KV: convertedKV },
+		convertEnv,
 		{ waitUntil() {} }
 	);
 	assert.equal(changedResponse.status, 200);
 	const changedSourceUrl = new URL(capturedConvertUrl.searchParams.get('url'));
 	assert.notEqual(changedSourceUrl.searchParams.get('edgetunnelConfigVersion'), firstVersion, 'converter source version must change when ADD.txt changes');
+
+	convertedConfig.ALPN = 'h2';
+	convertedConfig.订阅转换配置.EXPAND = false;
+	await convertedKV.put('config.json', JSON.stringify(convertedConfig));
+	const explicitResponse = await context.__workerDefault.fetch(
+		withCf(new Request(`https://${nodeHost}/sub?token=${convertedToken}&clash`)), convertEnv, testCtx
+	);
+	assert.equal(explicitResponse.status, 200);
+	assert.equal(capturedConvertUrl.searchParams.get('expand'), 'false');
+	const explicitSourceVersion = new URL(capturedConvertUrl.searchParams.get('url')).searchParams.get('edgetunnelConfigVersion');
+	assert.notEqual(explicitSourceVersion, changedSourceUrl.searchParams.get('edgetunnelConfigVersion'), 'converter source version must change when ALPN changes');
+
+	convertedConfig.传输协议 = 'xhttp';
+	convertedConfig.连接复用 = { 启用: true, xmux: { maxConnections: 4 } };
+	async function getXhttpSourceVersion() {
+		await convertedKV.put('config.json', JSON.stringify(convertedConfig));
+		const response = await context.__workerDefault.fetch(
+			withCf(new Request(`https://${nodeHost}/sub?token=${convertedToken}&clash`)), convertEnv, testCtx
+		);
+		assert.equal(response.status, 200);
+		return new URL(capturedConvertUrl.searchParams.get('url')).searchParams.get('edgetunnelConfigVersion');
+	}
+	const xhttpSourceVersion = await getXhttpSourceVersion();
+	convertedConfig.连接复用.xmux.maxConnections = 6;
+	assert.notEqual(await getXhttpSourceVersion(), xhttpSourceVersion, 'converter source version must change when XHTTP mux settings change');
+} finally {
+	context.fetch = originalFetch;
+}
+
+const observedAgents = [];
+await nodeKV.put('ADD.txt', 'https://feed.example.test/ip.txt\nsub://generator.example.test');
+context.fetch = async (input, options) => {
+	const url = new URL(input);
+	observedAgents.push(new Headers(options?.headers).get('User-Agent'));
+	if (url.hostname === 'feed.example.test') return new Response('203.0.113.3:443#Feed');
+	if (url.hostname === 'generator.example.test') return new Response(btoa(customUri));
+	throw new Error(`unexpected feed origin: ${url.origin}`);
+};
+try {
+	const response = await context.__workerDefault.fetch(withCf(new Request(`https://${nodeHost}/sub?b64&token=${nodeToken}`)), nodeEnv, testCtx);
+	assert.equal(response.status, 200);
+	const result = atob(await response.text());
+	assert.match(result, /203\.0\.113\.3:443/);
+	assert.match(result, /203\.0\.113\.8:443/);
+	assert.equal(observedAgents.length, 2);
+	for (const ua of observedAgents) assert.match(ua, /^v2rayN\/edgetunnel .+ Uid\/0x000000 Version\/20261110232646$/);
 } finally {
 	context.fetch = originalFetch;
 }
