@@ -1,6 +1,6 @@
 ---
 title: Subscription and Proxy Semantics
-updated: 2026-11-30
+updated: 2026-12-02
 sources:
   - _worker.js
   - tests/worker-behavior.test.mjs
@@ -16,8 +16,17 @@ sources:
 
 - `b64` returns the Worker's direct mixed/base64 subscription. Shadowrocket user agents receive the same mixed VLESS nodes without the non-standard `ech=` URI hint; Clash and Sing-box retain their native ECH configuration patches.
 - Clash/Mihomo/Sing-box requests may delegate to `SUBAPI` and then call back to the direct subscription.
-- `edgetunnelConfigVersion` changes when relevant config, proxy paths, HOSTS or local `ADD.txt` changes.
-- Current upstream compatibility includes `cnIspCode` and `SUBLIST`.
+- `edgetunnelConfigVersion` changes when relevant config, proxy paths, HOSTS or local `ADD.txt` changes. It includes ALPN and, for XHTTP, connection-reuse settings.
+- Converter requests preserve `cnIspCode` and `SUBLIST`. `订阅转换配置.EXPAND` passes `expand=true/false` when explicitly configured. New configs default to `true`; existing configs without the key keep the converter's default.
+- Feed and converter User-Agents identify the compatibility version with a fixed `Uid/0x000000`, not a substring of a real UUID.
+
+## Transport Compatibility
+
+- A nonempty `ALPN` is included in generated non-Shadowsocks share links. An unset or blank value leaves those links unchanged. It does not rewrite already complete custom share links.
+- `连接复用.启用: true` adds `xmux` to generated XHTTP links only. `连接复用.xmux` can override the defaults (`maxConnections: 4`, `hMaxReusableSecs: 3600`, other fields zero). Legacy configs default to off; reading an existing config does not migrate stored KV.
+- The custom TLS client supports HTTPS proxies that request an optional client certificate by sending an empty certificate during the TLS 1.2 or 1.3 handshake. It does not present a client identity or support mandatory mTLS. This does not change egress selection.
+
+The selected upstream reference and release verification boundary are in the [project authority](../../agent.md#上游同步与上线边界).
 
 ## Responsibility Boundary
 
