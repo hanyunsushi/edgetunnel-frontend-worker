@@ -55,6 +55,10 @@ The upstream compatibility release runs only on the isolated replacement candida
 
 Validate a replacement with a separate KV namespace and throwaway credentials, with production QingZhou callbacks disabled. Before a domain cutover, verify the original node UUID, production secret sources and runtime binding targets. A staging login and subscription do not validate production credentials, geographic egress or usage accounting. Keep the previous project available as the rollback target until the new production hostname passes those checks.
 
+### Independent CFPilot test
+
+CFPilot is an independent comparison instance, not an EdgeTunnel replacement. Its control and data Pages projects share only their own KV; they must not use the existing EdgeTunnel KV or QingZhou credentials. Verify the public build on both planes, a protected API with a valid panel session, the generated subscription, and a real request through a node from that subscription. Test a region using a separately verified egress; an ingress domain or an HTTP 200 alone does not identify egress. See the [deployment evidence and limits](../../agent.md#cfpilot-隔离对照实例).
+
 The signed-in Blocked Content and Abuse Reports pages contain no entries, and visible Pages audit records add no rejection reason. The support-ticket list could not be opened because of a separate support-account linking error. These observations do not establish why deployment was blocked; the authority records their scope and limits.
 
 ## Last Verified Release
