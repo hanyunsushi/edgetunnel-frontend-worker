@@ -51,7 +51,7 @@ These values are encrypted Pages secrets and are not stored in this repository. 
 
 ## Current Release Gate
 
-The upstream compatibility release is deployed only to the isolated replacement candidate, not to `edge.kreeper.cc`. The original project rejected deployment creation with `8000119` after asset preparation and Worker compilation succeeded. See the [Project Authority](../../agent.md#生产部署与回滚) for verified deployment and cutover status. A successful asset upload or Worker compile is not proof of deployment.
+The upstream compatibility release runs only on the isolated replacement candidate. Both the original release and the replacement's production-configuration deployment were rejected with `8000119` after asset preparation and Worker compilation succeeded. The replacement's settings show the inherited production bindings, but its active deployment still uses the isolated configuration. Do not switch DNS based on saved project settings; require a new successful deployment and direct runtime verification. See the [Project Authority](../../agent.md#生产部署与回滚) for cutover status.
 
 Validate a replacement with a separate KV namespace and throwaway credentials, with production QingZhou callbacks disabled. Before a domain cutover, verify the original node UUID, production secret sources and runtime binding targets. A staging login and subscription do not validate production credentials, geographic egress or usage accounting. Keep the previous project available as the rollback target until the new production hostname passes those checks.
 
