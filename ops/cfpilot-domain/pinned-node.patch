@@ -1,0 +1,179 @@
+diff --git a/packages/worker-core/src/outbound/dial-options.ts b/packages/worker-core/src/outbound/dial-options.ts
+index 437b5de..83ecacf 100644
+--- a/packages/worker-core/src/outbound/dial-options.ts
++++ b/packages/worker-core/src/outbound/dial-options.ts
+@@ -44,0 +45 @@ export function buildDialOptions(
++    fixedRelay: config.fixedRelay,
+diff --git a/packages/worker-core/src/outbound/dial.ts b/packages/worker-core/src/outbound/dial.ts
+index 42dbe09..d476754 100644
+--- a/packages/worker-core/src/outbound/dial.ts
++++ b/packages/worker-core/src/outbound/dial.ts
+@@ -116,0 +117,2 @@ export interface DialOptions {
++  /** Explicit single-node relay. No direct, pool, or NAT64 fallback. */
++  fixedRelay?: { host: string; port: number }
+@@ -935,0 +938,7 @@ export async function dial(options: DialOptions): Promise<DialResult> {
++  if (options.fixedRelay) {
++    const { host, port } = options.fixedRelay
++    const result = await dialDirect({
++      ...options, hostname: host, port, deadline, nat64: undefined,
++    })
++    return { ...result, isRelay: true }
++  }
+diff --git a/packages/worker-core/src/pinned-node.ts b/packages/worker-core/src/pinned-node.ts
+new file mode 100644
+index 0000000..36aeebf
+--- /dev/null
++++ b/packages/worker-core/src/pinned-node.ts
+@@ -0,0 +1,21 @@
++import { isIpv4 } from './protocols/address'
++import { blockedTarget } from './outbound/guard'
++import type { NodeEntry } from './types'
++
++export const PH_NODE_PATH = '/cfpilot-ph'
++
++/** Parse one operator-configured public IPv4 and port, never request input. */
++export function pinnedEndpoint(value: unknown): { host: string; port: number } | null {
++  const m = /^([0-9.]+):([0-9]{1,5})$/.exec(String(value ?? '').trim())
++  if (!m || !isIpv4(m[1]!) || blockedTarget(m[1]!)) return null
++  const port = Number(m[2])
++  return port > 0 && port <= 65535 ? { host: m[1]!, port } : null
++}
++
++export function pinnedNode(value: unknown): NodeEntry | null {
++  const endpoint = pinnedEndpoint(value)
++  return endpoint && {
++    ip: endpoint.host, port: endpoint.port, remark: '🇵🇭 马尼拉（指定反代）',
++    colo: '', latency: 0, speed: 0, source: 'add', fixedWsPath: PH_NODE_PATH,
++  }
++}
+diff --git a/packages/worker-core/src/routes/control.ts b/packages/worker-core/src/routes/control.ts
+index 021a972..8672e7a 100644
+--- a/packages/worker-core/src/routes/control.ts
++++ b/packages/worker-core/src/routes/control.ts
+@@ -23,0 +24 @@ import { loadSubSecret, verifySubToken } from '../sub-token'
++import { pinnedNode } from '../pinned-node'
+@@ -165,0 +167,8 @@ async function handleSubscription(
++  const special = domain === 'cfpilot.kreeper.cc' ? pinnedNode(env.CFPILOT_PH_ENTRY) : null
++  if (special) {
++    if (renderGroups.length === 0 && renderNodes.length > 0) {
++      renderGroups = [{ key: 'official', name: '节点', entries: renderNodes }]
++    }
++    renderNodes = [...renderNodes, special]
++    renderGroups = [...renderGroups, { key: 'manual', name: '单节点出口', entries: [special] }]
++  }
+diff --git a/packages/worker-core/src/routes/data.ts b/packages/worker-core/src/routes/data.ts
+index 4f9c126..d8d1612 100644
+--- a/packages/worker-core/src/routes/data.ts
++++ b/packages/worker-core/src/routes/data.ts
+@@ -21,0 +22 @@ import { timingSafeEqual } from '../util'
++import { PH_NODE_PATH, pinnedEndpoint } from '../pinned-node'
+@@ -295,0 +297,8 @@ export async function routeDataPlane(
++  if (url.pathname === PH_NODE_PATH) {
++    const fixedRelay = pinnedEndpoint(env.CFPILOT_PH_EGRESS)
++    if (url.hostname !== 'cfpilot.kreeper.cc' || upgrade !== 'websocket' || !fixedRelay) return null
++    return await handleWebSocket(request, 'vless', {
++      ...config, fixedRelay, relayRedialMax: 0, aggressiveRedial: false,
++    }, [], ctx)
++  }
++
+diff --git a/packages/worker-core/src/sub-engine.ts b/packages/worker-core/src/sub-engine.ts
+index 89d185d..2d9ed3b 100644
+--- a/packages/worker-core/src/sub-engine.ts
++++ b/packages/worker-core/src/sub-engine.ts
+@@ -1499,0 +1500 @@ function portsForEntry(entry: NodeEntry, ctx: RenderContext): number[] {
++  if (entry.fixedWsPath) return [entry.port]
+@@ -1555 +1556 @@ export function vlessUri(
+-  const path = transport === 'xhttp' ? ctx.config.xhttpPath : ctx.config.wsPath
++  const path = transport === 'xhttp' ? ctx.config.xhttpPath : (entry.fixedWsPath ?? ctx.config.wsPath)
+@@ -1723 +1724 @@ export function renderClash(ctx: RenderContext): string {
+-              `      path: ${yamlQuote(ctx.config.wsPath)}`,
++              `      path: ${yamlQuote(entry.fixedWsPath ?? ctx.config.wsPath)}`,
+@@ -1729 +1730 @@ export function renderClash(ctx: RenderContext): string {
+-        if (wantXhttp) {
++        if (wantXhttp && !entry.fixedWsPath) {
+@@ -1756 +1757 @@ export function renderClash(ctx: RenderContext): string {
+-        if (wantTrojan) {
++        if (wantTrojan && !entry.fixedWsPath) {
+@@ -1982 +1983 @@ export function renderSingbox(ctx: RenderContext): string {
+-        if (wantTrojan) members.push(trojanTag)
++        if (wantTrojan && !entry.fixedWsPath) members.push(trojanTag)
+@@ -1990 +1991 @@ export function renderSingbox(ctx: RenderContext): string {
+-          transport: { type: 'ws', path: ctx.config.wsPath, headers: { Host: ctx.domain } },
++          transport: { type: 'ws', path: entry.fixedWsPath ?? ctx.config.wsPath, headers: { Host: ctx.domain } },
+@@ -1992 +1993 @@ export function renderSingbox(ctx: RenderContext): string {
+-        if (wantTrojan) outbounds.push({
++        if (wantTrojan && !entry.fixedWsPath) outbounds.push({
+@@ -2075 +2076 @@ function surgeProxy(
+-  const rawPath = variant === 'trojan' ? ctx.config.trojanPath : ctx.config.wsPath
++  const rawPath = variant === 'trojan' ? ctx.config.trojanPath : (entry.fixedWsPath ?? ctx.config.wsPath)
+@@ -2103,0 +2105 @@ export function renderSurge(ctx: RenderContext): string {
++          if (entry.fixedWsPath && variant !== 'vless-ws') continue
+@@ -2154,0 +2157 @@ export function renderBase64(ctx: RenderContext): string {
++          if (entry.fixedWsPath && variant !== 'vless-ws') continue
+diff --git a/packages/worker-core/src/types.ts b/packages/worker-core/src/types.ts
+index 16512af..2f0cce9 100644
+--- a/packages/worker-core/src/types.ts
++++ b/packages/worker-core/src/types.ts
+@@ -109,0 +110,2 @@ export interface UserConfig {
++  /** Server-side override for the isolated pinned-node route. */
++  fixedRelay?: { host: string; port: number }
+@@ -382,0 +385,2 @@ export interface NodeEntry {
++  /** Dedicated authenticated VLESS/WS route; never renders another protocol. */
++  fixedWsPath?: string
+diff --git a/packages/worker-core/test/dedicated-pinned-node.test.ts b/packages/worker-core/test/dedicated-pinned-node.test.ts
+new file mode 100644
+index 0000000..f7fdd77
+--- /dev/null
++++ b/packages/worker-core/test/dedicated-pinned-node.test.ts
+@@ -0,0 +1,51 @@
++import { expect, it, vi } from 'vitest'
++import { DEFAULT_CONFIG } from '../src/config'
++import { pinnedEndpoint, pinnedNode, PH_NODE_PATH } from '../src/pinned-node'
++import { renderSubscription, type RenderContext } from '../src/sub-engine'
++
++const onlyHost = '9.9.9.9'
++let reject = false
++const attempted: string[] = []
++vi.mock('cloudflare:sockets', () => ({
++  connect: ({ hostname }: { hostname: string }) => {
++    attempted.push(hostname)
++    return {
++      opened: reject ? Promise.reject(new Error('unavailable')) : Promise.resolve(),
++      readable: new ReadableStream(),
++      writable: new WritableStream(),
++      close: async () => {},
++    }
++  },
++}))
++
++it('validates the dedicated entry and renders it only as its own WS node', () => {
++  expect(pinnedEndpoint('127.0.0.1:443')).toBeNull()
++  expect(pinnedEndpoint('9.9.9.9:65536')).toBeNull()
++  expect(pinnedEndpoint('private.example:443')).toBeNull()
++  const node = pinnedNode('9.9.9.9:443')!
++  const ctx: RenderContext = {
++    nodes: [node, { ...node, ip: '8.8.8.8', fixedWsPath: undefined, remark: 'ordinary' }],
++    config: { ...DEFAULT_CONFIG, wsPath: '/ordinary', subVariants: 'vless-ws,vless-xhttp,trojan', enableXhttp: true, enableTrojan: true },
++    domain: 'cfpilot.kreeper.cc', port: 443, ports: [443, 8443], protocol: 'both', transport: 'both',
++  }
++  const lines = atob(renderSubscription('base64', ctx).body).split('\n').map((s) => new URL(s))
++  const pinned = lines.filter((n) => n.hostname === onlyHost)
++  expect(pinned).toHaveLength(1)
++  expect(pinned[0]!.searchParams.get('path')).toBe(PH_NODE_PATH)
++  expect(pinned[0]!.searchParams.get('type')).toBe('ws')
++  expect(lines.filter((n) => n.hostname === '8.8.8.8')).toHaveLength(6)
++  for (const format of ['clash', 'singbox', 'surge'] as const) {
++    expect(renderSubscription(format, ctx).body).toContain(PH_NODE_PATH)
++  }
++})
++it('connects only to the pinned relay, including when it fails', async () => {
++  const { dial } = await import('../src/outbound/dial')
++  const options = {
++    hostname: 'example.net', port: 443, fixedRelay: { host: onlyHost, port: 443 },
++    relayPool: { userEntries: '8.8.8.8:443', useBuiltin: true }, resolvePreferred: true,
++  }
++  expect((await dial(options)).isRelay).toBe(true)
++  reject = true
++  await expect(dial(options)).rejects.toThrow()
++  expect(attempted).toEqual([onlyHost, onlyHost])
++})
