@@ -55,26 +55,6 @@ The upstream compatibility release runs only on the isolated replacement candida
 
 Validate a replacement with a separate KV namespace and throwaway credentials, with production QingZhou callbacks disabled. Before a domain cutover, verify the original node UUID, production secret sources and runtime binding targets. A staging login and subscription do not validate production credentials, geographic egress or usage accounting. Keep the previous project available as the rollback target until the new production hostname passes those checks.
 
-### Independent CFPilot endpoint
-
-CFPilot has its own user-facing hostname and does not take over `edge.kreeper.cc`. Its control and data Pages projects share only their own KV; they must not use the existing EdgeTunnel KV or QingZhou credentials. The [hostname adapter](../../ops/cfpilot-domain/router.mjs) runs on the data Pages project: only the panel path, subscription and control API on `cfpilot.kreeper.cc` are forwarded to the fixed control origin. WebSocket traffic stays on the official data core without another fetch hop. The CFPilot KV `subDomain` controls the emitted node SNI and Host.
-
-The root-login source change adds only `GET /` and `HEAD /` on the custom hostname, internally requesting the configured panel path without redirecting. WebSocket upgrades and other root methods stay on the data plane. Deploy this adapter change only to the data project. Verify the bare hostname directly in a fresh browser, confirm the URL stays at the root, and check that the existing password still opens the panel while unauthenticated API calls are rejected. See the [project authority](../../agent.md#cfpilot-独立入口) for rollout status and the original-artifact replay. To compare a rejected release with a known-good artifact, preserve and verify the original bytes, then use the same project, branch, and source metadata. If both are refused, the code delta is not necessary for the rejection; the comparison does not establish what policy triggered it.
-
-Check the adapter with `node ops/cfpilot-domain/router.test.mjs`. Bundle the adapter and the verified official data release entry as an ES module, externalizing `cloudflare:*`; set only the data project's `CFPILOT_PANEL_PATH` binding for the adapter. Verify the Pages domain and TLS, a protected API with a valid panel session, Base64 and Clash subscriptions, and a real request through the emitted node. Test a region using a verified egress; ingress and HTTP success do not establish egress. See the [deployment evidence and limits](../../agent.md#cfpilot-独立入口).
-
-If rolling back the new hostname, restore the previous data deployment and CFPilot subscription domain/seed entry only. Do not modify EdgeTunnel DNS, the original control Pages project's deployment or either EdgeTunnel KV. Keep QingZhou's existing source, per-user authorization and accounting in place unless a separate migration is validated.
-
-CFPilot ECH is a subscription setting, not a Pages DNS or binding change. After enabling it, verify HTTPS DNS records carry an ECH configuration, test actual TLS acceptance on both the normal and dedicated entry, and test eligible clients with the generated subscription. The Clash exporter emits `ech-opts` without the conflicting fingerprint; the inspected sing-box exporter does not emit ECH options. Refresh the client before testing.
-
-For a panel password rotation, update only the control-plane `PANEL_PASSWORD` secret and redeploy the same verified control-plane artifact. Verify a fresh login with the new password and rejection of the old password; leave node credentials, subscriptions and the data plane untouched. Do not treat password rotation as revocation of existing sessions.
-
-### Dedicated Manila node
-
-Ordinary preferred entries belong in the manual ingress pool. Do not paste a full Edge share link or turn its per-node relay into the CFPilot global proxy. The CFPilot compatibility patch adds one subscription node with a separate WS path. The data plane reads its fixed relay from `CFPILOT_PH_EGRESS`; the control plane reads the dial address from `CFPILOT_PH_ENTRY`. The path is authenticated with the existing CFPilot credential, accepts no user-selected relay in the request, and fails without falling back to another exit. Other paths keep their existing behavior.
-
-Use the exact CFPilot v0.70.0 source commit `b566dbed821fba75209c497fd89b8a2f02512460`, apply [the patch](../../ops/cfpilot-domain/pinned-node.patch) with `git apply --unidiff-zero`, generate the panel, run the Worker tests, and build both planes with [build-pinned.mjs](../../ops/cfpilot-domain/build-pinned.mjs). Deploy data first and verify the destination-observed country before publishing the entry on control. To remove the node without affecting regular ingress, roll back control first, then data. Do not rotate credentials or touch Edge, QingZhou, or CFPilot global outbound for this operation.
-
 The signed-in Blocked Content and Abuse Reports pages contain no entries, and visible Pages audit records add no rejection reason. The support-ticket list could not be opened because of a separate support-account linking error. These observations do not establish why deployment was blocked; the authority records their scope and limits.
 
 ## Last Verified Release
