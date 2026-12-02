@@ -59,6 +59,8 @@ Validate a replacement with a separate KV namespace and throwaway credentials, w
 
 CFPilot is an independent comparison instance, not an EdgeTunnel replacement. Its control and data Pages projects share only their own KV; they must not use the existing EdgeTunnel KV or QingZhou credentials. Verify the public build on both planes, a protected API with a valid panel session, the generated subscription, and a real request through a node from that subscription. Test a region using a separately verified egress; an ingress domain or an HTTP 200 alone does not identify egress. See the [deployment evidence and limits](../../agent.md#cfpilot-隔离对照实例).
 
+For a panel password rotation, update only the control-plane `PANEL_PASSWORD` secret and redeploy the same verified control-plane artifact. Verify a fresh login with the new password and rejection of the old password; leave node credentials, subscriptions and the data plane untouched. Do not treat password rotation as revocation of existing sessions.
+
 The signed-in Blocked Content and Abuse Reports pages contain no entries, and visible Pages audit records add no rejection reason. The support-ticket list could not be opened because of a separate support-account linking error. These observations do not establish why deployment was blocked; the authority records their scope and limits.
 
 ## Last Verified Release
