@@ -63,6 +63,8 @@ Check the adapter with `node ops/cfpilot-domain/router.test.mjs`. Bundle the ada
 
 If rolling back the new hostname, restore the previous data deployment and CFPilot subscription domain/seed entry only. Do not modify EdgeTunnel DNS, the original control Pages project's deployment or either EdgeTunnel KV. Keep QingZhou's existing source, per-user authorization and accounting in place unless a separate migration is validated.
 
+CFPilot ECH is a subscription setting, not a Pages DNS or binding change. After enabling it, verify HTTPS DNS records carry an ECH configuration, test actual TLS acceptance on both the normal and dedicated entry, and test eligible clients with the generated subscription. The Clash exporter emits `ech-opts` without the conflicting fingerprint; the inspected sing-box exporter does not emit ECH options. Refresh the client before testing.
+
 For a panel password rotation, update only the control-plane `PANEL_PASSWORD` secret and redeploy the same verified control-plane artifact. Verify a fresh login with the new password and rejection of the old password; leave node credentials, subscriptions and the data plane untouched. Do not treat password rotation as revocation of existing sessions.
 
 ### Dedicated Manila node
