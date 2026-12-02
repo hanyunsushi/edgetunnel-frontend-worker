@@ -55,9 +55,13 @@ The upstream compatibility release runs only on the isolated replacement candida
 
 Validate a replacement with a separate KV namespace and throwaway credentials, with production QingZhou callbacks disabled. Before a domain cutover, verify the original node UUID, production secret sources and runtime binding targets. A staging login and subscription do not validate production credentials, geographic egress or usage accounting. Keep the previous project available as the rollback target until the new production hostname passes those checks.
 
-### Independent CFPilot test
+### Independent CFPilot endpoint
 
-CFPilot is an independent comparison instance, not an EdgeTunnel replacement. Its control and data Pages projects share only their own KV; they must not use the existing EdgeTunnel KV or QingZhou credentials. Verify the public build on both planes, a protected API with a valid panel session, the generated subscription, and a real request through a node from that subscription. Test a region using a separately verified egress; an ingress domain or an HTTP 200 alone does not identify egress. See the [deployment evidence and limits](../../agent.md#cfpilot-隔离对照实例).
+CFPilot has its own user-facing hostname and does not take over `edge.kreeper.cc`. Its control and data Pages projects share only their own KV; they must not use the existing EdgeTunnel KV or QingZhou credentials. The [hostname adapter](../../ops/cfpilot-domain/router.mjs) runs on the data Pages project: only the panel path, subscription and control API on `cfpilot.kreeper.cc` are forwarded to the fixed control origin. WebSocket traffic stays on the official data core without another fetch hop. The CFPilot KV `subDomain` controls the emitted node SNI and Host.
+
+Check the adapter with `node ops/cfpilot-domain/router.test.mjs`. Bundle the adapter and the verified official data release entry as an ES module, externalizing `cloudflare:*`; set only the data project's `CFPILOT_PANEL_PATH` binding for the adapter. Verify the Pages domain and TLS, a protected API with a valid panel session, Base64 and Clash subscriptions, and a real request through the emitted node. Test a region using a verified egress; ingress and HTTP success do not establish egress. See the [deployment evidence and limits](../../agent.md#cfpilot-独立入口).
+
+If rolling back the new hostname, restore the previous data deployment and CFPilot subscription domain/seed entry only. Do not modify EdgeTunnel DNS, the original control Pages project's deployment or either EdgeTunnel KV. Keep QingZhou's existing source, per-user authorization and accounting in place unless a separate migration is validated.
 
 For a panel password rotation, update only the control-plane `PANEL_PASSWORD` secret and redeploy the same verified control-plane artifact. Verify a fresh login with the new password and rejection of the old password; leave node credentials, subscriptions and the data plane untouched. Do not treat password rotation as revocation of existing sessions.
 
