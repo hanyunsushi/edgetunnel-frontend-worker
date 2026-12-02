@@ -65,6 +65,12 @@ If rolling back the new hostname, restore the previous data deployment and CFPil
 
 For a panel password rotation, update only the control-plane `PANEL_PASSWORD` secret and redeploy the same verified control-plane artifact. Verify a fresh login with the new password and rejection of the old password; leave node credentials, subscriptions and the data plane untouched. Do not treat password rotation as revocation of existing sessions.
 
+### Dedicated Manila node
+
+Ordinary preferred entries belong in the manual ingress pool. Do not paste a full Edge share link or turn its per-node relay into the CFPilot global proxy. The CFPilot compatibility patch adds one subscription node with a separate WS path. The data plane reads its fixed relay from `CFPILOT_PH_EGRESS`; the control plane reads the dial address from `CFPILOT_PH_ENTRY`. The path is authenticated with the existing CFPilot credential, accepts no user-selected relay in the request, and fails without falling back to another exit. Other paths keep their existing behavior.
+
+Use the exact CFPilot v0.70.0 source commit `b566dbed821fba75209c497fd89b8a2f02512460`, apply [the patch](../../ops/cfpilot-domain/pinned-node.patch) with `git apply --unidiff-zero`, generate the panel, run the Worker tests, and build both planes with [build-pinned.mjs](../../ops/cfpilot-domain/build-pinned.mjs). Deploy data first and verify the destination-observed country before publishing the entry on control. To remove the node without affecting regular ingress, roll back control first, then data. Do not rotate credentials or touch Edge, QingZhou, or CFPilot global outbound for this operation.
+
 The signed-in Blocked Content and Abuse Reports pages contain no entries, and visible Pages audit records add no rejection reason. The support-ticket list could not be opened because of a separate support-account linking error. These observations do not establish why deployment was blocked; the authority records their scope and limits.
 
 ## Last Verified Release
