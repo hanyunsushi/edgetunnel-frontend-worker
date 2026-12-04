@@ -1,6 +1,6 @@
 ---
 title: Subscription and Proxy Semantics
-updated: 2026-12-02
+updated: 2026-12-04
 sources:
   - _worker.js
   - tests/worker-behavior.test.mjs
@@ -13,6 +13,8 @@ sources:
 `POST /admin/config.json` persists the submitted proxy configuration. A non-global SOCKS5/HTTP proxy uses paths such as `/socks5=IP:PORT`; global mode uses `/socks5://IP:PORT`. The injection layer cannot normalize one mode into the other.
 
 ## Subscription Paths
+
+For custom-list changes, compare the production KV readback with the intended list, then decode the authenticated mixed subscription and match each dial address, port and decoded label, including duplicate counts. This validates Edge distribution. Destination-visible egress requires a request through the emitted node.
 
 - `b64` returns the Worker's direct mixed/base64 subscription. Shadowrocket user agents receive the same mixed VLESS nodes without the non-standard `ech=` URI hint; Clash and Sing-box retain their native ECH configuration patches.
 - Clash/Mihomo/Sing-box requests may delegate to `SUBAPI` and then call back to the direct subscription.
